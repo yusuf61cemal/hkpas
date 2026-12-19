@@ -4,6 +4,8 @@ T.C. Sağlık Bakanlığı Sağlıkta Değerlendirme Standartları (SDS) ile uyu
 
 **Uygulamayı aç:** https://yusuf61cemal.github.io/hkpas/
 
+Yayın: GitHub Pages, `main` dalı, kök klasör (`/`).
+
 ## Kullanım
 1. Adresi tarayıcıda (iPad'de Safari) açın.
 2. Denemek için üst menüdeki **"3 Aylık Örnek (Demo) Veri Yükle"** düğmesine basın.
