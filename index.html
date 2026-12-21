@@ -208,6 +208,11 @@ table.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
 .step-sep{width:18px;height:2px;background:var(--line-2);align-self:center}
 .map-row{display:grid;grid-template-columns:minmax(180px,1.1fr) minmax(180px,1fr) minmax(140px,1fr);gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
 .map-row:last-child{border-bottom:0}
+.std-sec{border:1px solid var(--blue-100);background:var(--blue-50);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.std-sec-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.std-sec-row .sel{flex:1 1 260px;max-width:380px}
+.std-sec details{margin-top:8px}
+.std-sec summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--navy-900)}
 .req{color:var(--coral-700);font-weight:700}
 .sample{font-size:11px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ---- DİF ---- */
@@ -914,8 +919,29 @@ const HARIC_NEDEN = {
   eksik: 'Eksik zorunlu alan',
   bozuk: 'Bozuk / sayısal olmayan değer',
   mantiksiz: 'Mantıksız değer (aralık dışı / tutarsız)',
-  aySiz: 'Ay / tarih bilgisi çözümlenemedi'
+  aySiz: 'Ay / tarih bilgisi çözümlenemedi',
+  farkliStandart: 'Seçilen standarda ait olmayan gösterge'
 };
+/* Standart seçimi: S01/S04/S05 kendi ham kayıt türlerini de kabul eder; diğer standartlar pay/payda gösterge verisi alır */
+const STD_OZEL_TUR = {1: 'poli', 4: 'acil', 5: 'or'};
+function stdTurleri(no){
+  if (!no) return Object.keys(VERI_TURLERI);
+  return STD_OZEL_TUR[no] ? [STD_OZEL_TUR[no], 'ind'] : ['ind'];
+}
+function turStd(tur){ const k = Object.keys(STD_OZEL_TUR).find(n => STD_OZEL_TUR[n] === tur); return k ? +k : null; }
+function indBul(raw, std){
+  const n = norm(raw); if (!n) return null;
+  const t = n.replace(/ /g, '');
+  const bul = L => L.find(x => norm(x.id).replace(/ /g, '') === t) || L.find(x => norm(x.ad) === n);
+  const st = std ? SDS_MAP[std] : null;
+  if (st) {
+    let g = bul(st.g); if (g) return g;
+    const m = t.match(/^g?(\d{1,2})$/);
+    if (m) { g = st.g.find(x => x.id === st.kod + '_G' + (+m[1])); if (g) return g; }
+    if (n.length >= 6) { g = st.g.find(x => { const a = norm(x.ad); return a.includes(n) || n.includes(a); }); if (g) return g; }
+  }
+  return bul(ALL_IND) || null;
+}
 
 function autoMap(tur, headers){
   const T = VERI_TURLERI[tur]; const res = {}; const used = new Set();
@@ -939,9 +965,10 @@ function autoMap(tur, headers){
   cands.forEach(c => { if (res[c.k] || used.has(c.col)) return; res[c.k] = {col: c.col, kaynak: 'otomatik', sc: c.sc}; used.add(c.col); });
   return res;
 }
-function guessType(headers){
-  let best = 'poli', bestSc = -1;
-  Object.keys(VERI_TURLERI).forEach(t => {
+function guessType(headers, turler){
+  const liste = turler && turler.length ? turler : Object.keys(VERI_TURLERI);
+  let best = liste[0], bestSc = -1;
+  liste.forEach(t => {
     const m = autoMap(t, headers);
     const T = VERI_TURLERI[t];
     let sc = 0; T.alanlar.forEach(f => { if (m[f.k]) sc += (f.zorunlu ? 3 : 1) * ((m[f.k].sc || 120) / 100); });
@@ -1110,31 +1137,43 @@ const CLEAN = {
     return out;
   },
   ind(rows, get, B, opt){
-    let n = 0;
+    const out = []; const seen = new Set();
+    const st = opt.std ? SDS_MAP[opt.std] : null;
+    const sabit = opt.sabitInd ? IND_MAP[opt.sabitInd] : null;
+    const bos = v => v === '' || v === null || v === undefined || String(v).trim() === '';
     rows.forEach(r => {
       const kodRaw = String(get(r, 'kod') || '').trim();
       const ay = opt.ayMod === 'sabit' ? opt.sabitAy : parseMonth(get(r, 'ay'));
-      const oz = (ay ? monthLabel(ay, true) : '?') + ' · ' + (kodRaw || '?');
-      if (!kodRaw) return excRow(B, 'eksik', oz);
-      const kn = norm(kodRaw).replace(/ /g, '');
-      let ind = ALL_IND.find(g => norm(g.id).replace(/ /g, '') === kn) || ALL_IND.find(g => norm(g.ad) === norm(kodRaw));
-      if (!ind) return excRow(B, 'bozuk', oz + ' (tanımsız gösterge)');
+      const oz = (ay ? monthLabel(ay, true) : '?') + ' · ' + (sabit ? sabit.id : (kodRaw || '?'));
+      let ind = sabit;
+      if (!ind) {
+        if (!kodRaw) return excRow(B, 'eksik', oz);
+        ind = indBul(kodRaw, opt.std);
+        if (!ind) return excRow(B, 'bozuk', oz + ' (tanımsız gösterge)');
+        if (st && ind.std !== st.no) return excRow(B, 'farkliStandart', oz + ' (' + SDS_MAP[ind.std].kod + ' göstergesi; seçili standart ' + st.kod + ')');
+      }
       if (!ay) return excRow(B, 'aySiz', oz);
-      const pay = parseNum(get(r, 'pay')), payda = parseNum(get(r, 'payda'));
+      const payR = get(r, 'pay'), paydaR = get(r, 'payda');
+      if (bos(payR) && bos(paydaR)) return excRow(B, 'eksik', oz + ' (pay ve payda boş)');
+      const pay = parseNum(payR), payda = parseNum(paydaR);
       if (!isNum(pay) || !isNum(payda)) return excRow(B, 'bozuk', oz);
       if (pay < 0 || payda <= 0) return excRow(B, 'mantiksiz', oz + ' (negatif pay / sıfır payda)');
       if (ind.birim === '%' && pay > payda) return excRow(B, 'mantiksiz', oz + ' (pay > payda)');
+      const key = ind.id + '|' + ay;
+      if (seen.has(key)) return excRow(B, 'mukerrer', oz + ' (aynı gösterge ve ay dosyada birden fazla)');
+      seen.add(key);
       S.manual[ind.id] = S.manual[ind.id] || {};
       S.manual[ind.id][ay] = {pay, payda, b: B.id};
-      n++;
+      out.push({ay, ind: ind.id});
     });
-    return new Array(n).fill(0);
+    return out;
   }
 };
 
 /* ===================== 6. VERİ YÜKLEME SİHİRBAZI ===================== */
-const WZ = {adim: 1, file: null, sheets: [], si: 0, headerRow: 0, tur: 'poli', map: {}, ayMod: 'sutun', sabitAy: null, sonuc: null};
-function wzReset(){ Object.assign(WZ, {adim: 1, file: null, sheets: [], si: 0, headerRow: 0, tur: 'poli', map: {}, ayMod: 'sutun', sabitAy: donem()[0], sonuc: null}); }
+const WZ = {adim: 1, file: null, sheets: [], si: 0, headerRow: 0, tur: 'poli', map: {}, ayMod: 'sutun', sabitAy: null, sonuc: null, std: null, sabitInd: ''};
+/* WZ.std (seçili SDS standardı) yeni dosyada korunur; yalnızca kullanıcı değiştirir */
+function wzReset(){ Object.assign(WZ, {adim: 1, file: null, sheets: [], si: 0, headerRow: 0, tur: stdTurleri(WZ.std)[0], map: {}, ayMod: 'sutun', sabitAy: donem()[0], sonuc: null, sabitInd: ''}); }
 function wzHeaders(){
   const sh = WZ.sheets[WZ.si]; if (!sh) return [];
   const row = sh.rows[WZ.headerRow] || [];
@@ -1172,7 +1211,7 @@ function wzSheetChanged(){
   const sh = WZ.sheets[WZ.si];
   WZ.headerRow = detectHeaderRow(sh.rows);
   const hs = wzHeaders();
-  WZ.tur = guessType(hs);
+  WZ.tur = guessType(hs, stdTurleri(WZ.std));
   wzRemap();
 }
 function wzRemap(){
@@ -1187,7 +1226,7 @@ function wzRemap(){
 }
 function wzValidate(){
   const T = VERI_TURLERI[WZ.tur]; const hata = [];
-  T.alanlar.forEach(f => { if (f.zorunlu && !WZ.map[f.k]) hata.push(f.ad); });
+  T.alanlar.forEach(f => { if (f.zorunlu && !WZ.map[f.k] && !(f.k === 'kod' && WZ.tur === 'ind' && WZ.sabitInd)) hata.push(f.ad); });
   const tf = T.alanlar.find(f => f.tarih);
   if (WZ.ayMod === 'sutun' && tf && !WZ.map[tf.k] && !(WZ.tur === 'acil' && WZ.map.giris)) hata.push(tf.ad + ' (veya sabit ay seçin)');
   if (WZ.ayMod === 'sabit' && !/^\d{4}-\d{2}$/.test(WZ.sabitAy || '')) hata.push('Sabit ay');
@@ -1197,15 +1236,19 @@ function wzValidate(){
   }
   return hata;
 }
-function importRows(tur, dosya, sayfa, headers, dataRows, map, ayMod, sabitAy){
-  const T = VERI_TURLERI[tur];
+function importRows(tur, dosya, sayfa, headers, dataRows, map, ayMod, sabitAy, ek){
+  const T = VERI_TURLERI[tur]; const e = ek || {};
   const colIdx = {}; T.alanlar.forEach(f => { colIdx[f.k] = map[f.k] ? headers.indexOf(map[f.k]) : -1; });
   const get = (r, k) => { const i = colIdx[k]; return i >= 0 ? r[i] : ''; };
   const rows = dataRows.filter(r => r.some(c => c !== '' && c !== null && c !== undefined));
-  const B = {id: uid('b'), dosya, sayfa, tur, tarih: new Date().toISOString(), toplam: rows.length, kabul: 0, haric: {}, olcum: {}, ornek: [], ayMod, sabitAy: ayMod === 'sabit' ? sabitAy : null};
-  const opt = {ayMod, sabitAy, colIdx, colKeys: T.alanlar.map(f => f.k).filter(k => colIdx[k] >= 0)};
+  const B = {id: uid('b'), dosya, sayfa, tur, tarih: new Date().toISOString(), toplam: rows.length, kabul: 0, haric: {}, olcum: {}, ornek: [], ayMod, sabitAy: ayMod === 'sabit' ? sabitAy : null, std: e.std || turStd(tur)};
+  const opt = {ayMod, sabitAy, colIdx, colKeys: T.alanlar.map(f => f.k).filter(k => colIdx[k] >= 0), std: e.std || null, sabitInd: e.sabitInd || ''};
   const out = CLEAN[tur](rows, get, B, opt);
   B.kabul = out.length;
+  if (tur === 'ind') {
+    B.gosterge = Array.from(new Set(out.map(r => r.ind))).sort();
+    if (!B.std) { const ss = new Set(B.gosterge.map(id => IND_MAP[id].std)); if (ss.size === 1) B.std = Array.from(ss)[0]; }
+  }
   if (tur !== 'ind') S.data[tur].push(...out);
   const aylar = new Set(); out.forEach(r => { if (r && r.ay) aylar.add(r.ay); }); B.aylar = Array.from(aylar).sort();
   S.batches.push(B);
@@ -1217,7 +1260,7 @@ function wzImport(){
   const hata = wzValidate();
   if (hata.length) { toast('Eksik eşleştirme: ' + hata.join(', '), 'warn', 7000); return; }
   const sh = WZ.sheets[WZ.si];
-  const B = importRows(WZ.tur, WZ.file, sh.name, wzHeaders(), sh.rows.slice(WZ.headerRow + 1), WZ.map, WZ.ayMod, WZ.sabitAy);
+  const B = importRows(WZ.tur, WZ.file, sh.name, wzHeaders(), sh.rows.slice(WZ.headerRow + 1), WZ.map, WZ.ayMod, WZ.sabitAy, {std: WZ.std, sabitInd: WZ.tur === 'ind' ? WZ.sabitInd : ''});
   WZ.sonuc = B; WZ.adim = 4;
   toast(B.kabul.toLocaleString('tr-TR') + ' kayıt içe aktarıldı; ' + (B.toplam - B.kabul).toLocaleString('tr-TR') + ' satır hesaplama dışı bırakıldı.', 'ok');
   renderYukleme(); updateNavBadges();
@@ -1236,11 +1279,20 @@ const SABLON = {
   or: [['Ameliyat Tarihi', 'Salon', 'Branş', 'Operatör', 'Vaka Durumu', 'İptal/Erteleme Nedeni', 'Salona Giriş Saati', 'Salondan Çıkış Saati'], ['06.10.2026', '1', 'Genel Cerrahi', 'Op. Dr. Örnek Hekim', 'Yapıldı', '', '08:15', '09:40'], ['06.10.2026', '1', 'Genel Cerrahi', 'Op. Dr. Örnek Hekim', 'İptal', 'Anestezi uygunluğu verilmedi', '', '']],
   ind: [['Gösterge Kodu', 'Ay', 'Pay', 'Payda'], ['S08_G1', '2026-10', '412', '480'], ['S07_G1', '2026-10', '10850', '13020']]
 };
+function dosyaAdi(t){ return String(t).replace(/[çğıöşüÇĞİÖŞÜ]/g, c => ({'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','Ç':'C','Ğ':'G','İ':'I','Ö':'O','Ş':'S','Ü':'U'}[c])).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, ''); }
+function sablonStd(no){
+  const st = SDS_MAP[no]; if (!st) return;
+  const q = c => { const v = String(c); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const rows = [['Gösterge Kodu', 'Gösterge Adı', 'Ay', 'Pay', 'Payda', 'Pay Tanımı', 'Payda Tanımı']];
+  st.g.forEach(g => donem().forEach(a => rows.push([g.id, g.ad, monthLabel(a), '', '', g.pay, g.payda])));
+  downloadFile('HKPAS_Sablon_' + st.kod + '_' + dosyaAdi(st.ad) + '.csv', '\uFEFF' + rows.map(r => r.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+  toast(st.kod + ' şablonu indirildi: ' + st.g.length + ' gösterge × 3 ay. Pay ve payda sütunlarını doldurup yükleyin.', 'ok', 6000);
+}
 function sablonIndir(tur){
   const rows = SABLON[tur]; if (!rows) return;
   let csv = rows.map(r => r.map(c => /[;"\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c).join(';')).join('\r\n');
   if (tur === 'ind') csv += '\r\n\r\n' + '# Gösterge kodları: ' + ALL_IND.map(g => g.id).join(', ');
-  downloadFile('HKPAS_Sablon_' + VERI_TURLERI[tur].ad.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9]+/g, '_') + '.csv', '\uFEFF' + csv, 'text/csv;charset=utf-8');
+  downloadFile('HKPAS_Sablon_' + dosyaAdi(VERI_TURLERI[tur].ad) + '.csv', '\uFEFF' + csv, 'text/csv;charset=utf-8');
 }
 
 function renderYukleme(){
@@ -1248,6 +1300,7 @@ function renderYukleme(){
   const stepCls = n => WZ.adim === n ? 'step on' : (WZ.adim > n ? 'step done' : 'step');
   let h = '<div class="page-title"><div><div class="crumb">HKPAS › Veri Yükleme Merkezi</div><h1>Veri Yükleme Merkezi</h1><p>3 aylık karşılaştırmalı veri yükleme, çok sekmeli Excel/CSV okuma, etkileşimli sütun eşleştirme ve otomatik veri temizleme.</p></div></div>';
   h += '<div class="grid g3"><div class="card span2"><div class="card-h"><h3>' + ic('wand-sparkles') + ' Sütun Eşleştirme Sihirbazı</h3><span class="sub">Excel (.xlsx/.xls) ve CSV · PDF/Word/metin belgeleri belge ayıklama modülüne yönlendirilir</span></div><div class="card-b">';
+  h += wzStdPanel();
   h += '<div class="steps">' + ['Dosya', 'Sayfa ve Veri Türü', 'Sütun Eşleştirme', 'Temizleme Sonucu'].map((t, i) => (i ? '<span class="step-sep"></span>' : '') + '<span class="' + stepCls(i + 1) + '"><span class="n">' + (i + 1) + '</span>' + t + '</span>').join('') + '</div>';
   if (WZ.adim === 1) h += wzStep1();
   else if (WZ.adim === 2) h += wzStep2();
@@ -1264,6 +1317,25 @@ function renderYukleme(){
   el.innerHTML = h; icons();
   if (WZ.adim === 1) bindDrop();
   renderKaliteChart();
+}
+function wzStdPanel(){
+  const st = WZ.std ? SDS_MAP[WZ.std] : null;
+  let h = '<div class="std-sec" id="wzStdBox"><div class="std-sec-row"><label class="lbl" for="wzStd" style="margin:0">' + ic('layers') + ' Veri yüklenecek SDS standardı</label>';
+  h += '<select class="sel" id="wzStd" data-chg="wzStd"><option value="">Otomatik algıla (tüm veri türleri)</option>' + SDS.map(x => '<option value="' + x.no + '"' + (x.no === WZ.std ? ' selected' : '') + '>' + x.kod + ' – ' + esc(x.ad) + '</option>').join('') + '</select>';
+  if (st) h += '<button class="btn sm" type="button" data-act="sablonStd" data-arg="' + st.no + '">' + ic('file-down') + st.kod + ' şablonu (CSV)</button><button class="btn sm" type="button" data-act="goStd" data-arg="' + st.no + '">' + ic('arrow-right') + 'Standarda git</button>';
+  h += '</div>';
+  if (!st) return h + '<div class="xs muted" style="margin-top:6px">Standart seçmezseniz veri türü sütun başlıklarından otomatik tahmin edilir. Bir standart seçtiğinizde yalnızca o standardın veri türleri ve göstergeleri kabul edilir; başka standarda ait satırlar Veri Kalitesi Raporu\'nda ayrıca gösterilir.</div></div>';
+  const oz = STD_OZEL_TUR[st.no];
+  h += '<div class="small" style="margin-top:6px">' + (oz
+    ? '<b>' + st.kod + '</b> için iki yükleme biçimi kabul edilir: <b>' + esc(VERI_TURLERI[oz].ad) + '</b> ham kayıt dosyası (göstergeler otomatik hesaplanır) veya aşağıdaki göstergeler için <b>aylık pay/payda</b> dosyası.'
+    : '<b>' + st.kod + ' – ' + esc(st.ad) + '</b> için aylık <b>pay/payda</b> dosyası yüklenir. Beklenen sütunlar: <b>Gösterge Kodu (veya adı) · Ay · Pay · Payda</b>. Gösterge kodu sütunu yoksa 3. adımda tüm satırları tek bir göstergeye atayabilirsiniz.') + '</div>';
+  if (oz) h += '<div class="xs muted" style="margin-top:3px">' + esc(VERI_TURLERI[oz].ad) + ' sütunları: ' + VERI_TURLERI[oz].alanlar.map(f => esc(f.ad) + (f.zorunlu ? '<span class="req">*</span>' : '')).join(' · ') + '</div>';
+  h += '<details' + (WZ.adim === 1 ? ' open' : '') + '><summary>' + st.kod + ' göstergeleri (' + st.g.length + ') — kod, pay ve payda tanımları</summary><div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>Kod</th><th>Gösterge</th><th>Pay</th><th>Payda</th><th class="nw">Hedef</th></tr></thead><tbody>';
+  st.g.forEach(g => {
+    const t = getThr(g);
+    h += '<tr><td class="nw"><b>' + g.id + '</b></td><td>' + esc(g.ad) + (g.auto ? ' <span class="tag" title="Ham kayıt yüklendiğinde otomatik hesaplanır; ham veri yoksa pay/payda değeri kullanılır">otomatik</span>' : '') + '</td><td class="small">' + esc(g.pay) + '</td><td class="small">' + esc(g.payda) + '</td><td class="nw small">' + (t.yon === 'up' ? '≥ ' : '≤ ') + esc(fmtVal(t.hedef, g.birim)) + '</td></tr>';
+  });
+  return h + '</tbody></table></div></details></div>';
 }
 function wzStep1(){
   return '<div class="drop" id="dropZone" tabindex="0" role="button" aria-label="Dosya seç veya sürükle bırak">' + ic('cloud-upload') +
@@ -1293,7 +1365,10 @@ function wzStep2(){
   let h = '<div class="grid g3"><div class="field"><label class="lbl">Dosya</label><div class="small"><b>' + esc(WZ.file) + '</b></div></div>';
   h += '<div class="field"><label class="lbl">Analiz edilecek sayfa / sekme (' + WZ.sheets.length + ')</label><select class="sel" data-chg="wzSheet">' + WZ.sheets.map((s, i) => '<option value="' + i + '"' + (i === WZ.si ? ' selected' : '') + '>' + esc(s.name) + ' (' + s.rows.length + ' satır)</option>').join('') + '</select></div>';
   h += '<div class="field"><label class="lbl">Başlık satırı</label><input class="inp" type="number" min="1" max="' + sh.rows.length + '" value="' + (WZ.headerRow + 1) + '" data-chg="wzHeader"></div></div>';
-  h += '<div class="field"><label class="lbl">Veri türü (sütun başlıklarından otomatik tahmin edildi)</label><div class="row">' + Object.keys(VERI_TURLERI).map(t => '<button type="button" class="btn sm ' + (WZ.tur === t ? 'primary' : '') + '" data-act="wzTur" data-arg="' + t + '">' + ic(VERI_TURLERI[t].ikon) + esc(VERI_TURLERI[t].ad) + '</button>').join('') + '</div><div class="small muted" style="margin-top:4px">' + esc(VERI_TURLERI[WZ.tur].aciklama) + '</div></div>';
+  const izin = stdTurleri(WZ.std);
+  h += '<div class="field"><label class="lbl">Veri türü ' + (WZ.std ? '(' + SDS_MAP[WZ.std].kod + ' için kabul edilen türler)' : '(sütun başlıklarından otomatik tahmin edildi)') + '</label><div class="row">' + izin.map(t => '<button type="button" class="btn sm ' + (WZ.tur === t ? 'primary' : '') + '" data-act="wzTur" data-arg="' + t + '">' + ic(VERI_TURLERI[t].ikon) + esc(VERI_TURLERI[t].ad) + '</button>').join('') + '</div><div class="small muted" style="margin-top:4px">' + esc(VERI_TURLERI[WZ.tur].aciklama) + '</div></div>';
+  const genel = WZ.std ? guessType(hs) : null;
+  if (genel && !izin.includes(genel)) h += '<div class="alert warn">' + ic('triangle-alert') + '<div>Dosyanın sütun başlıkları <b>' + esc(VERI_TURLERI[genel].ad) + '</b> verisine benziyor; seçili standart <b>' + SDS_MAP[WZ.std].kod + '</b> bu türü kabul etmez. Doğru standardı yukarıdan seçin veya "Otomatik algıla"ya dönün.</div></div>';
   h += '<div class="lbl">Önizleme (ilk 8 veri satırı)</div><div class="tbl-wrap"><table class="tbl"><thead><tr>' + hs.map(x => '<th>' + esc(x) + '</th>').join('') + '</tr></thead><tbody>';
   sh.rows.slice(WZ.headerRow + 1, WZ.headerRow + 9).forEach(r => { h += '<tr>' + hs.map((_, i) => '<td>' + esc(fmtCell(r[i])) + '</td>').join('') + '</tr>'; });
   h += '</tbody></table></div>';
@@ -1308,10 +1383,11 @@ function wzStep3(){
   h += '<div class="map-row" style="font-weight:650;color:var(--ink-2);font-size:12px"><div>HKPAS alanı</div><div>Dosyadaki sütun</div><div>Örnek değerler</div></div>';
   T.alanlar.forEach(f => {
     const cur = WZ.map[f.k] || ''; const src = WZ.mapKaynak && WZ.mapKaynak[f.k];
-    h += '<div class="map-row"><div><b>' + esc(f.ad) + '</b> ' + (f.zorunlu ? '<span class="req" title="Zorunlu">*</span>' : '<span class="xs muted">(opsiyonel)</span>') + (cur && src ? ' <span class="tag">' + (src === 'kayitli' ? 'kayıtlı' : 'otomatik') + '</span>' : '') + '</div>';
+    h += '<div class="map-row"><div><b>' + esc(f.ad) + '</b> ' + (f.k === 'kod' && WZ.tur === 'ind' && WZ.sabitInd ? '<span class="xs muted">(tek gösterge seçildi)</span>' : f.zorunlu ? '<span class="req" title="Zorunlu">*</span>' : '<span class="xs muted">(opsiyonel)</span>') + (cur && src ? ' <span class="tag">' + (src === 'kayitli' ? 'kayıtlı' : 'otomatik') + '</span>' : '') + '</div>';
     h += '<div><select class="sel sm" data-chg="wzMap" data-arg="' + f.k + '"><option value="">— Eşleştirme yok —</option>' + hs.map(x => '<option' + (x === cur ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></div>';
     h += '<div class="sample">' + esc(cur ? sampleOf(cur) : '') + '</div></div>';
   });
+  if (WZ.tur === 'ind') h += wzIndOnizleme();
   const tf = T.alanlar.find(f => f.tarih);
   h += '<div class="card mt" style="background:var(--navy-50)"><div class="card-b"><div class="lbl">Ay ataması</div><div class="row">';
   h += '<label class="row small"><input type="radio" name="ayMod" value="sutun" data-chg="wzAyMod"' + (WZ.ayMod === 'sutun' ? ' checked' : '') + '> Ayı dosyadaki "' + esc(tf ? tf.ad : 'Tarih') + '" sütunundan oku</label>';
@@ -1324,6 +1400,27 @@ function wzStep3(){
   h += '<div class="row mt" style="justify-content:space-between"><button class="btn" type="button" data-act="wzAdim" data-arg="2">' + ic('arrow-left') + 'Geri</button><button class="btn primary" type="button" data-act="wzImport"' + (hata.length ? ' disabled' : '') + '>' + ic('shield-check') + 'Doğrula, Temizle ve İçe Aktar</button></div>';
   return h;
 }
+function wzIndOnizleme(){
+  const st = WZ.std ? SDS_MAP[WZ.std] : null;
+  let h = '';
+  if (st) {
+    h += '<div class="card mt" style="background:var(--navy-50)"><div class="card-b"><div class="lbl">Gösterge ataması</div><div class="row"><select class="sel sm" style="width:auto;max-width:100%" data-chg="wzSabitInd"><option value="">Göstergeyi dosyadaki "Gösterge Kodu veya Adı" sütunundan oku</option>' +
+      st.g.map(g => '<option value="' + g.id + '"' + (g.id === WZ.sabitInd ? ' selected' : '') + '>Tüm satırları şu göstergeye ata: ' + g.id + ' – ' + esc(g.ad) + '</option>').join('') + '</select></div>' +
+      '<div class="xs muted" style="margin-top:4px">Dosyada gösterge kodu sütunu yoksa (ör. yalnızca Ay, Pay, Payda) tek göstergeyi buradan seçin. Kısa kodlar (G1, G2…) ve gösterge adları da tanınır.</div></div></div>';
+  }
+  if (WZ.sabitInd || !WZ.map.kod) return h;
+  const hs = wzHeaders(); const i = hs.indexOf(WZ.map.kod); const sh = WZ.sheets[WZ.si];
+  const c = {ok: 0, farkli: 0, yok: 0}; const bulunan = new Set();
+  sh.rows.slice(WZ.headerRow + 1).forEach(r => {
+    const v = r[i]; if (v === '' || v === null || v === undefined) return;
+    const g = indBul(v, WZ.std);
+    if (!g) c.yok++; else if (st && g.std !== st.no) c.farkli++; else { c.ok++; bulunan.add(g.id); }
+  });
+  const cls = c.ok ? (c.farkli || c.yok ? 'warn' : 'ok') : 'crit';
+  h += '<div class="alert ' + cls + ' mt">' + ic(cls === 'ok' ? 'circle-check' : 'triangle-alert') + '<div><b>Gösterge kodu kontrolü:</b> ' + fmtInt(c.ok) + ' satır ' + (st ? st.kod + ' göstergeleriyle' : 'SDS göstergeleriyle') + ' eşleşti' + (bulunan.size ? ' (' + Array.from(bulunan).sort().join(', ') + ')' : '') +
+    (c.farkli ? '; <b>' + fmtInt(c.farkli) + '</b> satır başka standarda ait (içe aktarılmaz)' : '') + (c.yok ? '; <b>' + fmtInt(c.yok) + '</b> satırdaki kod tanınmadı' : '') + '.</div></div>';
+  return h;
+}
 function wzStep4(){
   const B = WZ.sonuc; if (!B) return '';
   const har = B.toplam - B.kabul;
@@ -1332,8 +1429,10 @@ function wzStep4(){
   h += '<div class="card mini kpi ' + (har ? 'warn' : 'ok') + '"><div class="kpi-label">Hesaplama dışı satır</div><div class="kpi-value">' + fmtInt(har) + '</div></div>';
   h += '<div class="card mini kpi ' + (sumBy(Object.values(B.olcum)) ? 'warn' : 'ok') + '"><div class="kpi-label">Ayıklanan süre ölçümü</div><div class="kpi-value">' + fmtInt(sumBy(Object.values(B.olcum))) + '</div></div></div>';
   h += '<div class="mt">' + batchNedenTablo(B) + '</div>';
-  h += '<div class="small muted mt">Kapsanan aylar: ' + (B.aylar && B.aylar.length ? B.aylar.map(m => monthLabel(m)).join(', ') : (B.tur === 'ind' ? 'gösterge verisi' : '–')) + '</div>';
-  h += '<div class="row mt" style="justify-content:space-between"><button class="btn" type="button" data-act="wzReset">' + ic('upload') + 'Yeni Dosya Yükle</button><div class="row"><button class="btn" type="button" data-act="go" data-arg="' + (B.tur === 'or' ? 'ameliyathane' : B.tur === 'acil' ? 'standart/4' : 'dashboard') + '">Analizi Görüntüle' + ic('arrow-right') + '</button></div></div>';
+  h += '<div class="small muted mt">' + (B.std ? 'Standart: <b>' + SDS_MAP[B.std].kod + ' – ' + esc(SDS_MAP[B.std].ad) + '</b> · ' : '') + 'Kapsanan aylar: ' + (B.aylar && B.aylar.length ? B.aylar.map(m => monthLabel(m)).join(', ') : '–') + '</div>';
+  if (B.gosterge && B.gosterge.length) h += '<div class="small muted">Güncellenen göstergeler: ' + B.gosterge.map(id => '<span class="tag" title="' + esc(IND_MAP[id].ad) + '">' + id + '</span>').join(' ') + '</div>';
+  const hedef = B.tur === 'or' || B.std === 5 ? 'ameliyathane' : B.tur === 'poli' ? 'dashboard' : B.std ? 'standart/' + B.std : 'dashboard';
+  h += '<div class="row mt" style="justify-content:space-between"><button class="btn" type="button" data-act="wzReset">' + ic('upload') + 'Yeni Dosya Yükle</button><div class="row"><button class="btn" type="button" data-act="go" data-arg="' + hedef + '">Analizi Görüntüle' + ic('arrow-right') + '</button></div></div>';
   return h;
 }
 function batchNedenTablo(B){
@@ -1357,10 +1456,10 @@ function renderKaliteRaporu(){
   h += '<div class="grid g2 mt"><div><div class="lbl">Ayıklama nedenlerinin dağılımı</div><div class="chart-box h260"><canvas id="chKalite" aria-label="Ayıklama nedenleri grafiği" role="img"></canvas></div></div><div><div class="lbl">Neden bazında özet</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Neden</th><th class="n">Satır</th><th class="n">Ölçüm</th></tr></thead><tbody>';
   Object.keys(HARIC_NEDEN).forEach(k => { if (har[k] || olc[k]) h += '<tr><td>' + esc(HARIC_NEDEN[k]) + '</td><td class="n">' + fmtInt(har[k] || 0) + '</td><td class="n">' + fmtInt(olc[k] || 0) + '</td></tr>'; });
   h += '</tbody></table></div></div></div>';
-  h += '<div class="lbl mt">Yükleme geçmişi</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Dosya / Sayfa</th><th>Veri türü</th><th>Aylar</th><th class="n">Satır</th><th class="n">Kabul</th><th class="n">Dışı</th><th>Ayıklama dökümü</th><th></th></tr></thead><tbody>';
+  h += '<div class="lbl mt">Yükleme geçmişi</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Dosya / Sayfa</th><th>Standart / veri türü</th><th>Aylar</th><th class="n">Satır</th><th class="n">Kabul</th><th class="n">Dışı</th><th>Ayıklama dökümü</th><th></th></tr></thead><tbody>';
   B.slice().reverse().forEach(b => {
     const dok = Object.keys(HARIC_NEDEN).filter(k => (b.haric || {})[k] || (b.olcum || {})[k]).map(k => '<span class="tag" title="' + esc(HARIC_NEDEN[k]) + '">' + esc(HARIC_NEDEN[k].split(' (')[0]) + ': ' + ((b.haric || {})[k] || 0) + ((b.olcum || {})[k] ? '+' + b.olcum[k] + 'ö' : '') + '</span>').join(' ');
-    h += '<tr><td><b>' + esc(b.dosya) + '</b><div class="xs muted">' + esc(b.sayfa || '') + ' · ' + fmtDate((b.tarih || '').slice(0, 10)) + '</div></td><td>' + esc(b.turAd || (VERI_TURLERI[b.tur] || {}).ad || b.tur) + '</td><td class="small">' + esc((b.aylar || []).map(m => monthLabel(m, true)).join(', ') || '–') + '</td><td class="n">' + fmtInt(b.toplam) + '</td><td class="n">' + fmtInt(b.kabul) + '</td><td class="n">' + fmtInt(b.toplam - b.kabul) + '</td><td>' + (dok || '<span class="xs muted">—</span>') + '</td><td><button class="btn xs danger" type="button" data-act="delBatch" data-arg="' + b.id + '" title="Yüklemeyi sil">' + ic('trash-2') + '</button></td></tr>';
+    h += '<tr><td><b>' + esc(b.dosya) + '</b><div class="xs muted">' + esc(b.sayfa || '') + ' · ' + fmtDate((b.tarih || '').slice(0, 10)) + '</div></td><td>' + (b.std && SDS_MAP[b.std] ? '<span class="tag" title="' + esc(SDS_MAP[b.std].ad) + '">' + SDS_MAP[b.std].kod + '</span> ' : '') + esc(b.turAd || (VERI_TURLERI[b.tur] || {}).ad || b.tur) + '</td><td class="small">' + esc((b.aylar || []).map(m => monthLabel(m, true)).join(', ') || '–') + '</td><td class="n">' + fmtInt(b.toplam) + '</td><td class="n">' + fmtInt(b.kabul) + '</td><td class="n">' + fmtInt(b.toplam - b.kabul) + '</td><td>' + (dok || '<span class="xs muted">—</span>') + '</td><td><button class="btn xs danger" type="button" data-act="delBatch" data-arg="' + b.id + '" title="Yüklemeyi sil">' + ic('trash-2') + '</button></td></tr>';
   });
   h += '</tbody></table></div>';
   const ornek = B.slice().reverse().flatMap(b => (b.ornek || []).map(o => Object.assign({dosya: b.dosya}, o))).slice(0, 40);
@@ -1384,6 +1483,8 @@ function renderKaliteChart(){
 
 Object.assign(ACT, {
   sablon: a => sablonIndir(a),
+  sablonStd: a => sablonStd(+a),
+  stdYukle: a => { WZ.std = SDS_MAP[+a] ? +a : null; wzReset(); go('yukleme'); },
   wzReset: () => { wzReset(); renderYukleme(); },
   wzTur: a => { WZ.tur = a; wzRemap(); renderYukleme(); },
   wzAdim: a => { WZ.adim = +a; renderYukleme(); },
@@ -1395,6 +1496,12 @@ Object.assign(CHG, {
   wzHeader: el => { const v = Math.max(1, Math.min(+el.value || 1, WZ.sheets[WZ.si].rows.length)); WZ.headerRow = v - 1; wzRemap(); renderYukleme(); },
   wzMap: el => { const k = el.dataset.arg; const v = el.value; Object.keys(WZ.map).forEach(x => { if (x !== k && WZ.map[x] === v && v) delete WZ.map[x]; }); if (v) WZ.map[k] = v; else delete WZ.map[k]; if (WZ.mapKaynak) WZ.mapKaynak[k] = 'elle'; renderYukleme(); },
   wzAyMod: el => { WZ.ayMod = el.value; renderYukleme(); },
+  wzStd: el => {
+    WZ.std = el.value ? +el.value : null; WZ.sabitInd = '';
+    if (WZ.sheets.length && WZ.adim < 4) { WZ.tur = guessType(wzHeaders(), stdTurleri(WZ.std)); wzRemap(); }
+    renderYukleme();
+  },
+  wzSabitInd: el => { WZ.sabitInd = IND_MAP[el.value] ? el.value : ''; renderYukleme(); },
   wzSabitAy: el => { WZ.sabitAy = el.value; renderYukleme(); },
   donemAy: el => { const i = +el.dataset.arg; if (!/^\d{4}-\d{2}$/.test(el.value)) return; const p = donem().slice(); p[i] = el.value; p.sort(); S.settings.donem = p; touch(); updateHeader(); toast('Analiz dönemi güncellendi: ' + donemMetin(), 'ok'); renderYukleme(); }
 });
@@ -1991,6 +2098,7 @@ function renderStandart(no){
   let h = '<div class="page-title"><div style="flex:1;min-width:280px"><div class="crumb">HKPAS › SDS Standartları › ' + s.kod + '</div><h1>' + ic(s.ikon, 'style="width:22px;height:22px;vertical-align:-3px;color:var(--blue)"') + ' Standart ' + pad2(no) + ' – ' + esc(s.ad) + ' ' + pill(st) + '</h1><p>' + esc(s.acik) + '</p><p class="small"><b>Sorumlu:</b> ' + esc(s.sorumlu) + '</p></div>' +
     '<div class="row no-print"><button class="btn sm" type="button" data-act="goStd" data-arg="' + prev + '" title="Önceki standart">' + ic('arrow-left') + 'S' + pad2(prev) + '</button><button class="btn sm" type="button" data-act="goStd" data-arg="' + next + '" title="Sonraki standart">S' + pad2(next) + ic('arrow-right') + '</button>' +
     (no === 5 ? '<button class="btn primary sm" type="button" data-act="go" data-arg="ameliyathane">' + ic('scissors') + 'Ameliyathane Modülü</button>' : '') +
+    '<button class="btn sm" type="button" data-act="stdYukle" data-arg="' + no + '" title="Bu standart seçili olarak Veri Yükleme Merkezi\'ni açar">' + ic('upload') + 'Veri Yükle</button>' +
     '<button class="btn sm ' + (UI.esikDuzen ? 'primary' : '') + '" type="button" data-act="esikDuzen">' + ic('target') + (UI.esikDuzen ? 'Eşik düzenlemeyi bitir' : 'Eşikleri düzenle') + '</button>' +
     '<button class="btn sm" type="button" data-act="n5kStd" data-arg="' + no + '">' + ic('search') + '5N1K Analizi</button><button class="btn navy sm" type="button" data-act="difStd" data-arg="' + no + '">' + ic('clipboard-plus') + 'DİF Başlat</button></div></div>';
   h += '<div class="card"><div class="card-h"><h3>' + ic('table') + ' Göstergeler ve 3 Aylık Veri Girişi</h3><span class="sub">Pay / payda girin; değer, ağırlıklı dönem ortalaması ve sapma otomatik hesaplanır. <span class="tag">veri</span> etiketli hücreler yüklenen dosyalardan otomatik gelir.</span></div><div class="card-b" style="padding:0"><div class="tbl-wrap" style="border:0;border-radius:0"><table class="tbl" id="indTbl"><thead><tr><th style="min-width:230px">Gösterge</th><th>Hedef / Eşik</th>' + p.map(a => '<th class="c">' + monthLabel(a) + '</th>').join('') + '<th class="n">3 Aylık (ağırlıklı)</th><th>Durum</th><th>Trend</th><th class="no-print">İşlem</th></tr></thead><tbody>';
@@ -2187,7 +2295,7 @@ function renderOR(){
   const belgeTop = S.data.doc.filter(d => p.includes(d.ay) && d.tip === 'brans').reduce((s, d) => s + d.n, 0);
   const sayiTop = Array.from(orSayilar('brans', 'birlesik').values()).reduce((s, o) => s + o.toplam, 0);
   let h = '<div class="page-title"><div style="flex:1;min-width:280px"><div class="crumb">HKPAS › SDS Standartları › S05</div><h1>' + ic('scissors', 'style="width:22px;height:22px;vertical-align:-3px;color:var(--blue)"') + ' Standart 05 – Ameliyathane ' + pill(stdStatus(5)) + '</h1><p>Branş/hekim bazlı ameliyat analizi, ' + thT.hedef + ' dk hedefli vaka arası süre takibi ve iptal/erteleme kök neden analizi · ' + esc(donemMetin()) + '</p></div>' +
-    '<div class="row no-print"><button class="btn sm" type="button" data-act="go" data-arg="standart/5">' + ic('table') + 'S05 Gösterge Veri Girişi</button><button class="btn navy sm" type="button" data-act="difStd" data-arg="5">' + ic('clipboard-plus') + 'DİF Başlat</button></div></div>';
+    '<div class="row no-print"><button class="btn sm" type="button" data-act="stdYukle" data-arg="5" title="S05 seçili olarak Veri Yükleme Merkezi\'ni açar">' + ic('upload') + 'Veri Yükle</button><button class="btn sm" type="button" data-act="go" data-arg="standart/5">' + ic('table') + 'S05 Gösterge Veri Girişi</button><button class="btn navy sm" type="button" data-act="difStd" data-arg="5">' + ic('clipboard-plus') + 'DİF Başlat</button></div></div>';
   h += '<div class="grid g4">';
   h += '<div class="card mini kpi info"><div class="kpi-label">' + ic('scissors') + 'Gerçekleşen ameliyat (3 ay)</div><div class="kpi-value">' + fmtInt(sayiTop) + '</div><div class="kpi-meta">Excel: ' + fmtInt(tum ? tum.yap : 0) + ' · Belge kaynaklı branş toplamı: ' + fmtInt(belgeTop) + '</div></div>';
   h += '<div class="card mini kpi ' + (tum && tum.tovN ? evalSt(tum.tovOrt, thT) : 'yok') + '"><div class="kpi-label">' + ic('timer') + 'Vaka arası süre (ağırlıklı)</div><div class="kpi-value">' + valHtml(tum && tum.tovN ? tum.tovOrt : null, 'dk') + '</div><div class="kpi-meta">Hedef ' + thT.hedef + ' dk · ' + fmtInt(tum ? tum.tovN : 0) + ' geçiş</div></div>';
