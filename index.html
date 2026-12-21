@@ -285,7 +285,6 @@ svg.lucide{flex:none}
       <button class="nav-item" data-nav="dashboard" type="button"><i data-lucide="layout-dashboard"></i>Ana Dashboard</button>
       <button class="nav-item" data-nav="yukleme" type="button"><i data-lucide="cloud-upload"></i>Veri Yükleme Merkezi</button>
       <button class="nav-item" id="navSds" data-nav="sds" type="button" aria-haspopup="true" aria-expanded="false"><i data-lucide="list-checks"></i>SDS Standartları (29)<i data-lucide="chevron-down"></i></button>
-      <button class="nav-item" data-nav="ameliyathane" type="button"><i data-lucide="scissors"></i>Ameliyathane</button>
       <button class="nav-item" data-nav="izlem" type="button"><i data-lucide="flag"></i>İzlem Listesi <span class="nav-badge hidden" id="navIzlemCnt">0</span></button>
       <button class="nav-item" data-nav="dif" type="button"><i data-lucide="clipboard-list"></i>5N1K &amp; DİF Yönetim Merkezi</button>
       <button class="nav-item" data-nav="rapor" type="button"><i data-lucide="file-down"></i>Raporlama &amp; Yedekleme</button>
@@ -3314,7 +3313,7 @@ function route(){
   const degisti = UI.scr !== id || id === 'standart';
   UI.scr = id;
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'scr-' + id));
-  $$('.nav-item').forEach(n => { const k = n.dataset.nav; const on = k === id || (k === 'sds' && id === 'standart'); n.classList.toggle('active', on); if (on) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current'); });
+  $$('.nav-item').forEach(n => { const k = n.dataset.nav; const on = k === id || (k === 'sds' && (id === 'standart' || id === 'ameliyathane')); n.classList.toggle('active', on); if (on) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current'); });
   rerender();
   if (degisti) window.scrollTo(0, 0);
 }
