@@ -2524,7 +2524,7 @@ async function extractDocText(file){
 }
 async function openDocExtract(file){
   UI.orTab = 'brans'; DX.uyari = ''; DX.defAy = null;
-  if (location.hash !== '#/ameliyathane') go('ameliyathane');
+  if (aktifYol() !== '#/ameliyathane') go('ameliyathane');
   toast('"' + file.name + '" belgesinden metin ayıklanıyor…', 'info', 2500);
   try {
     const t = await extractDocText(file);
@@ -3410,9 +3410,22 @@ function demoKayitlar(){
 
 /* ===================== 23. YÖNLENDİRME, OLAYLAR VE BAŞLATMA ===================== */
 const EKRANLAR = ['dashboard', 'yukleme', 'standart', 'ameliyathane', 'izlem', 'dif', 'rapor'];
-function go(path){ const h = '#/' + path; if (location.hash === h) route(); else location.hash = h; }
+/* Yönlendirme: adres çubuğu (#/…) kullanılamayan ortamlarda (ör. claude.ai önizleme paneli, about:srcdoc çerçevesi)
+   ekran durumu bellekte tutulur; uygulama aynı şekilde çalışır. */
+let HASH_KULLAN = location.protocol !== 'about:';
+let YOL = '';
+function aktifYol(){ return HASH_KULLAN ? (location.hash || '') : YOL; }
+function go(path){
+  const h = '#/' + path;
+  if (aktifYol() === h) { route(); return; }
+  if (HASH_KULLAN) {
+    try { location.hash = h; if (location.hash === h) return; } catch (e) { console.warn('Adres çubuğu güncellenemedi; bellek içi yönlendirme kullanılıyor.', e); }
+    HASH_KULLAN = false;
+  }
+  YOL = h; route();
+}
 function route(){
-  const h = (location.hash || '').replace(/^#\/?/, '') || 'dashboard';
+  const h = aktifYol().replace(/^#\/?/, '') || 'dashboard';
   const parts = h.split('/'); let id = parts[0];
   toggleSdsMenu(false);
   if (id === 'standart') { const n = +parts[1]; if (!SDS_MAP[n]) id = 'dashboard'; else UI.std = n; }
@@ -3509,13 +3522,13 @@ function init(){
   updateHeader(); icons();
   if (!window.Chart) loadLib('chart').then(ok => { if (ok) { setChartDefaults(); rerender(); } else toast('Grafik kütüphanesi yüklenemedi (çevrimdışı). Analizler tablo olarak kullanılabilir.', 'warn', 7000); });
   if (!window.lucide) loadLib('lucide').then(ok => { if (ok) icons(); });
-  if (!location.hash) history.replaceState(null, '', '#/dashboard');
+  if (HASH_KULLAN && !location.hash) { try { history.replaceState(null, '', '#/dashboard'); } catch (e) { /* adres güncellenemiyor: route() yine panoyu açar */ } }
   route();
 }
 try { init(); } catch (e) {
   console.error(e);
   const m = document.getElementById('main');
-  if (m) m.innerHTML = '<div class="alert crit" style="margin:20px">HKPAS başlatılırken hata oluştu: ' + esc(e.message) + '. Tarayıcı verileri bozulmuş olabilir; Raporlama › Sıfırla veya tarayıcı geliştirici araçlarından localStorage temizliği deneyin.</div>';
+  if (m) m.innerHTML = '<div class="alert crit" style="margin:20px">HKPAS başlatılırken hata oluştu: ' + esc(e.message) + '. Kayıtlı verileriniz silinmedi. Sayfayı yenileyip tekrar deneyin; sorun sürerse bu mesajın ekran görüntüsünü paylaşın.</div>';
 }
 
 </script>
