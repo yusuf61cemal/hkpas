@@ -123,6 +123,10 @@ a{color:var(--blue)}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
 .dot.ok{background:var(--green)}.dot.warn{background:var(--amber)}.dot.crit{background:var(--coral)}.dot.yok{background:#C3CAD6}
 .tag{display:inline-block;font-size:10.5px;font-weight:600;border-radius:5px;padding:1px 6px;background:var(--navy-50);color:var(--navy-700);border:1px solid var(--line)}
+.tag.kat-c{background:var(--coral-50);color:var(--coral-700);border-color:var(--coral-100)}
+.tag.kat-o{background:var(--blue-50);color:var(--blue-600);border-color:var(--blue-100)}
+.resmi-baslik{margin:4px 0 2px;font-size:13px;color:var(--ink-2)}
+.resmi-baslik i{color:var(--navy-900)}
 /* ---- KPI kartları ---- */
 .kpi{padding:14px 16px;position:relative;overflow:hidden}
 .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line-2)}
@@ -165,8 +169,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
 .sw{width:10px;height:10px;border-radius:3px;display:inline-block}
 .sw.line{height:0;width:16px;border-top:2px dashed var(--ink-2);border-radius:0}
 /* ---- SDS haritası ---- */
-.sds-map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.sds-tile{border-radius:8px;padding:7px 6px;font-size:11px;line-height:1.2;cursor:pointer;border:1px solid var(--line);background:#fff;text-align:left;min-height:52px;display:flex;flex-direction:column;justify-content:space-between}
+.sds-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
+.sds-tile{border-radius:8px;padding:7px 5px;font-size:10.5px;line-height:1.2;cursor:pointer;border:1px solid var(--line);background:#fff;text-align:left;min-height:52px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow-wrap:break-word}
 .sds-tile:hover{box-shadow:0 0 0 2px var(--blue-100)}
 .sds-tile .t-no{font-weight:700;font-size:10.5px;display:flex;align-items:center;gap:4px}
 .sds-tile.ok{background:var(--green-50);border-color:#BFE6CD}
@@ -542,186 +546,268 @@ function gs(id, ad, birim, yon, hedef, tol, pay, payda, ek){
 function sd(no, ad, ikon, acik, sorumlu, g, neden, faaliyet, ek){
   return Object.assign({no, kod: 'S' + pad2(no), ad, ikon, acik, sorumlu, g, kb: {neden, faaliyet}}, ek || {});
 }
+/* Kaynak: T.C. Sağlık Bakanlığı KHGM, Sağlık Tesisi Değerlendirme Standartları – Hastane, Versiyon 2 (2026).
+   ad: menü adı · resmi: standardın resmî başlığı · kat: Ç (çekirdek), N (normal), O (opsiyonel) · olcut: göstergenin dayandığı değerlendirme ölçütü.
+   Hedef/tolerans değerleri kurum için önerilen başlangıç değerleridir; standart sayfasındaki "Eşikleri düzenle" ile güncellenir. */
 const SDS = [
-  sd(1, 'Poliklinik', 'stethoscope', 'Poliklinik hizmetlerinin MHRS ile planlanması, randevu sadakati ve ayaktan hasta akışının yönetimi.', 'Poliklinik Sorumlu Hekimi, Poliklinik Sorumlu Hemşiresi, Başhekim Yardımcısı',
-    [gs('S01_G1', 'Randevu Sadakat Oranı', '%', 'up', 85, 5, 'Randevusuna gelen (gerçekleşen randevulu muayene) sayısı', 'Toplam MHRS randevu sayısı', {thr: 'sadakat', auto: 'poliSadakat'}),
-     gs('S01_G2', 'MHRS Dışı Muayene Oranı', '%', 'down', 40, 5, 'MHRS dışı muayene sayısı', 'Toplam muayene sayısı', {thr: 'mhrsDisi', auto: 'poliMhrsDisi'}),
+  sd(1, 'Poliklinik Hizmetleri', 'stethoscope', 'MHRS randevu sadakati, MHRS dışı ve mesai dışı muayeneler, çalışma cetvelleri ve randevu verme sürelerinin branş/hekim bazlı analizi.', 'Poliklinik Sorumlu Hekimi, Poliklinik Sorumlu Hemşiresi, Başhekim Yardımcısı',
+    [gs('S01_G1', 'Randevu Sadakat Oranı', '%', 'up', 85, 5, 'Randevusuna gelen (gerçekleşen randevulu muayene) sayısı', 'Toplam MHRS randevu sayısı', {thr: 'sadakat', auto: 'poliSadakat', olcut: '1.1'}),
+     gs('S01_G2', 'MHRS Dışı Muayene Oranı', '%', 'down', 40, 5, 'MHRS dışı muayene sayısı', 'Toplam muayene sayısı', {thr: 'mhrsDisi', auto: 'poliMhrsDisi', olcut: '1.2'}),
      gs('S01_G3', 'Muayeneye 30 Dakika İçinde Alınma Oranı', '%', 'up', 80, 5, '30 dk içinde muayeneye alınan hasta sayısı', 'Toplam muayene edilen hasta sayısı')],
     ['MHRS hatırlatma mesajlarının etkin kullanılmaması', 'Randevu iptal kanallarının hastalarca yeterince bilinmemesi', 'Hekim çalışma cetveli değişikliklerinin MHRS\'ye geç yansıması'],
-    ['Randevudan 24 saat önce SMS/IVR hatırlatma uygulanması', 'Gelmeyen hasta oranı yüksek branşlarda ek kontenjan kuralı tanımlanması', 'Aylık branş bazlı sadakat geri bildirim toplantısı yapılması']),
-  sd(2, 'Görüntüleme', 'scan', 'Radyolojik tetkiklerin güvenli, zamanında ve doğru raporlanması.', 'Radyoloji Sorumlu Hekimi, Radyoloji Teknisyen Sorumlusu',
-    [gs('S02_G1', 'Acil Görüntüleme Raporlama Süresi', 'dk', 'down', 60, 15, 'Acil raporların toplam raporlama süresi (dk)', 'Acil rapor sayısı'),
+    ['Randevudan 24 saat önce SMS/IVR hatırlatma uygulanması', 'Gelmeyen hasta oranı yüksek branşlarda ek kontenjan kuralı tanımlanması', 'Bir sonraki ayın cetvellerinin en geç ayın 10\'una kadar MHRS\'de aktifleştirilmesi'],
+    {resmi: 'Poliklinik hizmetlerinin etkinliği analiz edilmelidir.', kat: 'Ç'}),
+  sd(2, 'Görüntüleme Hizmetleri', 'scan', 'MR, BT ve USG istem sayılarının (poliklinik, acil, klinik) branş/hekim bazlı analizi; randevu ve sonuç/rapor verme süreleri.', 'Radyoloji Sorumlu Hekimi, Radyoloji Teknisyen Sorumlusu',
+    [gs('S02_G1', 'Acil Görüntüleme Raporlama Süresi', 'dk', 'down', 60, 15, 'Acil raporların toplam raporlama süresi (dk)', 'Acil rapor sayısı', {olcut: '2.7'}),
      gs('S02_G2', 'Tekrarlanan Çekim Oranı', '%', 'down', 2, 1, 'Tekrarlanan çekim sayısı', 'Toplam çekim sayısı'),
      gs('S02_G3', 'Kritik Bulgu Bildirim Uyum Oranı', '%', 'up', 95, 3, 'Süresinde bildirilen kritik bulgu', 'Toplam kritik bulgu')],
-    ['Raporlayan hekim sayısının iş yüküne göre yetersizliği', 'Cihaz/PACS kesintileri', 'Hasta hazırlığı ve pozisyonlama hataları'],
-    ['Acil raporlar için öncelikli iş listesi tanımlanması', 'Tekrar çekim nedenlerinin aylık analizi ve teknisyen eğitimi', 'Kritik bulgu bildirim sürecinin HBYS üzerinden otomatikleştirilmesi']),
-  sd(3, 'Laboratuvar', 'flask-conical', 'Numune kabulünden sonuç bildirimine kadar laboratuvar süreçlerinin güvenilirliği.', 'Laboratuvar Sorumlu Hekimi, Laboratuvar Kalite Sorumlusu',
+    ['Raporlayan hekim sayısının iş yüküne göre yetersizliği', 'Cihaz/PACS kesintileri', 'Endikasyon dışı veya mükerrer tetkik istemleri'],
+    ['Acil raporlar için öncelikli iş listesi tanımlanması', 'İstem sayılarının branş/hekim bazlı karşılaştırmalı olarak hekimlerle paylaşılması', 'MR/BT/USG randevularının MHRS üzerinden verilmesi'],
+    {resmi: 'Görüntüleme hizmetleri etkinliği analiz edilmelidir.'}),
+  sd(3, 'Laboratuvar Hizmetleri', 'flask-conical', 'Tetkik sayılarının branş/hekim bazlı analizi, test bazlı sonuç verme süreleri ve dış laboratuvar numune takibi.', 'Laboratuvar Sorumlu Hekimi, Laboratuvar Kalite Sorumlusu',
     [gs('S03_G1', 'Numune Ret Oranı', '%', 'down', 1, 0.5, 'Reddedilen numune sayısı', 'Toplam kabul edilen numune'),
-     gs('S03_G2', 'Acil Test Sonuç Verme Süresi', 'dk', 'down', 60, 10, 'Acil testlerin toplam sonuç süresi (dk)', 'Acil test sayısı'),
+     gs('S03_G2', 'Acil Test Sonuç Verme Süresi', 'dk', 'down', 60, 10, 'Acil testlerin toplam sonuç süresi (dk)', 'Acil test sayısı', {olcut: '3.3'}),
      gs('S03_G3', 'Kritik Değer Bildirim Uyum Oranı', '%', 'up', 95, 3, 'Süresinde bildirilen kritik değer', 'Toplam kritik değer')],
-    ['Preanalitik hatalar (yanlış tüp, hemoliz, etiket)', 'Numune transport süresinin uzaması', 'Kritik değer bildiriminde iletişim kopukluğu'],
-    ['Servis hemşirelerine numune alma eğitimi', 'Pnömatik sistem/transport sürelerinin izlenmesi', 'Kritik değer bildirim kayıt formunun HBYS\'ye entegrasyonu']),
-  sd(4, 'Acil Servis', 'siren', 'Acil başvuruların triaj, konsültasyon ve kalış süreçlerinin zamanında yönetimi.', 'Acil Servis Sorumlu Hekimi, Acil Sorumlu Hemşiresi, Başhekim Yardımcısı',
-    [gs('S04_G1', 'Acil Konsültasyon Süresi', 'dk', 'down', 40, 5, 'Toplam konsültasyon yanıt süresi (dk)', 'Konsültasyon sayısı', {thr: 'konsultasyon', auto: 'acilKons'}),
-     gs('S04_G2', 'Ortalama Acil Kalış Süresi', 'dk', 'down', 240, 60, 'Toplam acil kalış süresi (dk)', 'Kalış süresi ölçülen hasta sayısı', {auto: 'acilKalis'}),
+    ['Preanalitik hatalar (yanlış tüp, hemoliz, etiket)', 'Numune transport süresinin uzaması', 'Dış laboratuvar numune teslim/sonuç takibinin yapılmaması'],
+    ['Servis hemşirelerine numune alma eğitimi', 'Test bazlı sonuç sürelerinin izlenmesi ve hekimlerle karşılaştırmalı paylaşım', 'Dış laboratuvar numuneleri için teslim ve sonuç bildirim takip listesi'],
+    {resmi: 'Laboratuvar hizmetlerinin etkinliği analiz edilmelidir.'}),
+  sd(4, 'Acil Servis Hizmetleri', 'siren', 'Personel görevlendirmesi, müşahede kalış süresi, 8 saat üzeri bekleyen hastalar, konsültasyon ve tetkik sonuç süreleri, tedavi red formları.', 'Acil Servis Sorumlu Hekimi, Acil Sorumlu Hemşiresi, Başhekim Yardımcısı',
+    [gs('S04_G1', 'Acil Konsültasyon Süresi', 'dk', 'down', 40, 5, 'Toplam konsültasyon yanıt süresi (dk)', 'Konsültasyon sayısı', {thr: 'konsultasyon', auto: 'acilKons', olcut: '4.4'}),
+     gs('S04_G2', 'Ortalama Acil Kalış Süresi', 'dk', 'down', 240, 60, 'Toplam acil kalış süresi (dk)', 'Kalış süresi ölçülen hasta sayısı', {auto: 'acilKalis', olcut: '4.2'}),
      gs('S04_G3', 'Yeşil Alan Hasta Oranı', '%', 'down', 55, 5, 'Yeşil alan (triaj) hasta sayısı', 'Triajı yapılan toplam hasta', {auto: 'acilYesil'})],
-    ['Konsültan hekimlerin eş zamanlı ameliyat/poliklinik yükü', 'Yatış/sevk bekleyen hastalar nedeniyle acil tıkanıklığı', 'Birinci basamağa yönlendirme yetersizliği'],
-    ['Branş bazlı konsültasyon nöbet listesi ve 40 dk yanıt kuralı', 'Yatak koordinasyon biriminin acil ile anlık entegrasyonu', 'Yeşil alan hastaları için poliklinik/ASM yönlendirme protokolü'], {kritik: true}),
-  sd(5, 'Ameliyathane', 'scissors', 'Ameliyathane kapasite kullanımı, vaka arası süre, iptal/erteleme ve güvenli cerrahi uygulamaları.', 'Ameliyathane Sorumlu Hekimi, Ameliyathane Sorumlu Hemşiresi, Anestezi Sorumlusu',
-    [gs('S05_G1', 'Vaka Arası Süre (Turnover)', 'dk', 'down', 17, 3, 'Toplam vaka arası süre (dk)', 'Ölçülen vaka geçişi sayısı', {thr: 'turnover', auto: 'orTurnover'}),
-     gs('S05_G2', 'Ameliyat İptal Oranı', '%', 'down', 5, 2, 'İptal edilen ameliyat sayısı', 'Planlanan ameliyat sayısı', {auto: 'orIptal'}),
+    ['Konsültan hekimlerin eş zamanlı ameliyat/poliklinik yükü', 'Yatış/sevk bekleyen hastalar nedeniyle acil tıkanıklığı', 'Görevlendirmenin gün içi hasta yoğunluğuna göre yapılmaması'],
+    ['Branş bazlı konsültasyon nöbet listesi ve 40 dk yanıt kuralı', '8 saati aşan hastalar için yatak koordinasyonu ile anlık eskalasyon', 'Saatlik başvuru yoğunluğuna göre hekim ve personel görevlendirmesi'],
+    {resmi: 'Acil servis hizmetlerinin etkinliği analiz edilmelidir.', kritik: true}),
+  sd(5, 'Ameliyathane Hizmetleri', 'scissors', 'Ameliyat randevularının MHRS üzerinden verilmesi, mesai içi/dışı ameliyat sayıları, masa bazlı başlangıç-bitiş ve vaka arası süreler, iptal/erteleme kök neden analizi.', 'Ameliyathane Sorumlu Hekimi, Ameliyathane Sorumlu Hemşiresi, Anestezi Sorumlusu',
+    [gs('S05_G1', 'Vaka Arası Süre (Turnover)', 'dk', 'down', 17, 3, 'Toplam vaka arası süre (dk)', 'Ölçülen vaka geçişi sayısı', {thr: 'turnover', auto: 'orTurnover', olcut: '5.4'}),
+     gs('S05_G2', 'Ameliyat İptal Oranı', '%', 'down', 5, 2, 'İptal edilen ameliyat sayısı', 'Planlanan ameliyat sayısı', {auto: 'orIptal', olcut: '5.5'}),
      gs('S05_G3', 'Güvenli Cerrahi Kontrol Listesi Uyum Oranı', '%', 'up', 98, 2, 'Eksiksiz doldurulan kontrol listesi', 'Toplam ameliyat'),
-     gs('S05_G4', 'İlk Vakanın Zamanında Başlama Oranı', '%', 'up', 85, 5, 'Zamanında başlayan ilk vaka', 'Toplam ilk vaka (salon-gün)')],
+     gs('S05_G4', 'İlk Vakanın Zamanında Başlama Oranı', '%', 'up', 85, 5, 'Zamanında başlayan ilk vaka', 'Toplam ilk vaka (salon-gün)', {olcut: '5.4'})],
     ['Salon temizlik ve set hazırlığının paralel yürütülmemesi', 'Ameliyat öncesi hazırlığın (açlık, tetkik, onam) eksik kalması', 'Anestezi ve cerrahi ekiplerin koordinasyon eksikliği'],
-    ['Vaka arası süre için standart iş akışı (paralel temizlik + set hazırlığı)', 'Ameliyat öncesi anestezi polikliniği ve kontrol listesinin zorunlu tutulması', 'Günlük ameliyat listesinin bir gün önceden kesinleştirilmesi'], {kritik: true}),
-  sd(6, 'Yoğun Bakım', 'heart-pulse', 'Yoğun bakım hastalarında cihaz ilişkili enfeksiyonların ve komplikasyonların önlenmesi.', 'Yoğun Bakım Sorumlu Hekimi, Yoğun Bakım Sorumlu Hemşiresi',
-    [gs('S06_G1', 'Ventilatör İlişkili Pnömoni Hızı', '‰', 'down', 5, 2, 'VİP atak sayısı', 'Ventilatör günü'),
-     gs('S06_G2', 'Basınç Yarası Görülme Oranı', '%', 'down', 2, 1, 'Yeni basınç yarası gelişen hasta', 'Yatan hasta sayısı'),
-     gs('S06_G3', '48 Saat İçinde Yoğun Bakıma Tekrar Yatış Oranı', '%', 'down', 3, 1, '48 saatte tekrar yatan hasta', 'Yoğun bakımdan çıkan hasta')],
-    ['VİP önleme paketine uyumun düşük olması', 'Pozisyon değişiminin düzenli yapılmaması', 'Erken taburculuk/servis transfer kararları'],
-    ['VİP önleme paketi uyum gözlemlerinin haftalık yapılması', 'Basınç yarası risk değerlendirmesinin (Braden) her vardiya yapılması', 'Transfer öncesi standart değerlendirme formu kullanılması'], {kritik: true}),
-  sd(7, 'Yataklı Servis', 'bed', 'Yataklı servislerde kapasite kullanımı, yatış süresi ve taburculuk süreçleri.', 'Servis Sorumlu Hekimleri, Sağlık Bakım Hizmetleri Müdürü',
-    [gs('S07_G1', 'Yatak Doluluk Oranı', '%', 'up', 80, 5, 'Hasta yatış günü (dolu yatak günü)', 'Mevcut yatak günü (yatak × gün)', {kpi: 'doluluk'}),
-     gs('S07_G2', 'Ortalama Yatış Süresi', 'gün', 'down', 4.5, 0.5, 'Toplam yatış günü', 'Taburcu edilen hasta sayısı'),
-     gs('S07_G3', 'Taburculuk Eğitimi Verilme Oranı', '%', 'up', 95, 3, 'Taburculuk eğitimi verilen hasta', 'Taburcu edilen hasta')],
-    ['Yatış/taburculuk planlamasının günlük yapılmaması', 'Konsültasyon ve tetkik sonuçlarının gecikmesi', 'Hasta eğitim kayıtlarının eksik tutulması'],
-    ['Günlük yatak koordinasyon toplantısı ve taburculuk planlaması', 'Uzun yatan hastalar için haftalık vaka değerlendirmesi', 'Taburculuk eğitim formunun HBYS\'de zorunlu alan yapılması']),
-  sd(8, 'Enfeksiyon Kontrolü', 'bug', 'Sağlık hizmeti ilişkili enfeksiyonların sürveyansı ve önlenmesi.', 'Enfeksiyon Kontrol Komitesi, Enfeksiyon Kontrol Hemşiresi',
-    [gs('S08_G1', 'El Hijyeni Uyum Oranı', '%', 'up', 85, 5, 'Uyumlu el hijyeni fırsatı', 'Gözlenen toplam fırsat'),
-     gs('S08_G2', 'Santral Kateter İlişkili Kan Dolaşımı Enfeksiyonu Hızı', '‰', 'down', 2, 1, 'SKİKDE sayısı', 'Santral kateter günü'),
-     gs('S08_G3', 'Cerrahi Alan Enfeksiyonu Oranı', '%', 'down', 2, 0.5, 'Cerrahi alan enfeksiyonu', 'İzlenen ameliyat sayısı')],
-    ['El antiseptiği erişiminin hasta başında yetersiz olması', 'Kateter bakım paketine uyumsuzluk', 'Cerrahi profilaksinin zamanlamasında sapma'],
-    ['Hasta başı el antiseptiği ve gözlem geri bildirimi', 'Kateter takma/bakım paketlerinin kontrol listesiyle izlenmesi', 'Cerrahi profilaksi uyumunun ameliyathane kontrol listesine eklenmesi'], {kritik: true}),
-  sd(9, 'İlaç Yönetimi', 'pill', 'İlaçların güvenli temini, saklanması, hazırlanması ve uygulanması.', 'Eczane Sorumlusu, Sağlık Bakım Hizmetleri Müdürü',
-    [gs('S09_G1', 'İlaç Uygulama Hatası Hızı', '‰', 'down', 1, 0.5, 'Bildirilen ilaç uygulama hatası', 'Toplam ilaç uygulaması'),
-     gs('S09_G2', 'Yüksek Riskli İlaç Etiketleme Uyum Oranı', '%', 'up', 98, 2, 'Uygun etiketlenen yüksek riskli ilaç', 'Denetlenen yüksek riskli ilaç'),
-     gs('S09_G3', 'Cerrahi Profilakside Akılcı Antibiyotik Uyum Oranı', '%', 'up', 90, 5, '24 saati aşmayan profilaksi', 'Profilaksi uygulanan hasta')],
-    ['Benzer isimli/görünümlü ilaçların ayrıştırılmaması', 'Hemşire başına düşen hasta sayısının yüksekliği', 'Antibiyotik kullanım politikasının bilinmemesi'],
-    ['Benzer ilaçlar için uyarı etiketleri ve ayrı raf düzeni', 'İlaç uygulamada çift kontrol uygulaması', 'Akılcı antibiyotik kullanım eğitimi ve klinik eczacı denetimi'], {kritik: true}),
-  sd(10, 'Cihaz Yönetimi', 'cpu', 'Tıbbi cihazların planlı bakım, kalibrasyon ve arıza yönetimi.', 'Biyomedikal Birim Sorumlusu, Teknik Hizmetler',
-    [gs('S10_G1', 'Planlı Bakım Gerçekleşme Oranı', '%', 'up', 95, 3, 'Zamanında yapılan planlı bakım', 'Planlanan bakım sayısı'),
-     gs('S10_G2', 'Kalibrasyon Uyum Oranı', '%', 'up', 98, 2, 'Kalibrasyonu geçerli cihaz', 'Kalibrasyona tabi cihaz'),
-     gs('S10_G3', 'Arıza Başına Cihaz Kullanılamama Süresi', 'saat', 'down', 24, 8, 'Toplam kullanılamama süresi (saat)', 'Arıza sayısı')],
-    ['Firma servis sözleşmelerinde yanıt süresi tanımının olmaması', 'Cihaz envanterinin güncel tutulmaması', 'Yedek parça temininde gecikme'],
-    ['Servis sözleşmelerine yanıt süresi ve yaptırım maddesi eklenmesi', 'Barkodlu cihaz envanteri ve bakım takvimi', 'Kritik cihazlar için yedek cihaz/parça planı']),
-  sd(11, 'Stok Yönetimi', 'package', 'Tıbbi malzeme ve ilaç stoklarının güvenli ve verimli yönetimi.', 'Satın Alma ve Depo Sorumlusu, Eczane Sorumlusu',
-    [gs('S11_G1', 'Miadı Dolan Ürün Oranı', '%', 'down', 0.5, 0.3, 'Miadı dolan ürün tutarı', 'Toplam stok tutarı'),
-     gs('S11_G2', 'Kritik Stok Seviyesi Altına Düşme Oranı', '%', 'down', 3, 2, 'Kritik seviye altına düşen kalem', 'Takip edilen kalem sayısı'),
-     gs('S11_G3', 'Stok Sayım Uyum Oranı', '%', 'up', 99, 1, 'Sayımı sistemle uyumlu kalem', 'Sayılan kalem')],
-    ['İlk giren ilk çıkar (FIFO/FEFO) kuralına uyumsuzluk', 'Tüketim tahminlerinin geçmiş veriye dayanmaması', 'Servis ara depolarının izlenmemesi'],
-    ['FEFO kuralının depo ve ara depolarda denetlenmesi', 'Aylık tüketim analizine dayalı dinamik kritik seviye', 'Miadı yaklaşan ürünlerin 90 gün önceden raporlanması']),
-  sd(12, 'Hasta Güvenliği', 'shield-check', 'Hasta kimlik doğrulama, düşme önleme ve güvenlik raporlama süreçleri.', 'Hasta Güvenliği Komitesi, Kalite Yönetim Direktörü',
-    [gs('S12_G1', 'Hasta Düşme Hızı', '‰', 'down', 1, 0.5, 'Düşme olayı sayısı', 'Hasta yatış günü'),
-     gs('S12_G2', 'Kimlik Doğrulama Uyum Oranı', '%', 'up', 98, 2, 'Kimlik doğrulaması uygun işlem', 'Gözlenen işlem'),
-     gs('S12_G3', 'Güvenlik Olay Bildirimlerinin Süresinde Kapatılma Oranı', '%', 'up', 90, 5, 'Süresinde kapatılan bildirim', 'Toplam bildirim')],
-    ['Düşme riski değerlendirmesinin yatışta yapılmaması', 'Kimlik bilekliği kullanımında aksama', 'Bildirim sonrası geri bildirim döngüsünün kapanmaması'],
-    ['Düşme riski yüksek hastalara görsel işaretleme ve önlem paketi', 'Her işlem öncesi iki tanımlayıcı ile kimlik doğrulama denetimi', 'Güvenlik bildirimleri için 30 gün kapanış takibi']),
-  sd(13, 'Çalışan Sağlığı', 'hard-hat', 'Çalışanların mesleki risklerden korunması ve sağlık takibi.', 'Çalışan Sağlığı Birimi, İş Sağlığı ve Güvenliği Kurulu',
-    [gs('S13_G1', 'Kesici-Delici Alet Yaralanma Hızı', '‰', 'down', 5, 2, 'Kesici-delici yaralanma sayısı', 'Çalışan sayısı'),
-     gs('S13_G2', 'Hepatit B Aşılanma Oranı', '%', 'up', 95, 3, 'Bağışık/aşılı çalışan', 'Risk grubundaki çalışan'),
-     gs('S13_G3', 'Periyodik Sağlık Muayenesi Tamamlanma Oranı', '%', 'up', 90, 5, 'Muayenesi yapılan çalışan', 'Muayene planlanan çalışan')],
-    ['Güvenlikli enjektör kullanımının yaygın olmaması', 'Yeni başlayan personelin aşı takibinin yapılmaması', 'Vardiya düzeni nedeniyle muayene planlamasının aksaması'],
-    ['Güvenlikli tıbbi cihaz kullanımının yaygınlaştırılması', 'Oryantasyonda aşı durumu kontrolü', 'Vardiya planına uygun muayene takvimi']),
-  sd(14, 'Memnuniyet', 'smile', 'Hasta ve çalışan memnuniyetinin ölçülmesi ve iyileştirilmesi.', 'Hasta Hakları Birimi, Kalite Yönetim Birimi',
-    [gs('S14_G1', 'Hasta Memnuniyet Oranı', '%', 'up', 85, 5, 'Memnun olduğunu belirten hasta', 'Ankete katılan hasta'),
-     gs('S14_G2', 'Çalışan Memnuniyet Oranı', '%', 'up', 75, 5, 'Memnun olduğunu belirten çalışan', 'Ankete katılan çalışan'),
-     gs('S14_G3', 'Şikâyetlerin Süresinde Yanıtlanma Oranı', '%', 'up', 95, 3, 'Süresinde yanıtlanan şikâyet', 'Toplam şikâyet')],
-    ['Bekleme süreleri ve yönlendirme eksiklikleri', 'İş yükü ve vardiya düzeninden kaynaklı memnuniyetsizlik', 'Şikâyetlerin birimlere geç iletilmesi'],
-    ['Bekleme alanlarında yönlendirme ve bilgilendirme ekranları', 'Çalışan görüş toplantıları ve öneri sistemi', 'Şikâyet takibinin SABİM/HBYS üzerinden günlük izlenmesi']),
-  sd(15, 'Kayıt Yönetimi', 'folder-open', 'Hasta kayıtlarının eksiksiz, zamanında ve güvenli tutulması.', 'Arşiv Sorumlusu, Tıbbi Kayıt Birimi',
-    [gs('S15_G1', 'Epikrizin Zamanında Tamamlanma Oranı', '%', 'up', 95, 3, 'Taburculuk anında tamamlanan epikriz', 'Taburcu hasta'),
-     gs('S15_G2', 'Onam Formu Eksiksizlik Oranı', '%', 'up', 98, 2, 'Eksiksiz onam formu', 'Denetlenen onam formu'),
-     gs('S15_G3', 'Arşivden Dosya Erişim Süresi', 'dk', 'down', 30, 10, 'Toplam erişim süresi (dk)', 'Dosya talebi')],
-    ['Epikriz yazımının taburculuk sonrasına bırakılması', 'Onam formlarında imza/tarih eksiklikleri', 'Arşiv indeksleme sisteminin güncel olmaması'],
-    ['Epikriz tamamlanmadan taburculuk kapatılamaması kuralı', 'Onam formlarının aylık denetimi ve geri bildirim', 'Arşiv dosyalarının barkodla indekslenmesi']),
-  sd(16, 'Transfüzyon', 'droplet', 'Kan ve kan ürünlerinin güvenli istem, saklama ve transfüzyonu.', 'Transfüzyon Merkezi Sorumlu Hekimi, Hemovijilans Hemşiresi',
-    [gs('S16_G1', 'Kan ve Kan Ürünü İmha Oranı', '%', 'down', 3, 1, 'İmha edilen ünite', 'Toplam stoklanan ünite'),
-     gs('S16_G2', 'Transfüzyon Reaksiyonu Bildirim Uyum Oranı', '%', 'up', 100, 2, 'Bildirimi yapılan reaksiyon', 'Saptanan reaksiyon'),
-     gs('S16_G3', 'Çapraz Karşılaştırma / Transfüzyon Oranı (C/T)', 'oran', 'down', 2, 0.5, 'Çapraz karşılaştırma yapılan ünite', 'Transfüze edilen ünite')],
-    ['Ameliyat öncesi gereğinden fazla kan istemi', 'Stok rotasyonunun yapılmaması', 'Reaksiyon bildirim formunun bilinmemesi'],
-    ['Maksimum cerrahi kan istem listesinin (MSBOS) uygulanması', 'Haftalık stok rotasyonu ve miat takibi', 'Hemovijilans eğitimi ve bildirim kolaylaştırılması'], {kritik: true}),
-  sd(17, 'Sterilizasyon', 'spray-can', 'Tıbbi cihazların dekontaminasyonu, sterilizasyonu ve izlenebilirliği.', 'Sterilizasyon Ünitesi Sorumlusu, Enfeksiyon Kontrol Hemşiresi',
-    [gs('S17_G1', 'Biyolojik İndikatör Uygunluk Oranı', '%', 'up', 100, 1, 'Uygun biyolojik indikatör sonucu', 'Yapılan biyolojik test'),
-     gs('S17_G2', 'Steril Set Uygunsuzluk (Geri Dönüş) Oranı', '%', 'down', 1, 0.5, 'Geri dönen/uygunsuz set', 'Dağıtılan set'),
-     gs('S17_G3', 'Bowie-Dick Test Uygunluk Oranı', '%', 'up', 100, 1, 'Uygun Bowie-Dick testi', 'Yapılan test')],
-    ['Ön temizlik ve paketleme hataları', 'Cihaz validasyon ve bakımının aksaması', 'Set içerik listelerinin güncel olmaması'],
-    ['Paketleme kontrol listesi ve çift kontrol', 'Sterilizatör validasyon takviminin izlenmesi', 'Set içerik listelerinin ameliyathane ile birlikte güncellenmesi'], {kritik: true}),
-  sd(18, 'Beslenme', 'utensils', 'Hastaların nütrisyonel risk değerlendirmesi ve diyet hizmetleri.', 'Diyetisyen, Beslenme Destek Ekibi',
-    [gs('S18_G1', 'Nütrisyonel Risk Taraması Yapılma Oranı', '%', 'up', 90, 5, 'Taraması yapılan yatan hasta', 'Yatan hasta'),
-     gs('S18_G2', 'Diyet Uyum Oranı', '%', 'up', 95, 3, 'Diyet istemine uygun servis', 'Toplam diyet servisi'),
-     gs('S18_G3', 'Yemek Hizmeti Memnuniyet Oranı', '%', 'up', 80, 5, 'Memnun hasta', 'Ankete katılan hasta')],
-    ['Yatışta tarama formunun doldurulmaması', 'Diyet istemlerinin mutfağa geç iletilmesi', 'Menü çeşitliliğinin sınırlı olması'],
-    ['Yatış sürecine NRS-2002 taramasının zorunlu eklenmesi', 'Diyet istemlerinin HBYS üzerinden anlık iletimi', 'Mevsimsel menü planlaması ve hasta geri bildirimi']),
-  sd(19, 'Atık Yönetimi', 'trash-2', 'Tıbbi, tehlikeli ve evsel atıkların kaynağında ayrıştırılması ve bertarafı.', 'Atık Yönetim Sorumlusu, Enfeksiyon Kontrol Komitesi',
-    [gs('S19_G1', 'Tıbbi Atık Ayrıştırma Uyum Oranı', '%', 'up', 95, 3, 'Uygun ayrıştırılan atık noktası', 'Denetlenen atık noktası'),
-     gs('S19_G2', 'Yatak Başına Günlük Tıbbi Atık', 'kg', 'down', 1.2, 0.2, 'Toplam tıbbi atık (kg)', 'Hasta yatış günü'),
-     gs('S19_G3', 'Geri Dönüşüm Oranı', '%', 'up', 30, 5, 'Geri dönüştürülen atık (kg)', 'Toplam atık (kg)')],
-    ['Atık kutularının yanlış konumlandırılması', 'Personelin atık sınıflarını ayırt edememesi', 'Geri dönüşüm kutularının yetersizliği'],
-    ['Birim bazlı atık noktası denetimi ve görsel yönlendirme', 'Atık yönetimi eğitimi (yeni personel öncelikli)', 'Geri dönüşüm noktalarının artırılması']),
-  sd(20, 'Afet Yönetimi', 'life-buoy', 'Hastane afet ve acil durum planı (HAP) hazırlığı ve tatbikatlar.', 'Afet ve Acil Durum Sorumlusu, Hastane Müdürü',
-    [gs('S20_G1', 'Planlanan Tatbikatların Gerçekleşme Oranı', '%', 'up', 100, 10, 'Yapılan tatbikat', 'Planlanan tatbikat'),
-     gs('S20_G2', 'Personel Afet Eğitimi Tamamlama Oranı', '%', 'up', 90, 5, 'Eğitimi tamamlayan personel', 'Toplam personel'),
-     gs('S20_G3', 'Tatbikatta Ortalama Tahliye Süresi', 'dk', 'down', 15, 5, 'Toplam tahliye süresi (dk)', 'Tatbikat sayısı')],
-    ['Tatbikat takviminin klinik yoğunluk nedeniyle ertelenmesi', 'Eğitimlerin vardiyalı personele ulaşmaması', 'Tahliye yollarının engellenmesi'],
-    ['Yıllık tatbikat takviminin yönetimce onaylanması', 'Uzaktan/vardiya uyumlu afet eğitimi', 'Tahliye yollarının aylık denetimi']),
-  sd(21, 'HBYS', 'server', 'Hastane bilgi yönetim sisteminin sürekliliği, güvenliği ve veri bütünlüğü.', 'Bilgi İşlem Sorumlusu, Bilgi Güvenliği Ekibi',
-    [gs('S21_G1', 'Sistem Erişilebilirlik (Uptime) Oranı', '%', 'up', 99.5, 0.3, 'Kesintisiz çalışma süresi (dk)', 'Toplam süre (dk)'),
-     gs('S21_G2', 'Kesinti Sonrası Ortalama Çözüm Süresi', 'dk', 'down', 60, 20, 'Toplam çözüm süresi (dk)', 'Kesinti sayısı'),
-     gs('S21_G3', 'Veri Yedekleme Başarı Oranı', '%', 'up', 100, 1, 'Başarılı yedekleme', 'Planlanan yedekleme')],
-    ['Sunucu/ağ altyapısının kapasite sınırında çalışması', 'Kesinti müdahale prosedürünün tanımlı olmaması', 'Yedekleme kontrollerinin manuel yapılması'],
-    ['Kapasite izleme ve uyarı sistemi', 'Kesinti müdahale ve iş sürekliliği prosedürü', 'Otomatik yedekleme doğrulama raporu']),
-  sd(22, 'Eğitim', 'graduation-cap', 'Çalışanların hizmet içi eğitim planlaması, uygulaması ve etkinliği.', 'Eğitim Hemşiresi, Eğitim Komitesi',
-    [gs('S22_G1', 'Planlanan Eğitimlerin Gerçekleşme Oranı', '%', 'up', 90, 5, 'Gerçekleşen eğitim', 'Planlanan eğitim'),
-     gs('S22_G2', 'Oryantasyon Eğitimi Tamamlama Oranı', '%', 'up', 100, 5, 'Oryantasyonu tamamlayan yeni personel', 'Yeni başlayan personel'),
-     gs('S22_G3', 'Eğitim Etkinliği (Son Test Başarı) Oranı', '%', 'up', 80, 5, 'Son testte başarılı katılımcı', 'Son teste katılan')],
-    ['Eğitim saatlerinin klinik iş yüküyle çakışması', 'Oryantasyon programının birimlere göre özelleşmemesi', 'Eğitim içeriklerinin uygulamaya dönük olmaması'],
-    ['Vardiya uyumlu ve tekrarlı eğitim oturumları', 'Birim bazlı oryantasyon kontrol listesi', 'Simülasyon/vaka temelli eğitim içerikleri']),
-  sd(23, 'Fatura', 'receipt', 'Sağlık hizmetlerinin doğru, eksiksiz ve zamanında faturalandırılması.', 'Faturalama Birimi Sorumlusu, Mali Hizmetler Müdürü',
-    [gs('S23_G1', 'Fatura Kesinti Oranı', '%', 'down', 2, 1, 'Kesinti tutarı', 'Faturalanan toplam tutar'),
-     gs('S23_G2', 'Faturalandırılmayan Hizmet Oranı', '%', 'down', 1, 0.5, 'Faturalanmayan hizmet', 'Toplam hizmet'),
-     gs('S23_G3', 'Ortalama Faturalama Süresi', 'gün', 'down', 5, 2, 'Toplam faturalama süresi (gün)', 'Fatura dosyası')],
-    ['SUT kurallarına uygun olmayan hizmet girişi', 'Epikriz ve raporların eksik olması', 'Dosya akışının birimler arasında gecikmesi'],
-    ['SUT güncellemeleri için düzenli birim eğitimi', 'Fatura öncesi dosya kontrol listesi', 'Dosya akışının dijital izlenmesi']),
-  sd(24, 'Evde Sağlık', 'house', 'Evde sağlık hizmetlerinin planlı, güvenli ve zamanında sunulması.', 'Evde Sağlık Birimi Sorumlu Hekimi',
-    [gs('S24_G1', 'İlk Ziyaretin 72 Saat İçinde Yapılma Oranı', '%', 'up', 90, 5, '72 saatte ilk ziyaret', 'Yeni başvuru'),
-     gs('S24_G2', 'Planlı Ziyaret Gerçekleşme Oranı', '%', 'up', 95, 3, 'Gerçekleşen planlı ziyaret', 'Planlanan ziyaret'),
-     gs('S24_G3', 'Hasta / Hasta Yakını Memnuniyet Oranı', '%', 'up', 85, 5, 'Memnun hasta/yakını', 'Ankete katılan')],
-    ['Araç ve ekip sayısının talebe göre yetersizliği', 'Rota planlamasının optimize edilmemesi', 'Hasta yakınlarıyla iletişim eksikliği'],
-    ['Bölgesel rota optimizasyonu', 'Talep yoğunluğuna göre ekip planlaması', 'Ziyaret öncesi telefonla bilgilendirme']),
-  sd(25, 'Palyatif Bakım', 'hand-heart', 'Palyatif bakım hastalarında ağrı yönetimi ve yaşam kalitesinin korunması.', 'Palyatif Bakım Sorumlu Hekimi, Sorumlu Hemşire',
-    [gs('S25_G1', 'Ağrı Değerlendirme Uyum Oranı', '%', 'up', 95, 3, 'Ağrı değerlendirmesi yapılan vardiya', 'Toplam hasta-vardiya'),
-     gs('S25_G2', 'Basınç Yarası Gelişme Oranı', '%', 'down', 3, 1, 'Yeni basınç yarası', 'Yatan hasta'),
-     gs('S25_G3', 'Hasta Yakını Bakım Eğitimi Oranı', '%', 'up', 90, 5, 'Eğitim verilen hasta yakını', 'Taburcu hasta')],
-    ['Ağrı skalasının düzenli kullanılmaması', 'Havalı yatak ve pozisyon desteğinin yetersizliği', 'Taburculuk eğitiminin standartlaşmaması'],
-    ['Her vardiya ağrı skorlaması ve kayıt denetimi', 'Basınç yarası önleme paketinin uygulanması', 'Standart hasta yakını eğitim materyali']),
-  sd(26, 'Fizik Tedavi', 'activity', 'Fizik tedavi ve rehabilitasyon hizmetlerinin planlı ve etkin sunumu.', 'FTR Sorumlu Hekimi, Fizyoterapist Sorumlusu',
-    [gs('S26_G1', 'Seans Planına Uyum Oranı', '%', 'up', 90, 5, 'Tamamlanan seans', 'Planlanan seans'),
-     gs('S26_G2', 'Fonksiyonel İyileşme Oranı', '%', 'up', 70, 5, 'Fonksiyonel skoru iyileşen hasta', 'Tedavisi tamamlanan hasta'),
-     gs('S26_G3', 'Tedavi Randevusu Bekleme Süresi', 'gün', 'down', 10, 3, 'Toplam bekleme günü', 'Yeni hasta')],
-    ['Seans iptallerinin hasta kaynaklı yüksekliği', 'Fizyoterapist sayısının talebe göre yetersizliği', 'Ev egzersiz programına uyumsuzluk'],
-    ['Seans hatırlatma ve iptal yönetimi', 'Talep analizine göre seans kapasitesi planlaması', 'Yazılı/görsel ev egzersiz programı']),
-  sd(27, 'Diş Sağlığı', 'smile-plus', 'Ağız ve diş sağlığı hizmetlerinde enfeksiyon kontrolü ve hasta akışı.', 'Diş Hekimliği Birim Sorumlusu',
-    [gs('S27_G1', 'Dental Ünit Su Hattı Uygunluk Oranı', '%', 'up', 95, 3, 'Uygun su hattı numunesi', 'Alınan numune'),
-     gs('S27_G2', 'Diş Polikliniği Randevu Sadakat Oranı', '%', 'up', 85, 5, 'Randevusuna gelen hasta', 'Toplam randevu'),
-     gs('S27_G3', 'Tedavi Tamamlama Oranı', '%', 'up', 80, 5, 'Tamamlanan tedavi planı', 'Başlatılan tedavi planı')],
-    ['Su hattı dezenfeksiyon takviminin aksaması', 'Randevu hatırlatmalarının yapılmaması', 'Çok seanslı tedavilerde hasta takibinin kopması'],
-    ['Haftalık su hattı dezenfeksiyonu ve aylık kültür', 'SMS hatırlatma ve iptal kanalı', 'Tedavi planı takip listesi']),
-  sd(28, 'Doğum Hizmetleri', 'baby', 'Gebelik, doğum ve doğum sonu hizmetlerinde anne-bebek sağlığı.', 'Kadın Doğum Sorumlu Hekimi, Sorumlu Ebe',
-    [gs('S28_G1', 'Primer Sezaryen Oranı', '%', 'down', 25, 5, 'Primer sezaryen sayısı', 'Toplam doğum'),
-     gs('S28_G2', 'İlk 1 Saatte Anne Sütü ile Beslenme Oranı', '%', 'up', 90, 5, 'İlk saatte emzirilen bebek', 'Canlı doğum'),
-     gs('S28_G3', 'Doğum Sonu Kanama Görülme Oranı', '%', 'down', 2, 1, 'Doğum sonu kanama vakası', 'Toplam doğum')],
-    ['Normal doğum için ağrı yönetimi seçeneklerinin sınırlı olması', 'Doğum sonu ten tene temasın uygulanmaması', 'Aktif üçüncü evre yönetimine uyumsuzluk'],
-    ['Normal doğum eylem planı ve gebe okulu', 'Ten tene temas ve emzirme danışmanlığı', 'Doğum sonu kanama protokolü eğitimi'], {kritik: true}),
-  sd(29, 'Kurumsal Yönetim', 'landmark', 'Kalite yönetim sistemi, öz değerlendirme ve stratejik hedef takibi.', 'Başhekim, Kalite Yönetim Direktörü, Hastane Müdürü',
-    [gs('S29_G1', 'Kalite Göstergeleri Hedef Tutturma Oranı', '%', 'up', 80, 10, 'Hedefini tutturan gösterge', 'Verisi bulunan gösterge', {auto: 'kurumsal'}),
-     gs('S29_G2', 'DİF Faaliyetlerinin Zamanında Kapatılma Oranı', '%', 'up', 90, 5, 'Termininde kapatılan DİF', 'Termini dolan DİF'),
-     gs('S29_G3', 'Öz Değerlendirme Tamamlama Oranı', '%', 'up', 100, 5, 'Tamamlanan öz değerlendirme', 'Planlanan öz değerlendirme')],
-    ['Gösterge sorumlularının veri girişini aksatması', 'DİF faaliyetlerinin takibinin merkezi yapılmaması', 'Öz değerlendirme takviminin bölüm iş yüküyle çakışması'],
-    ['Aylık kalite gösterge değerlendirme toplantısı', 'HKPAS üzerinden DİF termin takibi ve otomatik uyarı', 'Yıllık öz değerlendirme takviminin yönetimce onaylanması'])
+    ['Vaka arası süre için standart iş akışı (paralel temizlik + set hazırlığı)', 'Ameliyat öncesi anestezi polikliniği ve kontrol listesinin zorunlu tutulması', 'Günlük ameliyat listesinin bir gün önceden kesinleştirilmesi'],
+    {resmi: 'Ameliyathane hizmetlerinin etkinliği analiz edilmelidir.', kritik: true}),
+  sd(6, 'Koroner Anjiyografi', 'heart-pulse', 'Anjiyografi randevularının MHRS üzerinden takibi, oda bazlı başlangıç-bitiş ve vaka arası süreler, STEMI kapı-balon süresi, iptal/erteleme kök nedenleri.', 'Kardiyoloji Sorumlu Hekimi, Anjiyografi Ünitesi Sorumlu Hemşiresi',
+    [gs('S06_G1', 'STEMI Kapı-Balon Süresi', 'dk', 'down', 90, 15, 'Primer PKG uygulanan STEMI hastalarının toplam kapı-balon süresi (dk)', 'Primer PKG uygulanan STEMI hasta sayısı', {olcut: '6.3'}),
+     gs('S06_G2', 'Anjiyografi İptal/Erteleme Oranı', '%', 'down', 5, 2, 'İptal edilen veya ertelenen anjiyografi sayısı', 'Planlanan anjiyografi sayısı', {olcut: '6.4'}),
+     gs('S06_G3', 'Anjiyografi Odası Vaka Arası Süre', 'dk', 'down', 20, 5, 'Toplam vaka arası bekleme süresi (dk)', 'Ölçülen vaka geçişi sayısı', {olcut: '6.2'}),
+     gs('S06_G4', 'MHRS Üzerinden Planlanan Elektif İşlem Oranı', '%', 'up', 95, 5, 'MHRS üzerinden randevu verilen elektif anjiyografi', 'Toplam elektif anjiyografi', {olcut: '6.1'})],
+    ['STEMI hastasında acil–kardiyoloji aktivasyon zincirinin gecikmesi', 'Hasta hazırlığı (onam, tetkik) eksikliği nedeniyle iptal/erteleme', 'Oda temizliği ve malzeme hazırlığının sıralı yürütülmesi'],
+    ['Acil servisten tek çağrı ile STEMI kod aktivasyon protokolü', 'İşlem öncesi hazırlık kontrol listesi ve bir gün önceden kesin liste', 'Vaka arası sürelerin HBYS\'de oda bazlı izlenmesi ve hekimlerle paylaşılması'],
+    {resmi: 'Koroner anjiyografi odalarının etkin kullanımı analiz edilmelidir.', kritik: true}),
+  sd(7, 'Endoskopi ve Kolonoskopi', 'microscope', 'İşlem listelerinin MHRS üzerinden yapılması, randevu verme süreleri, gerçekleşen/iptal/ertelenen işlemler ve oda kullanım süreleri.', 'Gastroenteroloji Sorumlu Hekimi, Endoskopi Ünitesi Sorumlu Hemşiresi',
+    [gs('S07_G1', 'Endoskopi/Kolonoskopi Randevu Verme Süresi', 'gün', 'down', 14, 7, 'Randevu verilen işlemlerin toplam bekleme günü', 'Randevu verilen işlem sayısı', {olcut: '7.2'}),
+     gs('S07_G2', 'Endoskopi/Kolonoskopi İptal/Erteleme Oranı', '%', 'down', 8, 3, 'İptal edilen veya ertelenen işlem sayısı', 'Planlanan işlem sayısı', {olcut: '7.3'}),
+     gs('S07_G3', 'MHRS Üzerinden Planlanan İşlem Oranı', '%', 'up', 95, 5, 'MHRS işlem listesi üzerinden yapılan elektif işlem', 'Toplam elektif işlem', {olcut: '7.1'}),
+     gs('S07_G4', 'Vakalar Arası Ortalama Süre', 'dk', 'down', 15, 5, 'Toplam vakalar arası süre (dk)', 'Ölçülen vaka geçişi sayısı', {olcut: '7.4'})],
+    ['Barsak hazırlığının yetersiz olması nedeniyle iptal', 'Sedasyon/anestezi desteğinin planlanamaması', 'Cihaz dezenfeksiyon döngüsünün darboğaz oluşturması'],
+    ['Yazılı ve görsel barsak hazırlık eğitimi, işlem öncesi gün telefon hatırlatması', 'Sedasyon gerektiren işlemler için anestezi ile ortak liste', 'Yedek skop planlaması ve dezenfeksiyon döngü süresinin izlenmesi'],
+    {resmi: 'Endoskopi ve kolonoskopi odalarının etkin kullanımı analiz edilmelidir.'}),
+  sd(8, 'Doğumhane Hizmetleri', 'baby', 'Ebe polikliniği ve gebe okulu, anne/bebek dostu hastane, TDL kullanımı, ebe eşliğinde normal doğum, primer sezaryen ve Robson 1-2 grubu sezaryen analizi.', 'Kadın Hastalıkları ve Doğum Sorumlu Hekimi, Sorumlu Ebe',
+    [gs('S08_G1', 'Primer Sezaryen Oranı', '%', 'down', 25, 5, 'Primer sezaryen sayısı', 'Toplam doğum', {olcut: '8.6'}),
+     gs('S08_G2', 'Robson 1-2 Grubunda Sezaryen Oranı', '%', 'down', 15, 5, 'Robson 1 ve 2 grubunda sezaryen sayısı', 'Robson 1 ve 2 grubundaki toplam doğum', {olcut: '8.7'}),
+     gs('S08_G3', 'Ebe Eşliğinde Normal Doğum Oranı', '%', 'up', 80, 10, 'Ebe eşliğinde gerçekleşen normal doğum', 'Toplam normal doğum', {olcut: '8.5'}),
+     gs('S08_G4', 'Gebe Okulu Mezunlarında Normal Doğum Oranı', '%', 'up', 60, 10, 'Gebe okulu eğitimi alıp normal doğum yapan', 'Gebe okulu eğitimi alıp doğum yapan', {olcut: '8.2'})],
+    ['Normal doğum için ağrı yönetimi seçeneklerinin sınırlı olması', 'Travay süresince birebir ebe desteğinin sağlanamaması', 'Sezaryen endikasyonlarının Robson sınıflamasıyla düzenli izlenmemesi'],
+    ['Gebe okulu ve ebe polikliniği ile normal doğum eylem planı', 'Doğum sayısına göre ebe istihdamı ve TDL odalarının etkin kullanımı', 'Aylık Robson analizi ve sonuçların hekim ve ebelerle değerlendirilmesi'],
+    {resmi: 'Doğumhane hizmetlerinin etkinliği analiz edilmelidir.', kritik: true}),
+  sd(9, 'Yoğun Bakım Hasta Yakını Bilgilendirme', 'message-circle-heart', 'Hasta yakınlarının ilk başvuruda ve hafta sonu dahil günlük bilgilendirilmesi, ziyaret planlaması ve bilgilendirme kayıtları.', 'Yoğun Bakım Sorumlu Hekimi, Yoğun Bakım Sorumlu Hemşiresi, Hasta Hakları Birimi',
+    [gs('S09_G1', 'Günlük Hasta Yakını Bilgilendirme Oranı', '%', 'up', 100, 5, 'Hasta yakını bilgilendirmesi yapılan hasta-gün (hafta sonu dahil)', 'Toplam yoğun bakım hasta-günü', {olcut: '9.3'}),
+     gs('S09_G2', 'İlk Başvuruda Eksiksiz Bilgilendirme Oranı', '%', 'up', 100, 5, 'İlk başvuruda klinik durum, tedavi, ziyaret kuralları ve olası sevk konusunda bilgilendirilen yakın', 'Yeni yoğun bakım yatışı', {olcut: '9.1'}),
+     gs('S09_G3', 'Bilgilendirme ve Ziyaret Kaydı Uyum Oranı', '%', 'up', 95, 5, 'Kaydı eksiksiz bilgilendirme/ziyaret', 'Denetlenen bilgilendirme/ziyaret', {olcut: '9.5'})],
+    ['Bilgilendirmeyi kimin, ne zaman ve nasıl yapacağının tanımlı olmaması', 'Hafta sonu ve resmî tatillerde bilgilendirmenin aksaması', 'Bilgilendirmelerin kayıt altına alınmaması'],
+    ['Bilgilendirme sorumlusu, saati ve yerini belirleyen yazılı prosedür', 'Nöbet listesine hafta sonu bilgilendirme sorumlusunun eklenmesi', 'HBYS\'de bilgilendirme ve ziyaret kayıt formu'],
+    {resmi: 'Yoğun bakım ünitesinde yatan hastaların yakınları zamanında bilgilendirilmelidir.'}),
+  sd(10, 'Yoğun Bakım Hizmetleri', 'bed', 'Yatak doluluk, uzamış yatışlar ve haftalık endikasyon değerlendirmesi, cihazların e-Nabız veri gönderimi, basınç yaralanmaları ve hastane kaynaklı enfeksiyonlar.', 'Yoğun Bakım Sorumlu Hekimi, Yoğun Bakım Sorumlu Hemşiresi, Enfeksiyon Kontrol Komitesi',
+    [gs('S10_G1', 'Yoğun Bakım Yatak Doluluk Oranı', '%', 'up', 85, 10, 'Yoğun bakım hasta günü', 'Yoğun bakım yatak günü (yatak × gün)', {olcut: '10.1'}),
+     gs('S10_G2', 'Uzamış Yatış Oranı (10 gün ve üzeri)', '%', 'down', 15, 5, 'Yatışı 10 günü aşan hasta sayısı', 'Yoğun bakımda yatan hasta sayısı', {olcut: '10.2'}),
+     gs('S10_G3', 'Basınç Yaralanması Görülme Oranı', '%', 'down', 2, 1, 'Yeni basınç yaralanması gelişen hasta', 'Yatan hasta sayısı', {olcut: '10.5'}),
+     gs('S10_G4', 'Ventilatör İlişkili Pnömoni Hızı', '‰', 'down', 5, 2, 'VİP atak sayısı', 'Ventilatör günü', {olcut: '10.6'}),
+     gs('S10_G5', 'Cihazların e-Nabız Veri Gönderim Oranı', '%', 'up', 100, 5, 'e-Nabız\'a veri gönderen monitör, ventilatör ve kan gazı cihazı', 'Yoğun bakımdaki toplam monitör, ventilatör ve kan gazı cihazı', {olcut: '10.3'})],
+    ['Haftalık yerinde endikasyon değerlendirmesinin yapılmaması', 'Basınç yaralanması ve VİP önleme paketlerine uyumun düşük olması', 'Servis/evde sağlık geçişi için sosyal hizmet yönlendirmesinin gecikmesi'],
+    ['Haftalık endikasyon vizitleri ve uzamış yatışların listelenmesi', 'Braden ölçeğinin HBYS\'de her vardiya uygulanması ve VİP paketi gözlemleri', 'Sosyal çalışmacı ile evde sağlık entegrasyonu için koordineli yönlendirme'],
+    {resmi: 'Yoğun bakım hizmetlerinin etkinliği analiz edilmelidir.', kritik: true}),
+  sd(11, 'Palyatif Bakım Hizmetleri', 'hand-heart', 'Alana özgü personel eğitimleri, multidisipliner değerlendirme (diyetisyen, fizyoterapist, sosyal çalışmacı, psikolog), aylık ekip toplantıları ve uzun süreli yatışlar.', 'Palyatif Bakım Sorumlu Hekimi, Sorumlu Hemşire',
+    [gs('S11_G1', 'Multidisipliner Değerlendirme Oranı', '%', 'up', 90, 5, 'Diyetisyen, fizyoterapist, sosyal çalışmacı ve psikolog değerlendirmesi tamamlanan hasta', 'Palyatif bakımda yatan hasta', {olcut: '11.2'}),
+     gs('S11_G2', 'Uzun Süreli Yatış Oranı', '%', 'down', 20, 5, 'Kurumca belirlenen süreyi (ör. 21 gün) aşan yatış', 'Palyatif bakımda yatan hasta', {olcut: '11.4'}),
+     gs('S11_G3', 'Alana Özgü Eğitim Alan Personel Oranı', '%', 'up', 100, 10, 'Palyatif bakım eğitimi almış sağlık çalışanı', 'Klinikte görevli sağlık çalışanı', {olcut: '11.1'}),
+     gs('S11_G4', 'Multidisipliner Ekip Toplantısı Gerçekleşme Oranı', '%', 'up', 100, 10, 'Yapılan multidisipliner ekip toplantısı', 'Planlanan toplantı (ayda en az 1)', {olcut: '11.3'})],
+    ['Diyetisyen, psikolog ve sosyal çalışmacı kapasitesinin yetersizliği', 'Taburculuk ve evde bakım planlamasının geç başlaması', 'Ekip toplantılarının klinik yoğunluk nedeniyle ertelenmesi'],
+    ['Yatışta multidisipliner değerlendirme planının otomatik oluşturulması', 'Evde sağlık birimi ile ortak taburculuk planlaması', 'Aylık ekip toplantı takviminin yönetimce onaylanması'],
+    {resmi: 'Palyatif bakım hizmetlerinin etkinliği analiz edilmelidir.'}),
+  sd(12, 'Sevklerin Analizi', 'ambulance', 'İl içi ve il dışı sevklerde zorunlu bilgilerin HBYS\'de kaydı, sevkin branş hekimince ve yönetici bilgisi dahilinde yapılması, 112 ve diğer tesislerden alınan sevkler.', 'Acil Servis Sorumlu Başhekim Yardımcısı, Nöbetçi İdari Şef Hekim, Hasta Hakları Birimi',
+    [gs('S12_G1', 'Kurum Dışı Sevk Oranı', '%', 'down', 3, 1, 'Kurum dışına sevk edilen hasta sayısı', 'Toplam hasta başvurusu', {olcut: '12.1'}),
+     gs('S12_G2', 'Sevk Kaydı Eksiksizlik Oranı', '%', 'up', 100, 5, 'Sevk eden birim/branş/hekim, sevk edilen tesis/branş, neden, tanı ve yöntem bilgisi eksiksiz sevk', 'Toplam sevk', {olcut: '12.2'}),
+     gs('S12_G3', 'Branş Hekimince Yapılan Sevk Oranı', '%', 'up', 100, 5, 'İlgili branş hekimi tarafından yapılan sevk', 'Toplam kurum dışı sevk', {olcut: '12.3'}),
+     gs('S12_G4', 'Yönetici Bilgisi Dahilinde Yapılan Sevk Oranı', '%', 'up', 100, 5, 'Başhekim yardımcısı / nöbetçi idari şef bilgisi dahilinde yapılan sevk', 'Toplam kurum dışı sevk', {olcut: '12.4'})],
+    ['Branş hekiminin değerlendirmesi olmadan acil hekimince sevk', 'Sevk formunda neden ve tanı alanlarının boş bırakılması', 'Yoğun bakım ve ileri tetkik kapasitesinin yetersizliği'],
+    ['Sevk öncesi branş konsültasyonu ve idari onay adımının HBYS\'de zorunlu yapılması', 'Sevk formu zorunlu alan kontrolü', 'Sevk nedenlerinin aylık analizi ve kapasite planlaması'],
+    {resmi: 'Sağlık tesisinde sevklerin analizi yapılmalıdır.'}),
+  sd(13, 'Çalışan Memnuniyeti', 'users', 'Çalışanların görüş, öneri ve şikâyetleri için iletişim kanalları, yöneticilerle görüşme sistematiği, aylık değerlendirme, geri bildirim ve motivasyon faaliyetleri.', 'Başhekim Yardımcısı, Çalışan Hakları ve Güvenliği Birimi, Kalite Yönetim Birimi',
+    [gs('S13_G1', 'Çalışan Memnuniyet Oranı', '%', 'up', 75, 5, 'Memnun olduğunu belirten çalışan', 'Ankete katılan çalışan', {olcut: '13.3'}),
+     gs('S13_G2', 'Geri Bildirimlerin Aylık Değerlendirilme Oranı', '%', 'up', 100, 5, 'Ay içinde değerlendirilen görüş, öneri ve şikâyet', 'Alınan görüş, öneri ve şikâyet', {olcut: '13.3'}),
+     gs('S13_G3', 'Çalışana Geri Dönüş Yapılma Oranı', '%', 'up', 95, 5, 'Sonucu ilgili çalışana bildirilen geri bildirim', 'Değerlendirilen geri bildirim', {olcut: '13.4'}),
+     gs('S13_G4', 'Motivasyon Faaliyetlerinin Gerçekleşme Oranı', '%', 'up', 90, 10, 'Gerçekleştirilen aidiyet/motivasyon faaliyeti', 'Planlanan faaliyet', {olcut: '13.5'})],
+    ['Geri bildirim kanallarının çalışanlarca bilinmemesi', 'Değerlendirme sonuçlarının çalışanlara iletilmemesi', 'İş yükü ve vardiya düzeninden kaynaklı memnuniyetsizlik'],
+    ['Öneri kutusu, e-posta ve yönetici görüşme randevu sisteminin duyurulması', 'Aylık değerlendirme kararlarının çalışanlara yazılı geri bildirimi', 'Yıllık motivasyon ve aidiyet faaliyet takvimi'],
+    {resmi: 'Çalışan memnuniyetini artırmaya yönelik önlemler alınmalıdır.'}),
+  sd(14, 'Bina Turları', 'building-2', 'Başhekim ve birim sorumlularıyla iki ayda bir bina turu, uygunsuzlukların görsel ve yazılı kaydı, düzeltici iyileştirici faaliyet başlatılması.', 'Başhekim, Hastane Müdürü, Birim Sorumluları',
+    [gs('S14_G1', 'Bina Turu Gerçekleşme Oranı', '%', 'up', 100, 10, 'Yapılan bina turu', 'Planlanan bina turu (iki ayda bir)', {olcut: '14.1'}),
+     gs('S14_G2', 'Uygunsuzlukların Kayıt Altına Alınma Oranı', '%', 'up', 100, 5, 'Görsel ve yazılı kaydı bulunan uygunsuzluk', 'Tespit edilen uygunsuzluk', {olcut: '14.2'}),
+     gs('S14_G3', 'Uygunsuzluklar İçin DİF Başlatılma Oranı', '%', 'up', 100, 5, 'DİF başlatılan uygunsuzluk', 'Tespit edilen uygunsuzluk', {olcut: '14.3'}),
+     gs('S14_G4', 'Uygunsuzlukların Termininde Giderilme Oranı', '%', 'up', 90, 5, 'Termininde giderilen uygunsuzluk', 'Termini dolan uygunsuzluk', {olcut: '14.3'})],
+    ['Bina turlarının yönetim gündemi nedeniyle ertelenmesi', 'Uygunsuzlukların sorumlu ve termin belirlenmeden bırakılması', 'Teknik servis ve satın alma süreçlerinin uzaması'],
+    ['Yıllık bina turu takviminin başhekimlikçe onaylanması', 'Tur sırasında fotoğraflı uygunsuzluk formu ve HKPAS üzerinden DİF açılması', 'Termini geçen uygunsuzlukların aylık yönetim toplantısında izlenmesi'],
+    {resmi: 'Sağlık tesisinde bina turları yapılmalıdır.'}),
+  sd(15, 'Otelcilik Hizmetleri (1)', 'spray-can', 'Güncel web sitesi, karşılama-danışma-yönlendirme, kişisel temizlik alanları, temizlik kontrolleri, bekleme alanları ve hasta tuvaletlerinde hemşire çağrı sistemi.', 'Hastane Müdürü, Otelcilik Hizmetleri Sorumlusu, Halkla İlişkiler Birimi',
+    [gs('S15_G1', 'Kişisel Temizlik Alanı Denetim Uygunluk Oranı', '%', 'up', 95, 5, 'Sabun, kâğıt havlu, tuvalet kâğıdı ve pedallı çöp kutusu dahil uygun bulunan denetim', 'Yapılan tuvalet/banyo denetimi', {olcut: '15.3'}),
+     gs('S15_G2', 'Temizlik Kontrol Planına Uyum Oranı', '%', 'up', 95, 5, 'Planlanan aralıkta yapılan temizlik kontrolü', 'Planlanan temizlik kontrolü', {olcut: '15.4'}),
+     gs('S15_G3', 'Hemşire Çağrı Sistemi Bulunan Hasta Tuvalet/Banyo Oranı', '%', 'up', 100, 5, 'Hemşire çağrı sistemi bulunan hasta tuvalet ve banyosu', 'Hastaların kullandığı toplam tuvalet ve banyo', {olcut: '15.6'}),
+     gs('S15_G4', 'Danışma Personeli Eğitim Tamamlama Oranı', '%', 'up', 100, 10, 'Hasta hakları ve iletişim eğitimini tamamlayan danışma personeli', 'Karşılama-danışma birimindeki personel', {olcut: '15.2'})],
+    ['Temizlik sorumluluk ve kontrol aralıklarının net tanımlanmaması', 'Sarf malzemesi (sabun, havlu) ikmalinin aksaması', 'Danışma personelinin sık değişmesi'],
+    ['Alan bazlı temizlik sorumluluk çizelgesi ve kontrol formu', 'Kişisel temizlik alanları için günlük ikmal turu', 'Danışma personeline oryantasyonda iletişim ve hasta hakları eğitimi'],
+    {resmi: 'Otelcilik hizmetlerinin etkinliğini artırmaya yönelik önlemler alınmalıdır. (1)'}),
+  sd(16, 'Otelcilik Hizmetleri (2)', 'bed-double', 'Uygun hasta yatakları, mahremiyet, haşere-hırsızlık-su baskını önlemleri, mutfak kokuları, gıda dağıtımı, havalandırma-aydınlatma ve tekerlekli sandalye/sedye güvenliği.', 'Hastane Müdürü, Otelcilik Hizmetleri Sorumlusu, Diyetisyen',
+    [gs('S16_G1', 'Mahremiyet Denetimi Uygunluk Oranı', '%', 'up', 95, 5, 'Mahremiyet açısından uygun bulunan alan', 'Denetlenen alan', {olcut: '16.2'}),
+     gs('S16_G2', 'Gıda Dağıtımı Hijyen ve Isı Uygunluk Oranı', '%', 'up', 95, 5, 'Servis ısısı, kapalı sunum ve hijyen açısından uygun dağıtım', 'Denetlenen gıda dağıtımı', {olcut: '16.5'}),
+     gs('S16_G3', 'Hasta Odası Havalandırma ve Aydınlatma Uygunluk Oranı', '%', 'up', 95, 5, 'Uygun bulunan hasta odası', 'Denetlenen hasta odası', {olcut: '16.6'}),
+     gs('S16_G4', 'Uygun Hasta Yatağı Oranı', '%', 'up', 100, 5, 'Yetişkin/çocuk için uygun ebat ve güvenlik niteliğindeki yatak', 'Toplam hasta yatağı', {olcut: '16.1'})],
+    ['Paravan/perde ve muayene düzeninin mahremiyeti sağlamaması', 'Gıda dağıtımında kapalı sunum ve ısı koruma ekipmanı eksikliği', 'Yatak ve sedye envanterinin yenilenmemesi'],
+    ['Alan bazlı mahremiyet denetimi ve paravan/perde tamamlama', 'Isı korumalı kapalı tabldot arabası ve dağıtım saati takibi', 'Yatak, sedye ve tekerlekli sandalye yenileme planı'],
+    {resmi: 'Otelcilik hizmetlerinin etkinliğini artırmaya yönelik önlemler alınmalıdır. (2)'}),
+  sd(17, 'Tesis Güvenliği (1)', 'cctv', 'Yerleşim planı, kroki ve yönlendirme işaretleri, tesis kaynaklı düşmelerin önlenmesi, fiziksel bariyersiz hizmet noktaları ve güvenlik kamerası ile izlenebilirlik.', 'Hastane Müdürü, Güvenlik Birimi Sorumlusu, Teknik Hizmetler',
+    [gs('S17_G1', 'Tesis Kaynaklı Düşme Hızı', '‰', 'down', 0.5, 0.3, 'Zemin, aydınlatma, merdiven vb. tesis kaynaklı düşme olayı', 'Hasta yatış günü', {olcut: '17.2'}),
+     gs('S17_G2', 'Güvenlik Kamerası ile İzlenen Kritik Birim Oranı', '%', 'up', 100, 5, 'Kamera ile izlenebilen kritik birim', 'Toplam kritik birim', {olcut: '17.4'}),
+     gs('S17_G3', 'Kroki ve Yönlendirme İşareti Uygunluk Oranı', '%', 'up', 100, 5, 'Okunabilir kroki ve yönlendirmesi bulunan bina/kat girişi', 'Toplam bina/kat girişi', {olcut: '17.1'}),
+     gs('S17_G4', 'Fiziksel Bariyersiz Hizmet Noktası Oranı', '%', 'up', 100, 5, 'Camekân/pencere/yükseklik bariyeri bulunmayan hizmet noktası (vezne hariç)', 'Toplam kayıt, halkla ilişkiler vb. hizmet noktası', {olcut: '17.3'})],
+    ['Islak zemin, kot farkı ve aydınlatma eksiklikleri', 'Kamera kör noktaları ve kayıt cihazı arızaları', 'Bina tadilatlarında yönlendirme işaretlerinin güncellenmemesi'],
+    ['Düşme riski taşıyan alanların bina turunda haritalanması ve giderilmesi', 'Kritik birimlerde kamera kapsama analizi ve kayıt kontrolü', 'Tadilat sonrası kroki ve yönlendirme güncelleme kontrol listesi'],
+    {resmi: 'Tesis güvenliğini sağlamaya yönelik önlemler alınmalıdır. (1)'}),
+  sd(18, 'Tesis Güvenliği (2)', 'flame', 'Acil çıkışların hazır tutulması, yangın algılama-söndürme sistemlerinin kontrolü, çatı denetimleri, jeneratör-asansör-KGK güvenliği, su ve medikal gazın kesintisiz sağlanması.', 'Hastane Müdürü, Teknik Hizmetler Sorumlusu, Afet ve Acil Durum Sorumlusu',
+    [gs('S18_G1', 'Acil Çıkış Denetim Uygunluk Oranı', '%', 'up', 100, 5, 'Her an kullanıma hazır ve erişilebilir bulunan acil çıkış', 'Denetlenen acil çıkış', {olcut: '18.1'}),
+     gs('S18_G2', 'Yangın Sistemleri Periyodik Kontrol Uyumu', '%', 'up', 100, 5, 'Zamanında kontrol edilen yangın algılama/söndürme ekipmanı', 'Kontrol planındaki ekipman', {olcut: '18.2'}),
+     gs('S18_G3', 'Jeneratör, Asansör ve KGK Bakım Uyumu', '%', 'up', 100, 5, 'Zamanında bakımı yapılan jeneratör, asansör ve KGK', 'Bakım planındaki ekipman', {olcut: '18.4'}),
+     gs('S18_G4', 'Aylık Su ve Medikal Gaz Kesinti Süresi', 'dk', 'down', 0, 30, 'Toplam su ve medikal gaz kesinti süresi (dk)', 'Değerlendirilen ay sayısı', {olcut: '18.5'})],
+    ['Acil çıkışların depo amaçlı kullanılması', 'Periyodik kontrollerin firma takvimine bağlı aksaması', 'Yedek kaynak (su deposu, medikal gaz rezervi) kapasitesinin izlenmemesi'],
+    ['Acil çıkışların haftalık denetimi ve engel bırakılmaması kuralı', 'Yangın ve elektromekanik sistemler için bakım takvimi ve hatırlatma', 'Su ve medikal gaz için yedek kaynak ve alarm izleme planı'],
+    {resmi: 'Tesis güvenliğini sağlamaya yönelik önlemler alınmalıdır. (2)', kritik: true}),
+  sd(19, 'Cihaz Yönetimi', 'cpu', 'Biyomedikal dayanıklı taşınırların HBYS üzerinden izlenebilirliği, aktif/pasif/arızada kalma süreleri, periyodik bakım ve kalibrasyon.', 'Biyomedikal Birim Sorumlusu, Teknik Hizmetler',
+    [gs('S19_G1', 'Planlı Bakım Gerçekleşme Oranı', '%', 'up', 95, 3, 'Zamanında yapılan planlı bakım', 'Planlanan bakım sayısı', {olcut: '19.3'}),
+     gs('S19_G2', 'Kalibrasyon Uyum Oranı', '%', 'up', 98, 2, 'Kalibrasyonu geçerli cihaz', 'Kalibrasyona tabi cihaz', {olcut: '19.3'}),
+     gs('S19_G3', 'Arıza Başına Cihaz Kullanılamama Süresi', 'saat', 'down', 24, 8, 'Toplam arızada kalma süresi (saat)', 'Arıza sayısı', {olcut: '19.2'}),
+     gs('S19_G4', 'HBYS\'de İzlenebilen Biyomedikal Taşınır Oranı', '%', 'up', 100, 5, 'HBYS\'de kayıtlı ve izlenebilen biyomedikal dayanıklı taşınır', 'Toplam biyomedikal dayanıklı taşınır (hizmet alımı dahil)', {olcut: '19.1'})],
+    ['Firma servis sözleşmelerinde yanıt süresi tanımının olmaması', 'Cihaz envanterinin HBYS\'de güncel tutulmaması', 'Yedek parça temininde gecikme'],
+    ['Servis sözleşmelerine yanıt süresi ve yaptırım maddesi eklenmesi', 'Barkodlu cihaz envanteri ve HBYS\'de aktif/pasif/arıza durum takibi', 'Kritik cihazlar için yedek cihaz/parça planı'],
+    {resmi: 'Sağlık tesisinde cihaz yönetiminin etkinliği analiz edilmelidir.'}),
+  sd(20, 'İlaç ve Tıbbi Sarf Yönetimi', 'pill', 'İhtiyaç tespit komisyonu, servis ve ara depolarda stok-HBYS miktar/miat uyumu, 5 günlük tüketime uygun stok, miat uyarıları, kısmi doz bildirimi, iade oranları ve hasta üzerine düşüm.', 'Eczane Sorumlusu, Sağlık Bakım Hizmetleri Müdürü, İhtiyaç Tespit Komisyonu',
+    [gs('S20_G1', 'Servis ve Ara Depo Stok–HBYS Uyum Oranı', '%', 'up', 98, 2, 'Fiili stok ile HBYS miktar ve miadı uyumlu kalem', 'Sayılan kalem', {olcut: '20.2'}),
+     gs('S20_G2', '5 Günlük Tüketime Uygun Stok Oranı', '%', 'up', 90, 5, 'Stok miktarı 5 günlük tüketimle uyumlu kalem (özellikli birimler)', 'Kontrol edilen kalem', {olcut: '20.3'}),
+     gs('S20_G3', 'İlaç ve Tıbbi Sarf İade Oranı', '%', 'down', 3, 1, 'Kliniklerden iade edilen kalem', 'Kliniklere çıkışı yapılan kalem', {olcut: '20.7'}),
+     gs('S20_G4', 'Kısmi Doz Bildirimi Uygunluk Oranı', '%', 'up', 95, 3, 'Miligram/mililitre/adet uyumu doğru bildirilen uygulama', 'Kontrol edilen kısmi doz uygulaması', {olcut: '20.6'}),
+     gs('S20_G5', 'Hasta Üzerine Zamanında Düşüm Oranı', '%', 'up', 98, 2, 'Kullanımla eş zamanlı hasta üzerine düşülen faturalandırılabilir ürün', 'Kullanılan faturalandırılabilir ürün', {olcut: '20.8'})],
+    ['Servis ara depolarında fiili sayımın düzenli yapılmaması', 'İhtiyaç fazlası istem ve yüksek iade', 'Kısmi doz ve hasta üzerine düşüm işlemlerinin geç yapılması'],
+    ['Aylık ara depo sayımı ve HBYS-miat uyum kontrolü', '5 günlük tüketim esaslı istem kuralı ve iade nedeni analizi', 'Kısmi doz bildirimi ve düşüm işlemleri için klinik eczacı denetimi'],
+    {resmi: 'Sağlık tesisinde ilaç ve tıbbi sarf yönetiminin etkinliği analiz edilmelidir.', kritik: true}),
+  sd(21, 'Medikal Depo Yönetimi', 'package', 'Depoda fiili stok ile HBYS/MKYS uyumu, minimum/kritik stok uyarıları, MKYS tüketim bildirimleri, hareketsiz stok, stok gün süresi, İTS/ÜTS uyumu, kemoterapi ve akılcı ilaç kullanımı.', 'Medikal Depo Sorumlusu, Satın Alma Birimi, Eczane Sorumlusu',
+    [gs('S21_G1', 'Depo Fiili Stok – HBYS/MKYS Uyum Oranı', '%', 'up', 99, 1, 'Sayımı HBYS/MKYS ile uyumlu kalem', 'Sayılan kalem', {olcut: '21.1'}),
+     gs('S21_G2', 'Kritik Stok Seviyesi Altına Düşme Oranı', '%', 'down', 3, 2, 'Kritik seviye altına düşen kalem', 'Takip edilen kalem sayısı', {olcut: '21.2'}),
+     gs('S21_G3', 'Miadı Dolan Ürün Oranı', '%', 'down', 0.5, 0.3, 'Miadı dolan ürün tutarı', 'Toplam stok tutarı', {olcut: '20.4'}),
+     gs('S21_G4', 'Stok Gün Süresi', 'gün', 'down', 45, 15, 'Dönem sonu stok tutarı', 'Günlük ortalama tüketim tutarı', {olcut: '21.6'}),
+     gs('S21_G5', 'İTS/ÜTS – Fiili Miktar Uyum Oranı', '%', 'up', 99, 1, 'İTS/ÜTS kaydı fiili miktarla uyumlu tekil takipli kalem', 'Kontrol edilen tekil takipli kalem', {olcut: '21.7'}),
+     gs('S21_G6', 'Cerrahi Profilakside Akılcı Antibiyotik Uyum Oranı', '%', 'up', 90, 5, '24 saati aşmayan profilaksi', 'Profilaksi uygulanan hasta', {olcut: '21.9'})],
+    ['İlk giren ilk çıkar (FIFO/FEFO) kuralına uyumsuzluk', 'Tüketim tahminlerinin geçmiş veriye dayanmaması', 'MKYS ve İTS/ÜTS bildirimlerinin eş zamanlı yapılmaması'],
+    ['FEFO kuralının depo ve ara depolarda denetlenmesi', 'Aylık tüketim analizine dayalı dinamik kritik seviye ve hareketsiz stok raporu', 'MKYS–İTS/ÜTS mutabakatının aylık yapılması'],
+    {resmi: 'Sağlık tesisinde medikal depo yönetiminin etkinliği analiz edilmelidir.'}),
+  sd(22, 'Hastane Gelirleri', 'trending-up', 'Kayıt işlem hataları, hizmetlerin eksiksiz ve zamanında dosyaya girilmesi, ayaktan/yatan/günübirlik ve branş bazlı gelirler, tahsil edilemeyen faturalar ve manuel faturalandırma payı.', 'Mali Hizmetler Müdürü, Faturalama Birimi Sorumlusu',
+    [gs('S22_G1', 'Manuel Faturalandırılan Tutarın SGK Faturasındaki Payı', '%', 'down', 1, 0.5, 'MEDULA\'ya kaydedilemeyip manuel faturalandırılan tutar', 'SGK toplam fatura tutarı', {olcut: '22.6'}),
+     gs('S22_G2', 'Fatura Kesinti Oranı', '%', 'down', 2, 1, 'Kesinti / tahsil edilemeyen tutar', 'Faturalanan toplam tutar', {olcut: '22.5'}),
+     gs('S22_G3', 'Faturalandırılmayan Hizmet Oranı', '%', 'down', 1, 0.5, 'Dosyaya girilmeyen / faturalanmayan hizmet', 'Toplam hizmet', {olcut: '22.2'}),
+     gs('S22_G4', 'Hasta Kayıt İşlem Hata Oranı', '%', 'down', 2, 1, 'Hatalı veya eksik hasta kayıt işlemi', 'Toplam hasta başvurusu', {olcut: '22.1'})],
+    ['SUT kurallarına uygun olmayan hizmet girişi', 'Hizmetlerin hasta dosyasına geç veya eksik girilmesi', 'Kayıt personelinin sık değişmesi ve eğitim eksikliği'],
+    ['SUT güncellemeleri için düzenli birim eğitimi', 'Fatura öncesi dosya kontrol listesi ve günlük eksik hizmet raporu', 'Kayıt hatalarının haftalık izlenmesi ve geri bildirimi'],
+    {resmi: 'Hastane gelirlerinin analizi yapılmalıdır.'}),
+  sd(23, 'Hastane Giderleri', 'wallet', 'Personel, ilaç-tıbbi malzeme, hizmet alımı ve işletme giderleri; enerji, su, yakıt ve tıbbi atık tüketimi; nöbet, icap ve fazla mesai; birim başı gider göstergeleri.', 'Hastane Müdürü, Mali Hizmetler Müdürü, Destek Hizmetleri Müdürü',
+    [gs('S23_G1', 'Personel Başı Aylık Fazla Mesai', 'saat', 'down', 20, 5, 'Toplam fazla mesai saati', 'Personel sayısı', {olcut: '23.3'}),
+     gs('S23_G2', 'Hasta Günü Başına İlaç ve Tıbbi Malzeme Gideri', 'TL', 'down', 2500, 500, 'Yatan hasta ilaç ve tıbbi malzeme gideri (TL)', 'Hasta yatış günü', {olcut: '23.4'}),
+     gs('S23_G3', 'Metrekare Başına Aylık Enerji Gideri', 'TL', 'down', 60, 15, 'Aylık elektrik, doğalgaz ve yakıt gideri (TL)', 'Kapalı alan (m²)', {olcut: '23.4'}),
+     gs('S23_G4', 'Yatılan Gün Başına Tıbbi Atık', 'kg', 'down', 1.2, 0.2, 'Toplam tıbbi atık (kg)', 'Hasta yatış günü', {olcut: '23.2'})],
+    ['Nöbet ve icap planlamasının iş yüküne göre yapılmaması', 'Enerji verimliliği önlemlerinin (aydınlatma, iklimlendirme) eksikliği', 'Tıbbi atık ayrıştırmasının kaynağında yapılmaması'],
+    ['Fazla mesai ve nöbet saatlerinin birim bazlı aylık analizi', 'Enerji tüketimi izleme ve verimlilik eylem planı', 'Atık ayrıştırma denetimi ve evsel atığın tıbbi atığa karışmasının önlenmesi'],
+    {resmi: 'Hastane giderlerinin analizi yapılmalıdır.'}),
+  sd(24, 'Akademik Tabip Hizmet Sözleşmeleri', 'graduation-cap', 'Eğitim kliniği olan kliniklerde akademik unvanlı tabiplerin aylık poliklinik listeleri, listeye uyum, hizmet sözleşmelerinin imzalatılıp UEYS\'ye yüklenmesi ve hedef kriterlerin takibi.', 'Başhekim, Eğitim Sorumlusu Başhekim Yardımcısı, Klinik Şefleri',
+    [gs('S24_G1', 'Akademik Tabip Poliklinik Listesine Uyum Oranı', '%', 'up', 90, 5, 'Listeye uygun gerçekleşen poliklinik günü', 'Listede planlanan poliklinik günü', {olcut: '24.3'}),
+     gs('S24_G2', 'Poliklinik Listesi Tanımlı Akademisyen Oranı', '%', 'up', 100, 5, 'Aylık çalışma cetvelinde poliklinik listesi (tarih, saat, oda, MHRS kapasitesi) tanımlı akademisyen', 'Görevli akademik unvanlı tabip', {olcut: '24.1'}),
+     gs('S24_G3', 'Hizmet Sözleşmesi İmza ve UEYS Yükleme Oranı', '%', 'up', 100, 5, 'Sözleşmesi imzalatılıp UEYS\'ye yüklenen akademisyen', 'Protokol kapsamındaki akademisyen', {olcut: '24.4'}),
+     gs('S24_G4', 'Sözleşme Hedef Kriterlerinin Gerçekleşme Oranı', '%', 'up', 80, 10, 'Gerçekleşen hedef kriter (bilimsel, eğitim, sağlık hizmeti)', 'Sözleşmelerdeki toplam hedef kriter', {olcut: '24.5'})],
+    ['Eğitim ve akademik faaliyetlerin poliklinik planıyla çakışması', 'Sözleşme süreçlerinin birimler arasında takip edilmemesi', 'MHRS kapasitesinin listeye yansıtılmaması'],
+    ['Aylık poliklinik listesinin akademik takvimle birlikte hazırlanması', 'Sözleşme ve UEYS yükleme durumunun aylık kontrol listesi', 'Ay sonu uyum değerlendirmesinin kayıt altına alınması'],
+    {resmi: 'Eğitim kliniği olan kliniklerde görevli akademik unvanlı tabiplerin poliklinik hizmetleri planlanmalı ve hizmet sözleşmeleri takip edilmelidir.'}),
+  sd(25, 'Hasta ve Hasta Yakını Görüşmeleri', 'phone-call', 'Poliklinik ve servis hastaları ile yoğun bakım hasta yakınlarının 48 saat sonra örneklemle telefonla aranması, 10 gün üzeri yoğun bakım yatışlarında yakın görüşmeleri ve önerilerin değerlendirilmesi.', 'Hasta Hakları Birimi, Kalite Yönetim Birimi, Yoğun Bakım Sorumlu Hemşiresi',
+    [gs('S25_G1', 'Taburculuk Sonrası 48 Saatte Görüşme Oranı', '%', 'up', 100, 5, '48 saat sonra telefonla görüşülen poliklinik/servis hastası', 'Başhekimlikçe belirlenen örneklem sayısı', {olcut: '25.1'}),
+     gs('S25_G2', 'Yoğun Bakım Taburcu/Sevk Sonrası Yakın Görüşme Oranı', '%', 'up', 100, 5, '48 saat sonra görüşülen yoğun bakım hasta yakını', 'Belirlenen örneklem sayısı', {olcut: '25.2'}),
+     gs('S25_G3', '10 Gün Üzeri Yoğun Bakım Yatışında Yakın Görüşme Oranı', '%', 'up', 100, 5, 'Görüşülen hasta yakını', 'Belirlenen örneklem (10 gün ve üzeri yatış)', {olcut: '25.3'}),
+     gs('S25_G4', 'Hasta Memnuniyet Oranı', '%', 'up', 85, 5, 'Görüşmede memnun olduğunu belirten hasta/yakın', 'Görüşme yapılan hasta/yakın', {olcut: '25.4'}),
+     gs('S25_G5', 'Uygulanabilir Önerilerin İşleme Alınma Oranı', '%', 'up', 80, 10, 'İyileştirme çalışması başlatılan uygulanabilir öneri', 'Görüşmelerde alınan uygulanabilir öneri', {olcut: '25.4'})],
+    ['Arama yapacak eğitimli personelin yetersizliği', 'İletişim bilgilerinin HBYS\'de eksik/hatalı olması', 'Görüşme bulgularının yönetime düzenli raporlanmaması'],
+    ['Örneklem ve arama takvimini belirleyen başhekimlik talimatı', 'Kayıtta telefon doğrulaması ve görüşme kayıt formu', 'Görüşme bulgularının iki ayda bir değerlendirilip DİF\'e bağlanması'],
+    {resmi: 'Hasta ve hasta yakınları ile görüşmeler yapılmalıdır.'}),
+  sd(26, 'Evde Sağlık Hizmetleri', 'house', 'Taleplerin öncelik sınıflaması, karşılanma süreci ve geri bildirimler, tedavi planı takibi, UHDS ile multidisipliner iletişim, eczacı değerlendirmesi, palyatif ve kronik yara entegrasyonu.', 'Evde Sağlık Birimi Sorumlu Hekimi',
+    [gs('S26_G1', 'İlk Ziyaretin 72 Saat İçinde Yapılma Oranı', '%', 'up', 90, 5, '72 saatte ilk ziyaret', 'Yeni başvuru', {olcut: '26.2'}),
+     gs('S26_G2', 'Planlı Ziyaret Gerçekleşme Oranı', '%', 'up', 95, 3, 'Gerçekleşen planlı ziyaret', 'Planlanan ziyaret', {olcut: '26.3'}),
+     gs('S26_G3', 'Hasta / Hasta Yakını Memnuniyet Oranı', '%', 'up', 85, 5, 'Memnun hasta/yakını', 'Ankete katılan', {olcut: '26.2'}),
+     gs('S26_G4', 'İlk Ziyarette Eczacı İlaç Değerlendirmesi Oranı', '%', 'up', 90, 5, 'İlaç etkileşimi eczacı tarafından değerlendirilen yeni hasta', 'İlk ziyareti yapılan hasta', {olcut: '26.5'}),
+     gs('S26_G5', 'Öncelik Sınıflaması Yapılan Talep Oranı', '%', 'up', 100, 5, 'Öncelik durumu belirlenen talep', 'Toplam evde sağlık talebi', {olcut: '26.1'})],
+    ['Araç ve ekip sayısının talebe göre yetersizliği', 'Rota planlamasının optimize edilmemesi', 'Eczacı ve multidisipliner ekip katılımının planlanmaması'],
+    ['Bölgesel rota optimizasyonu ve öncelik bazlı ziyaret planı', 'İlk ziyaret listesinin eczacı ile paylaşılması', 'UHDS ile görüntülü multidisipliner değerlendirme'],
+    {resmi: 'Evde sağlık hizmetlerinin etkinliği analiz edilmelidir.'}),
+  sd(27, 'Kurum Hedef Göstergeleri', 'target', 'Kurum hedef göstergelerinin başhekim tarafından takibi; kalite göstergelerinin hedef tutturma durumu, yatak kullanım ve DİF kapanış göstergeleri.', 'Başhekim, Kalite Yönetim Direktörü, Hastane Müdürü',
+    [gs('S27_G1', 'Kalite Göstergeleri Hedef Tutturma Oranı', '%', 'up', 80, 10, 'Hedefini tutturan gösterge', 'Verisi bulunan gösterge', {auto: 'kurumsal', olcut: '27.1'}),
+     gs('S27_G2', 'Yatak Doluluk Oranı', '%', 'up', 80, 5, 'Hasta yatış günü (dolu yatak günü)', 'Mevcut yatak günü (yatak × gün)', {kpi: 'doluluk', olcut: '27.1'}),
+     gs('S27_G3', 'Ortalama Yatış Süresi', 'gün', 'down', 4.5, 0.5, 'Toplam yatış günü', 'Taburcu edilen hasta sayısı', {olcut: '27.1'}),
+     gs('S27_G4', 'DİF Faaliyetlerinin Zamanında Kapatılma Oranı', '%', 'up', 90, 5, 'Termininde kapatılan DİF', 'Termini dolan DİF', {olcut: '27.1'})],
+    ['Gösterge sorumlularının veri girişini aksatması', 'Hedef göstergelerin birimlerle paylaşılmaması', 'DİF faaliyetlerinin takibinin merkezi yapılmaması'],
+    ['Aylık kurum hedef göstergeleri değerlendirme toplantısı', 'Gösterge sonuçlarının birim sorumlularıyla karşılaştırmalı paylaşımı', 'HKPAS üzerinden DİF termin takibi ve otomatik uyarı'],
+    {resmi: 'Kurum hedef göstergeleri analiz edilmelidir.'}),
+  sd(28, 'Klinik Rehber ve Protokol Uyumu', 'book-open-check', 'Klinik rehber ve protokollere erişim, kullanım eğitimleri ve branş/hastalık bazlı rehber uyumunun iki ayda bir değerlendirilmesi.', 'Başhekim Yardımcısı, Klinik Şefleri / Branş Sorumluları, Kalite Yönetim Birimi',
+    [gs('S28_G1', 'Klinik Rehber/Protokol Uyum Oranı', '%', 'up', 85, 5, 'Rehbere uygun yönetilen vaka', 'Denetlenen vaka', {olcut: '28.3'}),
+     gs('S28_G2', 'Rehber Eğitimi Alan Hekim/Sağlık Çalışanı Oranı', '%', 'up', 90, 5, 'Rehber ve protokol eğitimi alan hekim/sağlık çalışanı', 'Hedef kitledeki hekim/sağlık çalışanı', {olcut: '28.2'}),
+     gs('S28_G3', 'Dijital Erişimi Sağlanan Rehber/Protokol Oranı', '%', 'up', 100, 5, 'HBYS/intranet üzerinden erişilebilen rehber ve protokol', 'Kurumca belirlenen rehber ve protokol', {olcut: '28.1'})],
+    ['Rehberlerin güncel sürümlerine erişimin zor olması', 'Rehber uyumunun ölçülebilir kriterlerle denetlenmemesi', 'Hekim iş yükü nedeniyle eğitimlere katılımın düşük olması'],
+    ['Rehber ve protokollerin HBYS içinden tek tıkla erişilebilir yapılması', 'Branş bazlı denetim formu ile iki aylık uyum değerlendirmesi', 'Kısa, vaka temelli rehber eğitimleri'],
+    {resmi: 'Klinik rehber ve protokollere uyum düzeyi analiz edilmelidir.', kat: 'O'}),
+  sd(29, 'Uzaktan Sağlık Hizmetleri', 'video', 'Uzaktan Hasta Değerlendirme Sistemi (UHDS) ile hastane ve branş bazlı tescil, klinik branşlarda uzaktan hizmet sunumu ve tüm görüşmelerin HBYS\'de kaydı.', 'Başhekim Yardımcısı, Bilgi İşlem Sorumlusu, Klinik Branş Sorumluları',
+    [gs('S29_G1', 'UHDS ile Hizmet Sunan Klinik Branş Oranı', '%', 'up', 50, 10, 'UHDS tescili yapılmış ve hizmet sunan klinik branş', 'Toplam klinik branş', {olcut: '29.1'}),
+     gs('S29_G2', 'HBYS\'de Kayıt Altına Alınan Uzaktan Görüşme Oranı', '%', 'up', 100, 5, 'Görüşme, öneri, tanı ve tedavisi HBYS\'de kayıtlı uzaktan görüşme', 'Toplam uzaktan görüşme', {olcut: '29.2'})],
+    ['Bilişim altyapısı ve donanım eksikliği', 'Branş tescil süreçlerinin tamamlanmaması', 'Uzaktan görüşmelerin HBYS dışında yürütülmesi'],
+    ['Bilişim altyapısı ve kamera/donanım ihtiyaç planı', 'Branş bazlı UHDS tescil takvimi', 'Uzaktan görüşmeler için HBYS kayıt şablonu'],
+    {resmi: 'Uzaktan sağlık hizmetlerinin güvenli ve etkin sunumu sağlanmalıdır.', kat: 'O'})
 ];
+/* Eski (Sürüm 1, HKPAS 1.0) gösterge ve standart numaralarından resmî Versiyon 2 yapısına taşıma tablosu.
+   Yalnızca tanımı aynı kalan göstergeler taşınır; S01–S05 aynen korunur. */
+const SDS_ESKI_GOSTERGE = {
+  S06_G1: 'S10_G4', S06_G2: 'S10_G3', S07_G1: 'S27_G2', S07_G2: 'S27_G3', S09_G3: 'S21_G6',
+  S10_G1: 'S19_G1', S10_G2: 'S19_G2', S10_G3: 'S19_G3', S11_G1: 'S21_G3', S11_G2: 'S21_G2', S11_G3: 'S21_G1',
+  S14_G1: 'S25_G4', S14_G2: 'S13_G1', S19_G2: 'S23_G4', S23_G1: 'S22_G2', S23_G2: 'S22_G3',
+  S24_G1: 'S26_G1', S24_G2: 'S26_G2', S24_G3: 'S26_G3', S28_G1: 'S08_G1', S29_G1: 'S27_G1', S29_G2: 'S27_G4'
+};
+const SDS_ESKI_STANDART = {
+  6: {yeni: 10, ad: 'Yoğun Bakım'}, 7: {yeni: 27, ad: 'Yataklı Servis'}, 8: {yeni: null, ad: 'Enfeksiyon Kontrolü'}, 9: {yeni: 20, ad: 'İlaç Yönetimi'},
+  10: {yeni: 19, ad: 'Cihaz Yönetimi'}, 11: {yeni: 21, ad: 'Stok Yönetimi'}, 12: {yeni: null, ad: 'Hasta Güvenliği'}, 13: {yeni: 13, ad: 'Çalışan Sağlığı'},
+  14: {yeni: 25, ad: 'Memnuniyet'}, 15: {yeni: null, ad: 'Kayıt Yönetimi'}, 16: {yeni: null, ad: 'Transfüzyon'}, 17: {yeni: null, ad: 'Sterilizasyon'},
+  18: {yeni: null, ad: 'Beslenme'}, 19: {yeni: 23, ad: 'Atık Yönetimi'}, 20: {yeni: 18, ad: 'Afet Yönetimi'}, 21: {yeni: null, ad: 'HBYS'},
+  22: {yeni: null, ad: 'Eğitim'}, 23: {yeni: 22, ad: 'Fatura'}, 24: {yeni: 26, ad: 'Evde Sağlık'}, 25: {yeni: 11, ad: 'Palyatif Bakım'},
+  26: {yeni: null, ad: 'Fizik Tedavi'}, 27: {yeni: null, ad: 'Diş Sağlığı'}, 28: {yeni: 8, ad: 'Doğum Hizmetleri'}, 29: {yeni: 27, ad: 'Kurumsal Yönetim'}
+};
+const SDS_SURUM = 2;
 const SDS_MAP = {}; const IND_MAP = {};
 SDS.forEach(s => { SDS_MAP[s.no] = s; s.g.forEach(g => { g.std = s.no; IND_MAP[g.id] = g; }); });
 const ALL_IND = SDS.flatMap(s => s.g);
+const DOLULUK_IND = ALL_IND.find(g => g.kpi === 'doluluk');
+const KAT_AD = {'Ç': 'Çekirdek', 'N': 'Normal', 'O': 'Opsiyonel'};
+function katRozet(s){
+  if (s.kat === 'Ç') return '<span class="tag kat-c" title="Çekirdek standart: karşılanmadığında Sağlık Tesisi Değerlendirme Puanından 5 puan düşülür">Çekirdek (Ç)</span>';
+  if (s.kat === 'O') return '<span class="tag kat-o" title="Opsiyonel standart: SDP 80 ve üzerindeyken karşılanırsa 3 puan eklenir">Opsiyonel (O)</span>';
+  return '';
+}
 
 /* Özel göstergeler için bilgi tabanı (çevrimdışı kural motoru) */
 const KB_OZEL = {
@@ -757,7 +843,7 @@ function pill(st, metin){ return '<span class="pill ' + st + '">' + ic(DURUM_IKO
 /* ===================== 3. DURUM, KALICILIK VE KVKK MASKELEME ===================== */
 function defaultThr(){ return {sadakat: {hedef: 85, tol: 5, yon: 'up'}, mhrsDisi: {hedef: 40, tol: 5, yon: 'down'}, konsultasyon: {hedef: 40, tol: 5, yon: 'down'}, turnover: {hedef: 17, tol: 3, yon: 'down'}}; }
 function defaultSettings(){ return {kurum: 'Kurum adı tanımlanmadı', donem: defaultPeriod(), thr: defaultThr(), haricBrans: ['Acil', 'Anestezi', 'İş Yeri Hekimliği', 'Nefroloji'], minHacim: 30, maskele: true}; }
-function defaultState(){ return {app: 'HKPAS', surum: APP_SURUM, settings: defaultSettings(), data: {poli: [], acil: [], or: [], doc: []}, manual: {}, targets: {}, batches: [], mappings: {}, difs: [], n5k: [], difSeq: 0, n5kSeq: 0, tutanak: null, ver: 0}; }
+function defaultState(){ return {app: 'HKPAS', surum: APP_SURUM, settings: defaultSettings(), data: {poli: [], acil: [], or: [], doc: []}, manual: {}, targets: {}, batches: [], mappings: {}, difs: [], n5k: [], difSeq: 0, n5kSeq: 0, tutanak: null, sdsSurum: SDS_SURUM, ver: 0}; }
 let S = defaultState();
 let MASK = {seq: 0, byKey: {}, names: {}};
 let AI = {provider: 'gemini', endpoint: '', model: 'gemini-2.5-flash', key: ''};
@@ -767,6 +853,74 @@ const ACT = {};
 const CHG = {};
 const UI = {scr: 'dashboard', std: 1, orTab: 'brans', difTab: 'dif', orKaynak: 'birlesik', orSalon: '', orBrans: '', izKaynak: '', izOncelik: '', izAra: '', dashKor: 'yuk_sadakat', dashHekimBrans: '', dashHekimMod: 'dusuk', dashBransMetrik: 'sadakat', stdInd: {}, esikDuzen: false, difFiltre: '', difStd: ''};
 
+/* Eski (sürüm 1) standart/gösterge numaralarını resmî SDS-Hastane Versiyon 2 yapısına taşır. */
+let SDS_GOC = null;
+function sdsIndGoc(id){
+  if (typeof id !== 'string' || !id) return null;
+  if (/^S0[1-5]_/.test(id)) return IND_MAP[id] ? id : null;
+  const y = SDS_ESKI_GOSTERGE[id];
+  return y && IND_MAP[y] ? y : null;
+}
+function sdsStdGoc(no){
+  const n = +no;
+  if (!n) return null;
+  if (n <= 5) return n;
+  const e = SDS_ESKI_STANDART[n];
+  return e ? e.yeni : null;
+}
+function sdsKeyGoc(key){
+  if (typeof key !== 'string') return key;
+  if (key.indexOf('ind:') === 0) { const y = sdsIndGoc(key.slice(4)); return y ? 'ind:' + y : null; }
+  if (key.indexOf('std:') === 0) { const y = sdsStdGoc(key.slice(4)); return y ? 'std:' + y : null; }
+  return key;
+}
+function sdsGoc(r){
+  const oz = {tasinan: 0, dusen: 0, kayit: 0, eslesmeyen: 0, eskiGosterge: []};
+  const yeniMap = (src) => {
+    const out = {};
+    Object.keys(src || {}).forEach(id => {
+      const y = sdsIndGoc(id);
+      if (!y) { oz.dusen++; if (oz.eskiGosterge.indexOf(id) < 0) oz.eskiGosterge.push(id); return; }
+      if (y !== id) oz.tasinan++;
+      out[y] = src[id];
+    });
+    return out;
+  };
+  r.manual = yeniMap(r.manual);
+  const t = {};
+  Object.keys(r.targets || {}).forEach(id => { const y = sdsIndGoc(id); if (y) t[y] = r.targets[id]; });
+  r.targets = t;
+  const kayit = x => {
+    if (!x || typeof x !== 'object') return;
+    const eskiNo = +x.std || 0;
+    if (eskiNo > 5) {
+      const e = SDS_ESKI_STANDART[eskiNo];
+      x.eskiStandart = 'S' + pad2(eskiNo) + ' – ' + (e ? e.ad : 'Standart') + ' (eski sürüm)';
+      x.std = sdsStdGoc(eskiNo);
+      oz.kayit++;
+      if (!x.std) oz.eslesmeyen++;
+    }
+    if (x.indId) x.indId = sdsIndGoc(x.indId);
+    if (x.srcKey) x.srcKey = sdsKeyGoc(x.srcKey);
+  };
+  r.difs.forEach(kayit); r.n5k.forEach(kayit);
+  r.batches.forEach(b => {
+    if (!b || typeof b !== 'object') return;
+    if (b.std) b.std = sdsStdGoc(b.std);
+    if (Array.isArray(b.gosterge)) b.gosterge = b.gosterge.map(sdsIndGoc).filter(Boolean);
+  });
+  r.sdsSurum = SDS_SURUM;
+  SDS_GOC = oz;
+}
+function sdsGocMetin(){
+  const g = SDS_GOC;
+  if (!g) return '';
+  const p = [];
+  if (g.tasinan) p.push(g.tasinan + ' gösterge yeni numarasına taşındı');
+  if (g.dusen) p.push(g.dusen + ' göstergenin resmî V2 setinde karşılığı olmadığı için değerleri gösterilmiyor');
+  if (g.kayit) p.push(g.kayit + ' DİF/5N1K kaydı yeni standarda bağlandı' + (g.eslesmeyen ? ' (' + g.eslesmeyen + ' kayıt eski standart adıyla korunuyor)' : ''));
+  return 'Standartlar resmî SDS-Hastane Versiyon 2 yapısına güncellendi' + (p.length ? ': ' + p.join('; ') : '') + '.';
+}
 function hydrate(o){
   const d = defaultState();
   if (!o || typeof o !== 'object' || o.app !== 'HKPAS') return d;
@@ -784,6 +938,7 @@ function hydrate(o){
   ['difs', 'n5k', 'batches'].forEach(k => { if (!Array.isArray(r[k])) r[k] = []; });
   ['manual', 'targets', 'mappings'].forEach(k => { if (!r[k] || typeof r[k] !== 'object' || Array.isArray(r[k])) r[k] = {}; });
   r.difSeq = +r.difSeq || r.difs.length; r.n5kSeq = +r.n5kSeq || r.n5k.length;
+  if ((+o.sdsSurum || 1) < SDS_SURUM) sdsGoc(r);
   return r;
 }
 function loadState(){
@@ -1277,7 +1432,7 @@ const SABLON = {
   poli: [['Ay', 'Branş', 'Hekim', 'MHRS Randevu Sayısı', 'Randevuya Gelen', 'Toplam Muayene', 'MHRS Dışı Muayene'], ['2026-10', 'Kardiyoloji', 'Uzm. Dr. Örnek Hekim', '620', '541', '890', '349']],
   acil: [['Başvuru Tarihi', 'Protokol No', 'Triaj', 'Kalış Süresi (dk)', 'Konsültan Branş', 'Konsültasyon Süresi (dk)'], ['05.10.2026 14:20', '2026A001234', 'Sarı', '185', 'Ortopedi ve Travmatoloji', '46']],
   or: [['Ameliyat Tarihi', 'Salon', 'Branş', 'Operatör', 'Vaka Durumu', 'İptal/Erteleme Nedeni', 'Salona Giriş Saati', 'Salondan Çıkış Saati'], ['06.10.2026', '1', 'Genel Cerrahi', 'Op. Dr. Örnek Hekim', 'Yapıldı', '', '08:15', '09:40'], ['06.10.2026', '1', 'Genel Cerrahi', 'Op. Dr. Örnek Hekim', 'İptal', 'Anestezi uygunluğu verilmedi', '', '']],
-  ind: [['Gösterge Kodu', 'Ay', 'Pay', 'Payda'], ['S08_G1', '2026-10', '412', '480'], ['S07_G1', '2026-10', '10850', '13020']]
+  ind: [['Gösterge Kodu', 'Ay', 'Pay', 'Payda'], ['S08_G1', '2026-10', '62', '310'], ['S27_G2', '2026-10', '10850', '13020']]
 };
 function dosyaAdi(t){ return String(t).replace(/[çğıöşüÇĞİÖŞÜ]/g, c => ({'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','Ç':'C','Ğ':'G','İ':'I','Ö':'O','Ş':'S','Ü':'U'}[c])).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, ''); }
 function sablonStd(no){
@@ -1979,7 +2134,7 @@ function renderDashboard(){
   const tum = poliAgg('tum').get('tum');
   const aySad = p.map(a => { const o = poliAgg('ay', [a]).get(a); return o ? o.sad : null; });
   const ayMdo = p.map(a => { const o = poliAgg('ay', [a]).get(a); return o ? o.mdo : null; });
-  const dol = IND_MAP.S07_G1, dolP = indPeriod(dol), dolThr = getThr(dol);
+  const dol = DOLULUK_IND, dolP = indPeriod(dol), dolThr = getThr(dol);
   const dolAy = p.map(a => { const x = indMonth(dol, a); return x ? x.v : null; });
   const nA = S.difs.filter(d => d.durum === 'Açık').length, nI = S.difs.filter(d => d.durum === 'İzlemde').length, nK = S.difs.filter(d => d.durum === 'Kapalı').length;
   const gec = S.difs.filter(d => d.durum !== 'Kapalı' && d.termin && d.termin < todayISO()).length;
@@ -1987,7 +2142,7 @@ function renderDashboard(){
   h += '<div class="grid g4 mt">';
   h += kpiCard({lbl: 'Randevu Sadakat Oranı', ik: 'calendar-check', st: tum ? evalSt(tum.sad, thS) : 'yok', val: valHtml(tum && tum.sad, '%'), meta: 'Hedef ' + hedefMetin(thS, '%') + ' · tolerans ±' + fmt(thS.tol, 0) + ' puan' + (tum ? ' · ' + fmtInt(tum.gel) + ' / ' + fmtInt(tum.rnd) + ' randevu' : ''), extra: ayChips(aySad, '%', thS)});
   h += kpiCard({lbl: 'MHRS Dışı Muayene Oranı', ik: 'user-round-x', st: tum ? evalSt(tum.mdo, thM) : 'yok', val: valHtml(tum && tum.mdo, '%'), meta: 'Üst sınır %' + fmt(thM.hedef, 0) + ' · izlem sınırı %' + fmt(thM.hedef + thM.tol, 0) + (tum ? ' · ' + fmtInt(tum.mdis) + ' / ' + fmtInt(tum.top) + ' muayene' : ''), extra: ayChips(ayMdo, '%', thM)});
-  h += kpiCard({lbl: 'Yatak Doluluk Oranı', ik: 'bed', st: dolP ? evalSt(dolP.v, dolThr) : 'yok', val: valHtml(dolP && dolP.v, '%'), meta: 'Hedef ' + hedefMetin(dolThr, '%') + (dolP ? ' · ' + fmtInt(dolP.pay) + ' / ' + fmtInt(dolP.payda) + ' yatak günü' : ' · S07 Yataklı Servis göstergesinden girilir'), extra: ayChips(dolAy, '%', dolThr)});
+  h += kpiCard({lbl: 'Yatak Doluluk Oranı', ik: 'bed', st: dolP ? evalSt(dolP.v, dolThr) : 'yok', val: valHtml(dolP && dolP.v, '%'), meta: 'Hedef ' + hedefMetin(dolThr, '%') + (dolP ? ' · ' + fmtInt(dolP.pay) + ' / ' + fmtInt(dolP.payda) + ' yatak günü' : ' · ' + SDS_MAP[DOLULUK_IND.std].kod + ' ' + SDS_MAP[DOLULUK_IND.std].ad + ' standardından girilir'), extra: ayChips(dolAy, '%', dolThr)});
   h += kpiCard({lbl: 'DİF Kayıtları', ik: 'clipboard-list', st: gec ? 'crit' : (nA ? 'warn' : (S.difs.length ? 'ok' : 'info')), val: fmtInt(S.difs.length) + '<span class="u">kayıt</span>',
     meta: '<span class="nowrap"><span class="dot crit"></span> Açık <b>' + nA + '</b></span> · <span class="nowrap"><span class="dot warn"></span> İzlemde <b>' + nI + '</b></span> · <span class="nowrap"><span class="dot ok"></span> Kapalı <b>' + nK + '</b></span>',
     extra: '<div class="segbar" role="img" aria-label="Açık ' + nA + ', izlemde ' + nI + ', kapalı ' + nK + '">' + (nA ? '<span style="width:' + (nA / nT * 100) + '%;background:var(--coral)"></span>' : '') + (nI ? '<span style="width:' + (nI / nT * 100) + '%;background:var(--amber)"></span>' : '') + (nK ? '<span style="width:' + (nK / nT * 100) + '%;background:var(--green)"></span>' : '') + (!S.difs.length ? '<span style="width:100%;background:var(--line)"></span>' : '') + '</div><div class="kpi-meta" style="margin-top:6px">' + (gec ? '<b style="color:var(--coral-700)">' + gec + ' kaydın termini geçti</b>' : 'Termini geçen kayıt yok') + '</div>'});
@@ -2001,7 +2156,7 @@ function renderDashboard(){
   h += '<div class="card mini kpi ' + (ver.length ? (okN / ver.length >= 0.8 ? 'ok' : okN / ver.length >= 0.6 ? 'warn' : 'crit') : 'yok') + '"><div class="kpi-label">' + ic('list-checks') + 'SDS Hedef Tutturma</div><div class="kpi-value">' + (ver.length ? '<span class="u" style="margin:0 1px 0 0">%</span>' + fmt(okN / ver.length * 100) : '–') + '</div><div class="kpi-meta">' + okN + ' / ' + ver.length + ' gösterge hedefte (' + ALL_IND.length + ' tanımlı)</div></div>';
   h += '</div>';
   h += '<div class="grid g3 mt">' + chartCard('chTrend', ic('chart-line') + ' Çok Aylı Sadakat Trendi', 'Randevu sadakati ve MHRS dışı oran · ' + trendAylari().length + ' ay', {cls: 'span2', box: 'h300', note: 'Kesikli çizgiler hedef/üst sınırı, kehribar bant sadakat tolerans aralığını gösterir.'});
-  h += '<div class="card"><div class="card-h"><h3>' + ic('grid-3x3') + ' SDS Uyum Haritası</h3><span class="sub">29 standart</span></div><div class="card-b"><div class="sds-map">' + SDS.map(s => { const st = stdStatus(s.no); return '<button class="sds-tile ' + st + '" type="button" data-act="goStd" data-arg="' + s.no + '" title="' + esc(s.kod + ' ' + s.ad + ' · ' + DURUM_AD[st]) + '"><span class="t-no"><span class="dot ' + st + '"></span>' + s.kod + '</span><span>' + esc(s.ad) + '</span></button>'; }).join('') + '</div>' +
+  h += '<div class="card"><div class="card-h"><h3>' + ic('grid-3x3') + ' SDS Uyum Haritası</h3><span class="sub">29 standart</span></div><div class="card-b"><div class="sds-map">' + SDS.map(s => { const st = stdStatus(s.no); return '<button class="sds-tile ' + st + '" type="button" data-act="goStd" data-arg="' + s.no + '" title="' + esc(s.kod + ' ' + s.ad + ' · ' + DURUM_AD[st] + ' — ' + s.resmi) + '"><span class="t-no"><span class="dot ' + st + '"></span>' + s.kod + '</span><span>' + esc(s.ad.replace(/ Hizmetleri\b/, '')) + '</span></button>'; }).join('') + '</div>' +
     '<div class="legend-row"><span><span class="dot ok"></span>Hedefte</span><span><span class="dot warn"></span>Tolerans</span><span><span class="dot crit"></span>Kritik</span><span><span class="dot yok"></span>Veri yok</span></div></div></div></div>';
   const korSel = '<select class="sel sm" style="width:auto" data-chg="dashKor" aria-label="İlişki türü"><option value="yuk_sadakat"' + (UI.dashKor === 'yuk_sadakat' ? ' selected' : '') + '>Muayene yükü ↔ Randevu sadakati</option><option value="yuk_mhrs"' + (UI.dashKor === 'yuk_mhrs' ? ' selected' : '') + '>Muayene yükü ↔ MHRS dışı oran</option><option value="mhrs_sadakat"' + (UI.dashKor === 'mhrs_sadakat' ? ' selected' : '') + '>MHRS dışı oran ↔ Randevu sadakati</option></select>';
   h += '<div class="grid g2 mt">' + chartCard('chKor', ic('git-compare-arrows') + ' Korelasyon Analizi', '<span id="korR"></span>', {box: 'h300', head: korSel, note: 'Her nokta bir hekimi temsil eder (KVKK maskeli). Renk, Y eksenindeki göstergenin hedef durumunu gösterir; kesikli çizgi doğrusal eğilimdir.'});
@@ -2095,7 +2250,7 @@ function renderStandart(no){
   const s = SDS_MAP[no]; if (!s) { go('dashboard'); return; }
   const el = $('#scr-standart'); const p = donem(); const st = stdStatus(no);
   const prev = no > 1 ? no - 1 : 29, next = no < 29 ? no + 1 : 1;
-  let h = '<div class="page-title"><div style="flex:1;min-width:280px"><div class="crumb">HKPAS › SDS Standartları › ' + s.kod + '</div><h1>' + ic(s.ikon, 'style="width:22px;height:22px;vertical-align:-3px;color:var(--blue)"') + ' Standart ' + pad2(no) + ' – ' + esc(s.ad) + ' ' + pill(st) + '</h1><p>' + esc(s.acik) + '</p><p class="small"><b>Sorumlu:</b> ' + esc(s.sorumlu) + '</p></div>' +
+  let h = '<div class="page-title"><div style="flex:1;min-width:280px"><div class="crumb">HKPAS › SDS Standartları › ' + s.kod + '</div><h1>' + ic(s.ikon, 'style="width:22px;height:22px;vertical-align:-3px;color:var(--blue)"') + ' Standart ' + pad2(no) + ' – ' + esc(s.ad) + ' ' + katRozet(s) + ' ' + pill(st) + '</h1><p class="resmi-baslik"><span class="tag" title="T.C. Sağlık Bakanlığı KHGM, Sağlık Tesisi Değerlendirme Standartları – Hastane, Versiyon 2 (2026)">SDS-Hastane V2</span> <i>' + esc(s.resmi) + '</i></p><p>' + esc(s.acik) + '</p><p class="small"><b>Sorumlu:</b> ' + esc(s.sorumlu) + '</p></div>' +
     '<div class="row no-print"><button class="btn sm" type="button" data-act="goStd" data-arg="' + prev + '" title="Önceki standart">' + ic('arrow-left') + 'S' + pad2(prev) + '</button><button class="btn sm" type="button" data-act="goStd" data-arg="' + next + '" title="Sonraki standart">S' + pad2(next) + ic('arrow-right') + '</button>' +
     (no === 5 ? '<button class="btn primary sm" type="button" data-act="go" data-arg="ameliyathane">' + ic('scissors') + 'Ameliyathane Modülü</button>' : '') +
     '<button class="btn sm" type="button" data-act="stdYukle" data-arg="' + no + '" title="Bu standart seçili olarak Veri Yükleme Merkezi\'ni açar">' + ic('upload') + 'Veri Yükle</button>' +
@@ -2119,7 +2274,7 @@ function renderStandart(no){
 function indRowHtml(g){
   const thr = getThr(g); const p = donem(); const pv = indPeriod(g);
   const vals = p.map(a => { const x = indMonth(g, a); return x ? x.v : null; });
-  let h = '<tr data-ind="' + g.id + '"><td><b>' + esc(g.ad) + '</b><div class="xs muted">' + esc(g.id) + ' · ' + esc(g.pay) + ' / ' + esc(g.payda) + (g.carpan === 1000 ? ' × 1000' : g.carpan === 100 ? ' × 100' : '') + '</div></td>';
+  let h = '<tr data-ind="' + g.id + '"><td><b>' + esc(g.ad) + '</b><div class="xs muted">' + esc(g.id) + (g.olcut ? ' · <span title="SDS-Hastane V2 değerlendirme ölçütü">Ölçüt ' + esc(g.olcut) + '</span>' : ' · <span title="Resmî ölçütte doğrudan karşılığı olmayan kurum göstergesi">kurum göstergesi</span>') + ' · ' + esc(g.pay) + ' / ' + esc(g.payda) + (g.carpan === 1000 ? ' × 1000' : g.carpan === 100 ? ' × 100' : '') + '</div></td>';
   if (UI.esikDuzen) {
     h += '<td class="nowrap"><div class="row" style="gap:4px"><span class="xs">Hedef</span><input class="inp num" data-chg="esik" data-arg="' + g.id + '|hedef" value="' + esc(fmtInp(thr.hedef)) + '"><span class="xs">Tol.</span><input class="inp num" style="width:58px" data-chg="esik" data-arg="' + g.id + '|tol" value="' + esc(fmtInp(thr.tol)) + '"></div>' + (g.thr ? '<div class="xs muted">Genel ayar eşiği (' + esc(g.thr) + ')</div>' : '') + '</td>';
   } else h += '<td class="small nowrap"><b>' + hedefMetin(thr, g.birim) + '</b><div class="xs muted">' + bandMetin(thr, g.birim) + '</div></td>';
@@ -2227,7 +2382,7 @@ function renderIzlem(){
 function buildSdsMenu(){
   const m = $('#sdsMenu');
   m.innerHTML = '<div class="row" style="justify-content:space-between;margin-bottom:8px"><b style="color:var(--navy-900)">SDS Standartları (29)</b><span class="xs muted">Nokta rengi: son 3 ayın ağırlıklı hedef durumu</span></div><div class="sds-menu-grid">' +
-    SDS.map(s => '<button class="sds-link" type="button" role="menuitem" data-act="goStd" data-arg="' + s.no + '"><span class="dot ' + stdStatus(s.no) + '" title="' + DURUM_AD[stdStatus(s.no)] + '"></span><span class="no">' + s.kod + '</span>' + ic(s.ikon) + '<span>' + esc(s.ad) + (s.no === 5 ? ' <span class="tag">3 sekmeli modül</span>' : '') + '</span></button>').join('') + '</div>';
+    SDS.map(s => '<button class="sds-link" type="button" role="menuitem" data-act="goStd" data-arg="' + s.no + '"><span class="dot ' + stdStatus(s.no) + '" title="' + DURUM_AD[stdStatus(s.no)] + '"></span><span class="no">' + s.kod + '</span>' + ic(s.ikon) + '<span title="' + esc(s.resmi) + '">' + esc(s.ad) + (s.kat === 'Ç' || s.kat === 'O' ? ' <span class="tag ' + (s.kat === 'Ç' ? 'kat-c' : 'kat-o') + '" title="' + KAT_AD[s.kat] + ' standart">' + s.kat + '</span>' : '') + (s.no === 5 ? ' <span class="tag">3 sekmeli modül</span>' : '') + '</span></button>').join('') + '</div>';
   icons();
 }
 function toggleSdsMenu(force){
@@ -2658,7 +2813,7 @@ function nasilDetay(it){
   return 'Gösterge payı/paydası: ' + fmtInt(it.hacim) + ' ' + (it.hacimAd || '') + ' üzerinden ağırlıklı hesaplanmıştır.';
 }
 function draft5N1K(it){
-  const p = donem(); const s = SDS_MAP[it.std] || SDS_MAP[29]; const kb = (it.auto && KB_OZEL[it.auto]) || s.kb;
+  const p = donem(); const s = SDS_MAP[it.std] || SDS_MAP[27]; const kb = (it.auto && KB_OZEL[it.auto]) || s.kb;
   const sapAy = it.thr ? p.filter((a, i) => isNum(it.aylik[i]) && evalSt(it.aylik[i], it.thr) !== 'ok') : [];
   const tr = it.thr ? trendInfo(it.aylik, it.thr.yon, it.thr.tol) : {iyi: null};
   const bm = birimMaskeli(it);
@@ -2675,7 +2830,7 @@ function draft5N1K(it){
   return {baslik: it.gosterge + ' – ' + bm, ne, nerede, neZaman, nasil, neden, kim};
 }
 function draftDIF(it, n5){
-  const s = SDS_MAP[it.std] || SDS_MAP[29]; const kb = (it.auto && KB_OZEL[it.auto]) || s.kb; const p = donem();
+  const s = SDS_MAP[it.std] || SDS_MAP[27]; const kb = (it.auto && KB_OZEL[it.auto]) || s.kb; const p = donem();
   const d5 = n5 || draft5N1K(it);
   const sapAy = it.thr ? p.filter((a, i) => isNum(it.aylik[i]) && evalSt(it.aylik[i], it.thr) !== 'ok').length : 0;
   const tr = it.thr ? trendInfo(it.aylik, it.thr.yon, it.thr.tol) : {iyi: null};
@@ -2737,7 +2892,7 @@ function openDifForm(d, yeni){
   const n5Opts = '<option value="">— 5N1K bağlantısı yok —</option>' + S.n5k.map(n => '<option value="' + n.id + '"' + (n.id === r.n5kId ? ' selected' : '') + '>' + esc(n.no + ' · ' + kisalt(n.baslik, 60)) + '</option>').join('');
   const ek = etkinlikOneri(r);
   const step = (i, inner, extraTitle) => '<div class="dif-step" id="dfs' + i + '"><div class="dif-num">' + i + '</div><div><div class="dif-title">' + DIF_ADIMLAR[i - 1] + (extraTitle || '') + '</div>' + inner + '</div></div>';
-  let b = '<div class="grid g4" style="margin-bottom:10px"><div><label class="lbl">DİF No</label><input class="inp" value="' + esc(r.no || '(kayıtta atanır)') + '" disabled></div><div><label class="lbl" for="df_std">İlgili SDS standardı</label><select class="sel" id="df_std">' + stdOpts + '</select></div><div><label class="lbl" for="df_durum">Durum</label><select class="sel" id="df_durum">' + ['Açık', 'İzlemde', 'Kapalı'].map(x => '<option' + (x === r.durum ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div><div><label class="lbl">Kaynak</label><div class="small" style="padding-top:6px">' + esc(r.kaynakAd || '–') + '</div></div></div>';
+  let b = '<div class="grid g4" style="margin-bottom:10px"><div><label class="lbl">DİF No</label><input class="inp" value="' + esc(r.no || '(kayıtta atanır)') + '" disabled></div><div><label class="lbl" for="df_std">İlgili SDS standardı</label><select class="sel" id="df_std">' + stdOpts + '</select>' + (r.eskiStandart && !r.std ? '<div class="xs muted" style="margin-top:3px">Önceki kayıt: ' + esc(r.eskiStandart) + '</div>' : '') + '</div><div><label class="lbl" for="df_durum">Durum</label><select class="sel" id="df_durum">' + ['Açık', 'İzlemde', 'Kapalı'].map(x => '<option' + (x === r.durum ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div><div><label class="lbl">Kaynak</label><div class="small" style="padding-top:6px">' + esc(r.kaynakAd || '–') + '</div></div></div>';
   b += '<div class="alert info" style="margin-bottom:6px">' + ic('shield') + '<div class="small">10 adımın tamamı zorunludur. Hekim bilgisi KVKK gereği anonim kodla yazılır; serbest metne gerçek ad yazmayın (dışa aktarımda otomatik maskelenir).</div></div>';
   b += step(1, '<textarea class="ta" id="df_problem" placeholder="Ne sorunu yaşanıyor? (ölçülebilir ifade)">' + esc(a.problem) + '</textarea>');
   b += step(2, '<textarea class="ta" id="df_kanit" placeholder="Veri kaynağı, dönem, aylık değerler">' + esc(a.kanit) + '</textarea>');
@@ -2812,7 +2967,7 @@ function openN5kForm(n, yeni, donus){
   FORM.tip = 'n5k'; FORM.rec = JSON.parse(JSON.stringify(n)); FORM.yeni = !!yeni; FORM.donus = donus || null;
   const r = FORM.rec;
   const kutu = (k, ad, harf, ph) => '<div class="n5k-box"><label class="lbl" for="n5_' + k + '"><b>' + harf + '</b>' + ad + '</label><textarea class="ta" id="n5_' + k + '" placeholder="' + esc(ph) + '">' + esc(r[k]) + '</textarea></div>';
-  let b = '<div class="grid g3" style="margin-bottom:10px"><div class="span2"><label class="lbl" for="n5_baslik">Başlık</label><input class="inp" id="n5_baslik" value="' + esc(r.baslik) + '" placeholder="Sapma / sorun başlığı"></div><div><label class="lbl" for="n5_std">SDS standardı</label><select class="sel" id="n5_std"><option value="">—</option>' + SDS.map(s => '<option value="' + s.no + '"' + (s.no === r.std ? ' selected' : '') + '>' + s.kod + ' ' + esc(s.ad) + '</option>').join('') + '</select></div></div>';
+  let b = '<div class="grid g3" style="margin-bottom:10px"><div class="span2"><label class="lbl" for="n5_baslik">Başlık</label><input class="inp" id="n5_baslik" value="' + esc(r.baslik) + '" placeholder="Sapma / sorun başlığı"></div><div><label class="lbl" for="n5_std">SDS standardı</label><select class="sel" id="n5_std"><option value="">—</option>' + SDS.map(s => '<option value="' + s.no + '"' + (s.no === r.std ? ' selected' : '') + '>' + s.kod + ' ' + esc(s.ad) + '</option>').join('') + '</select>' + (r.eskiStandart && !r.std ? '<div class="xs muted" style="margin-top:3px">Önceki kayıt: ' + esc(r.eskiStandart) + '</div>' : '') + '</div></div>';
   b += '<div class="n5k-grid">' + kutu('ne', 'Ne? (Sorun nedir?)', '1', 'Ne oldu? Ölçülebilir sorun tanımı') + kutu('nerede', 'Nerede? (Birim / süreç)', '2', 'Hangi birim, branş, salon, süreç?') + kutu('neZaman', 'Ne zaman? (Dönem / sıklık)', '3', 'Hangi aylarda, ne sıklıkla?') + kutu('nasil', 'Nasıl? (Nasıl ortaya çıkıyor?)', '4', 'Sorun nasıl gelişiyor, veride nasıl görünüyor?') + kutu('neden', 'Neden? (Kök neden)', '5', 'Neden oluyor? (5 Neden yaklaşımı)') + kutu('kim', 'Kim? (Sorumlu / etkilenen)', '6', 'Kimler sorumlu, kimler etkileniyor? (KVKK: anonim kod)') + '</div>';
   b += '<div class="xs muted mt">Kaynak: ' + esc(r.kaynak || 'elle') + (r.srcKey ? ' · bağlı kayıt: ' + esc(r.srcKey) : '') + '</div>';
   const foot = (yeni ? '' : '<button class="btn danger" type="button" data-act="n5Sil" style="margin-right:auto">' + ic('trash-2') + 'Sil</button>') + '<button class="btn" type="button" data-act="n5Oneri">' + ic('wand-sparkles') + 'Otomatik öneri (çevrimdışı)</button><button class="btn" type="button" data-act="n5AI">' + ic('bot') + 'AI ile zenginleştir</button><button class="btn" type="button" data-act="modalKapat">İptal</button><button class="btn" type="button" data-act="n5Kaydet">' + ic('save') + 'Kaydet</button><button class="btn navy" type="button" data-act="n5KaydetDif">' + ic('clipboard-plus') + (donus ? 'Kaydet ve DİF\'e dön' : 'Kaydet ve DİF başlat') + '</button>';
@@ -2871,7 +3026,7 @@ function aiOnay(){
 }
 function aiBaglam(it, r){
   const kb = it ? ((it.auto && KB_OZEL[it.auto]) || SDS_MAP[it.std].kb) : null;
-  return {donem: donemMetin(), standart: it ? SDS_MAP[it.std].kod + ' ' + SDS_MAP[it.std].ad : (r.std ? SDS_MAP[r.std].kod + ' ' + SDS_MAP[r.std].ad : ''), gosterge: it ? it.gosterge : '', birim: it ? birimMaskeli(it) : '', gerceklesen: it ? fmtU(it.v, it.birimTip) : '', hedef: it && it.thr ? hedefMetin(it.thr, it.birimTip) : '', durum: it ? DURUM_AD[it.st] || '' : '', aylik: it ? donem().map((a, i) => monthLabel(a) + ': ' + fmtU(it.aylik[i], it.birimTip)) : [], hacim: it ? fmtInt(it.hacim) + ' ' + (it.hacimAd || '') : '', veriDetay: it ? nasilDetay(it) : '', rehberNedenleri: kb ? kb.neden : [], rehberFaaliyetleri: kb ? kb.faaliyet : [], mevcutTaslak: r};
+  return {donem: donemMetin(), standart: it ? SDS_MAP[it.std].kod + ' ' + SDS_MAP[it.std].ad : (r.std ? SDS_MAP[r.std].kod + ' ' + SDS_MAP[r.std].ad : (r.eskiStandart || '')), gosterge: it ? it.gosterge : '', birim: it ? birimMaskeli(it) : '', gerceklesen: it ? fmtU(it.v, it.birimTip) : '', hedef: it && it.thr ? hedefMetin(it.thr, it.birimTip) : '', durum: it ? DURUM_AD[it.st] || '' : '', aylik: it ? donem().map((a, i) => monthLabel(a) + ': ' + fmtU(it.aylik[i], it.birimTip)) : [], hacim: it ? fmtInt(it.hacim) + ' ' + (it.hacimAd || '') : '', veriDetay: it ? nasilDetay(it) : '', rehberNedenleri: kb ? kb.neden : [], rehberFaaliyetleri: kb ? kb.faaliyet : [], mevcutTaslak: r};
 }
 async function n5AI(){
   const r = n5Oku(); const it = itemForKey(r.srcKey) || (r.std ? itemForKey('std:' + r.std) : null);
@@ -2925,13 +3080,13 @@ function renderDIF(){
     const L = D.filter(d => (!UI.difFiltre || d.durum === UI.difFiltre) && (!UI.difStd || d.std === +UI.difStd)).slice().sort((a, b) => (a.durum === 'Kapalı') - (b.durum === 'Kapalı') || (a.termin || '9').localeCompare(b.termin || '9'));
     h += '<div class="row" style="margin-bottom:10px"><select class="sel sm" style="width:auto" data-chg="difFiltre" aria-label="Durum"><option value="">Tüm durumlar</option>' + ['Açık', 'İzlemde', 'Kapalı'].map(x => '<option' + (x === UI.difFiltre ? ' selected' : '') + '>' + x + '</option>').join('') + '</select><select class="sel sm" style="width:auto" data-chg="difStd" aria-label="Standart"><option value="">Tüm standartlar</option>' + SDS.map(s => '<option value="' + s.no + '"' + (String(s.no) === String(UI.difStd) ? ' selected' : '') + '>' + s.kod + ' ' + esc(s.ad) + '</option>').join('') + '</select><span class="small muted">' + L.length + ' kayıt</span></div>';
     if (!L.length) h += '<div class="card"><div class="empty">' + ic('clipboard-list') + '<div>DİF kaydı yok. İzlem Listesi\'nden tek tıkla veya "Yeni DİF" ile başlatabilirsiniz.</div></div></div>';
-    else h += '<div class="tbl-wrap" style="background:#fff"><table class="tbl"><thead><tr><th>DİF No</th><th>Standart</th><th>Problem tanımı</th><th>Risk</th><th>Sorumlu</th><th>Termin</th><th>Durum</th><th>Etkinlik</th><th class="no-print"></th></tr></thead><tbody>' + L.map(d => { const s = SDS_MAP[d.std]; const iz = d.adim.izlem || {}; return '<tr><td class="nowrap"><b>' + esc(d.no) + '</b><div class="xs muted">' + fmtDate(d.olusturma) + '</div></td><td class="small">' + (s ? s.kod + ' ' + esc(s.ad) : '–') + '</td><td class="small" style="min-width:260px">' + esc(kisalt(d.adim.problem, 140)) + '<div class="xs muted">' + esc(kisalt(d.kaynakAd, 80)) + '</div></td><td>' + riskPill(d) + '</td><td class="small">' + esc(kisalt(d.adim.sorumlu, 40)) + '</td><td>' + terminPill(d) + '</td><td>' + durumPill(d.durum) + '</td><td class="small">' + esc(iz.sonuc || '–') + '</td><td class="no-print nowrap"><button class="btn xs" type="button" data-act="openDif" data-arg="' + d.id + '">' + ic('pencil') + 'Aç</button></td></tr>'; }).join('') + '</tbody></table></div>';
+    else h += '<div class="tbl-wrap" style="background:#fff"><table class="tbl"><thead><tr><th>DİF No</th><th>Standart</th><th>Problem tanımı</th><th>Risk</th><th>Sorumlu</th><th>Termin</th><th>Durum</th><th>Etkinlik</th><th class="no-print"></th></tr></thead><tbody>' + L.map(d => { const s = SDS_MAP[d.std]; const iz = d.adim.izlem || {}; return '<tr><td class="nowrap"><b>' + esc(d.no) + '</b><div class="xs muted">' + fmtDate(d.olusturma) + '</div></td><td class="small">' + (s ? s.kod + ' ' + esc(s.ad) : (d.eskiStandart ? '<span class="muted">' + esc(d.eskiStandart) + '</span>' : '–')) + '</td><td class="small" style="min-width:260px">' + esc(kisalt(d.adim.problem, 140)) + '<div class="xs muted">' + esc(kisalt(d.kaynakAd, 80)) + '</div></td><td>' + riskPill(d) + '</td><td class="small">' + esc(kisalt(d.adim.sorumlu, 40)) + '</td><td>' + terminPill(d) + '</td><td>' + durumPill(d.durum) + '</td><td class="small">' + esc(iz.sonuc || '–') + '</td><td class="no-print nowrap"><button class="btn xs" type="button" data-act="openDif" data-arg="' + d.id + '">' + ic('pencil') + 'Aç</button></td></tr>'; }).join('') + '</tbody></table></div>';
   } else if (UI.difTab === 'matris') {
     h += '<div class="card"><div class="card-h"><h3>' + ic('table') + ' Yapısal 10 Adımlı DİF Matrisi</h3><span class="sub">Tüm DİF kayıtları, adım sırasıyla</span><span style="flex:1"></span><button class="btn sm no-print" type="button" data-act="yazdir">' + ic('printer') + 'Yazdır</button></div><div class="card-b" style="padding:0">';
     h += D.length ? '<div class="tbl-wrap" style="border:0;border-radius:0"><table class="tbl" style="font-size:11.5px"><thead><tr><th>DİF No / Durum</th>' + DIF_ADIMLAR.map((x, i) => '<th style="min-width:170px">' + (i + 1) + '. ' + x + '</th>').join('') + '</tr></thead><tbody>' + D.map(d => '<tr style="vertical-align:top">' + difMatrisHucreleri(d).map((c, i) => '<td style="vertical-align:top;white-space:pre-wrap">' + (i === 0 ? '<b>' + esc(c) + '</b>' : esc(c)) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' : '<div class="empty">' + ic('table') + '<div>Matris için DİF kaydı yok.</div></div>';
     h += '</div></div>';
   } else if (UI.difTab === 'n5k') {
-    h += S.n5k.length ? '<div class="grid g2">' + S.n5k.map(n => { const s = SDS_MAP[n.std]; const d = S.difs.find(x => x.id === n.difId); return '<div class="card"><div class="card-h"><h3>' + esc(n.no) + '</h3><span class="sub">' + (s ? s.kod + ' ' + esc(s.ad) : '') + ' · ' + fmtDate(n.tarih) + ' · ' + esc(n.kaynak || '') + '</span><span style="flex:1"></span>' + (d ? '<button class="btn xs ghost" type="button" data-act="openDif" data-arg="' + d.id + '">' + esc(d.no) + '</button>' : '<button class="btn xs navy" type="button" data-act="n5kDif" data-arg="' + n.id + '">' + ic('clipboard-plus') + 'DİF başlat</button>') + '<button class="btn xs" type="button" data-act="openN5k" data-arg="' + n.id + '">' + ic('pencil') + 'Aç</button></div><div class="card-b"><div class="small" style="font-weight:650;margin-bottom:6px">' + esc(n.baslik) + '</div><dl class="kv">' + [['Ne', n.ne], ['Nerede', n.nerede], ['Ne zaman', n.neZaman], ['Nasıl', n.nasil], ['Neden', n.neden], ['Kim', n.kim]].map(x => '<dt>' + x[0] + '</dt><dd>' + esc(kisalt(x[1], 220)) + '</dd>').join('') + '</dl></div></div>'; }).join('') + '</div>' : '<div class="card"><div class="empty">' + ic('search') + '<div>5N1K analizi yok. İzlem Listesi veya standart ekranlarından başlatabilirsiniz.</div></div></div>';
+    h += S.n5k.length ? '<div class="grid g2">' + S.n5k.map(n => { const s = SDS_MAP[n.std]; const d = S.difs.find(x => x.id === n.difId); return '<div class="card"><div class="card-h"><h3>' + esc(n.no) + '</h3><span class="sub">' + (s ? s.kod + ' ' + esc(s.ad) : esc(n.eskiStandart || '')) + ' · ' + fmtDate(n.tarih) + ' · ' + esc(n.kaynak || '') + '</span><span style="flex:1"></span>' + (d ? '<button class="btn xs ghost" type="button" data-act="openDif" data-arg="' + d.id + '">' + esc(d.no) + '</button>' : '<button class="btn xs navy" type="button" data-act="n5kDif" data-arg="' + n.id + '">' + ic('clipboard-plus') + 'DİF başlat</button>') + '<button class="btn xs" type="button" data-act="openN5k" data-arg="' + n.id + '">' + ic('pencil') + 'Aç</button></div><div class="card-b"><div class="small" style="font-weight:650;margin-bottom:6px">' + esc(n.baslik) + '</div><dl class="kv">' + [['Ne', n.ne], ['Nerede', n.nerede], ['Ne zaman', n.neZaman], ['Nasıl', n.nasil], ['Neden', n.neden], ['Kim', n.kim]].map(x => '<dt>' + x[0] + '</dt><dd>' + esc(kisalt(x[1], 220)) + '</dd>').join('') + '</dl></div></div>'; }).join('') + '</div>' : '<div class="card"><div class="empty">' + ic('search') + '<div>5N1K analizi yok. İzlem Listesi veya standart ekranlarından başlatabilirsiniz.</div></div></div>';
   } else {
     let g = '<div class="risk-grid" style="grid-template-columns:44px repeat(5,minmax(0,1fr));max-width:620px"><div></div>' + [1, 2, 3, 4, 5].map(x => '<div class="risk-ax" title="' + esc(SIDDET[x - 1]) + '">Şiddet ' + x + '</div>').join('');
     for (let o = 5; o >= 1; o--) { g += '<div class="risk-ax" title="' + esc(OLASILIK[o - 1]) + '">Olas. ' + o + '</div>'; for (let s = 1; s <= 5; s++) { const pp = o * s; const lv = pp <= 2 ? 1 : pp <= 6 ? 2 : pp <= 12 ? 3 : pp <= 16 ? 4 : 5; const n = D.filter(d => d.durum !== 'Kapalı' && (d.adim.risk || {}).olasilik === o && (d.adim.risk || {}).siddet === s); g += '<div class="risk-cell r' + lv + '" style="min-height:56px;flex-direction:column" title="Puan ' + pp + ' · ' + n.length + ' açık/izlemdeki DİF">' + pp + (n.length ? '<span style="font-size:11px;font-weight:600">' + n.map(d => esc(d.no.replace('DİF-', ''))).join(', ') + '</span>' : '') + '</div>'; } }
@@ -2997,7 +3152,7 @@ function exportBirim(it){ return it.tip === 'hekim' ? exportHekim(it.hk) + (it.b
 function kararOneri(){
   const out = []; const W = buildWatchlist();
   S.difs.filter(d => d.durum !== 'Kapalı').forEach(d => out.push({karar: d.no + ' kapsamındaki faaliyet planının termininde tamamlanması ve izlem sonuçlarının bir sonraki toplantıda sunulması.', sorumlu: d.adim.sorumlu, termin: d.termin}));
-  W.filter(w => w.st === 'crit' && !difForKey(w.key)).slice(0, 5).forEach(w => out.push({karar: w.gosterge + ' – ' + birimMaskeli(w) + ' için DİF başlatılması ve 5N1K kök neden analizinin yapılması.', sorumlu: (SDS_MAP[w.std] || SDS_MAP[29]).sorumlu.split(',')[0], termin: addDays(todayISO(), 15)}));
+  W.filter(w => w.st === 'crit' && !difForKey(w.key)).slice(0, 5).forEach(w => out.push({karar: w.gosterge + ' – ' + birimMaskeli(w) + ' için DİF başlatılması ve 5N1K kök neden analizinin yapılması.', sorumlu: (SDS_MAP[w.std] || SDS_MAP[27]).sorumlu.split(',')[0], termin: addDays(todayISO(), 15)}));
   out.push({karar: 'Bir sonraki dönem (3 ay) verilerinin HKPAS\'a yüklenerek gösterge sonuçlarının güncellenmesi.', sorumlu: 'Kalite Yönetim Birimi', termin: addDays(todayISO(), 30)});
   return out;
 }
@@ -3013,7 +3168,7 @@ function tutanakModel(){
   const kpi = [];
   kpi.push(satir('Randevu sadakat oranı', p.map(a => (poliAgg('ay', [a]).get(a) || {}).sad), tum && tum.sad, thS, '%'));
   kpi.push(satir('MHRS dışı muayene oranı', p.map(a => (poliAgg('ay', [a]).get(a) || {}).mdo), tum && tum.mdo, thM, '%'));
-  const dol = IND_MAP.S07_G1; const dp = indPeriod(dol);
+  const dol = DOLULUK_IND; const dp = indPeriod(dol);
   kpi.push(satir('Yatak doluluk oranı', p.map(a => (indMonth(dol, a) || {}).v), dp && dp.v, getThr(dol), '%'));
   kpi.push(satir('Acil konsültasyon süresi', p.map(a => (acilAgg('ay', [a]).get(a) || {}).konOrt), ac && ac.konOrt, thK, 'dk'));
   kpi.push(satir('Ameliyathane vaka arası süre', p.map(a => (orAgg('ay', [a]).get(a) || {}).tovOrt), or && or.tovOrt, thT, 'dk'));
@@ -3170,10 +3325,12 @@ async function iceAktar(file){
     const ozet = (o.data ? ['poli', 'acil', 'or', 'doc'].map(k => (o.data[k] || []).length).reduce((a, b) => a + b, 0) : 0) + ' kayıt, ' + (o.difs || []).length + ' DİF, ' + (o.n5k || []).length + ' 5N1K';
     if (!confirm('Yedek içeriği: ' + ozet + (o.yedekTarihi ? ' (yedek tarihi ' + fmtDate(o.yedekTarihi.slice(0, 10)) + ')' : '') + '.\n\nMevcut tüm veriler, eşleştirme ayarları ve DİF kayıtları bu yedekle DEĞİŞTİRİLECEK. Devam edilsin mi?')) return;
     const mt = o.maskTablosu; delete o.maskTablosu;
+    SDS_GOC = null;
     S = hydrate(o);
     if (mt && mt.names) { Object.assign(MASK.byKey, mt.byKey || {}); Object.assign(MASK.names, mt.names); MASK.seq = Math.max(MASK.seq || 0, mt.seq || 0); saveMask(); }
     fixMaskSeq(); CACHE.clear(); saveNow();
-    toast('Yedek geri yüklendi: ' + ozet + '.', 'ok');
+    toast('Yedek geri yüklendi: ' + ozet + '.' + (SDS_GOC ? ' ' + sdsGocMetin() : ''), 'ok', SDS_GOC ? 12000 : 4000);
+    SDS_GOC = null;
     rerender();
   } catch (e) { console.error(e); toast('İçe aktarma başarısız: ' + e.message, 'crit', 8000); }
 }
@@ -3338,26 +3495,37 @@ function demoVeriUret(){
 }
 function demoGosterge(){
   const R = mulberry32(777); const rn = () => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-  const profil = {S08_G1: 'warn', S28_G1: 'crit', S23_G1: 'warn', S15_G1: 'crit', S14_G1: 'warn', S12_G1: 'warn', S03_G1: 'crit', S22_G1: 'warn', S07_G1: 'ok', S06_G1: 'ok', S20_G1: 'ok', S29_G2: 'warn'};
+  const profil = {S08_G1: 'crit', S06_G1: 'warn', S10_G4: 'warn', S12_G2: 'warn', S22_G1: 'warn', S21_G3: 'warn', S25_G1: 'crit', S03_G1: 'crit', S14_G4: 'warn', S27_G2: 'ok', S10_G1: 'ok', S20_G1: 'ok', S27_G4: 'warn', S29_G1: 'warn'};
   const p = donem();
   ALL_IND.forEach(g => {
     if (g.auto) return;
     const t = getThr(g); const yon = t.yon === 'up' ? 1 : -1;
-    let pr = profil[g.id]; if (!pr) { const u = R(); pr = u < 0.72 ? 'ok' : u < 0.9 ? 'warn' : 'crit'; }
+    let pr = profil[g.id]; if (!pr) { const u = R(); pr = u < 0.8 ? 'ok' : u < 0.93 ? 'warn' : 'crit'; }
     let base = pr === 'ok' ? t.hedef + yon * t.tol * (0.15 + R() * 0.6) : pr === 'warn' ? t.hedef - yon * t.tol * (0.25 + R() * 0.55) : t.hedef - yon * t.tol * (1.3 + R() * 1.2);
     if (g.birim === '%') base = Math.min(100, Math.max(0, base));
     S.manual[g.id] = {};
     p.forEach((a, i) => {
       let v = base + rn() * t.tol * 0.25 + (pr === 'crit' ? -yon * t.tol * 0.25 * (i - 1) : 0);
+      if (pr === 'ok') v = yon > 0 ? Math.max(v, t.hedef) : Math.min(v, t.hedef);
+      else if (pr === 'warn') v = yon > 0 ? Math.min(Math.max(v, t.hedef - t.tol * 0.9), t.hedef - t.tol * 0.1) : Math.max(Math.min(v, t.hedef + t.tol * 0.9), t.hedef + t.tol * 0.1);
       if (g.birim === '%') v = Math.min(100, Math.max(0, v)); else v = Math.max(0, v);
       let payda;
-      if (g.id === 'S07_G1') payda = 420 * new Date(+a.slice(0, 4), +a.slice(5), 0).getDate();
-      else if (g.id === 'S19_G2') payda = 11000 + Math.round(R() * 1200);
-      else if (/tatbikat|öz değerlendirme|planlanan eğitim|termini dolan|yedekleme|verisi bulunan/i.test(g.payda)) payda = 4 + Math.round(R() * 18);
+      const gun = new Date(+a.slice(0, 4), +a.slice(5), 0).getDate();
+      if (g === DOLULUK_IND) payda = 420 * gun;
+      else if (g.id === 'S10_G1') payda = 36 * gun;
+      else if (/^hasta yatış günü$/i.test(g.payda)) payda = 11000 + Math.round(R() * 1200);
+      else if (g.id === 'S23_G1') payda = 1150 + Math.round(R() * 60);
+      else if (g.id === 'S23_G3') payda = 42000;
+      else if (g.id === 'S21_G4') payda = 80000 + Math.round(R() * 15000);
+      else if (/planlanan bina turu|planlanan toplantı|değerlendirilen ay/i.test(g.payda)) payda = 1;
+      else if (/termini dolan|verisi bulunan|klinik branş|kritik birim|planlanan faaliyet|bina\/kat girişi|hizmet noktası|akademik unvanlı|akademisyen|kurumca belirlenen rehber|danışma birimindeki|sözleşmelerdeki|primer pkg|planındaki ekipman/i.test(g.payda)) payda = 4 + Math.round(R() * 18);
       else if (g.birim === '%') payda = 150 + Math.round(R() * 650);
       else if (g.birim === '‰') payda = 1500 + Math.round(R() * 4500);
       else payda = 20 + Math.round(R() * 160);
-      const pay = (g.birim === '%' || g.birim === '‰') ? Math.round(v * payda / g.carpan) : Math.round(v * payda * 10) / 10;
+      const ham = (g.birim === '%' || g.birim === '‰') ? v * payda / g.carpan : v * payda * 10;
+      const yuvarla = pr === 'ok' ? (yon > 0 ? Math.ceil : Math.floor) : Math.round;
+      let pay = (g.birim === '%' || g.birim === '‰') ? yuvarla(ham) : yuvarla(ham) / 10;
+      if (g.birim === '%') pay = Math.min(pay, payda);
       S.manual[g.id][a] = {pay, payda};
     });
   });
@@ -3392,7 +3560,7 @@ function demoKayitlar(){
     W.find(w => w.tip === 'brans' && w.auto === 'poliSadakat' && w.st === 'crit') || W.find(w => w.auto === 'poliSadakat'),
     W.find(w => w.tip === 'salon'),
     W.find(w => w.tip === 'acil' && w.st === 'crit') || W.find(w => w.tip === 'acil'),
-    W.find(w => w.tip === 'gosterge' && w.indId === 'S15_G1') || W.find(w => w.tip === 'gosterge' && w.st === 'crit'),
+    W.find(w => w.tip === 'gosterge' && w.indId === 'S25_G1') || W.find(w => w.tip === 'gosterge' && w.st === 'crit'),
     W.find(w => w.tip === 'neden')
   ];
   const ayar = [{durum: 'Açık', olus: -12, termin: 18, n5: true}, {durum: 'İzlemde', olus: -40, termin: 12, izlem: true}, {durum: 'Açık', olus: -35, termin: -5, n5: false}, {durum: 'Kapalı', olus: -80, termin: -30, kapali: true}, {durum: 'Açık', olus: -6, termin: 39, n5: true}];
@@ -3516,6 +3684,7 @@ function bindGlobal(){
 function init(){
   loadState();
   if (!S.tutanak) S.tutanak = defaultTutanak();
+  if (SDS_GOC) { saveNow(); toast(sdsGocMetin() + ' İsterseniz Raporlama › JSON Yedek ile yedek alın.', 'ok', 12000); SDS_GOC = null; }
   WZ.sabitAy = donem()[0];
   setChartDefaults();
   bindGlobal();
