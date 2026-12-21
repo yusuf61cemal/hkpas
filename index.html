@@ -235,6 +235,41 @@ table.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
 .n5k-box{border:1px solid var(--line);border-radius:10px;padding:10px;background:#FBFCFE}
 .n5k-box .lbl{display:flex;align-items:center;gap:6px;color:var(--navy-900)}
 .n5k-box .lbl b{background:var(--blue);color:#fff;border-radius:6px;padding:0 6px;font-size:11px}
+.yseg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.yseg button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:#fff;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600;color:var(--navy-900);cursor:pointer;min-height:38px}
+.yseg button:hover{border-color:var(--blue)}
+.yseg button svg{width:15px;height:15px}
+.yseg button.active{background:var(--navy-900);color:#fff;border-color:var(--navy-900)}
+.yseg button .on{font-size:10.5px;font-weight:700;color:var(--green-700);background:var(--green-100);border-radius:999px;padding:1px 7px}
+.kna-yontem{display:flex;gap:10px;align-items:flex-start;border:1px solid #C4DBF7;background:var(--blue-50);border-radius:10px;padding:10px 12px;margin-bottom:12px;color:var(--navy-900)}
+.kna-yontem>svg{width:20px;height:20px;flex:none;color:var(--blue);margin-top:2px}
+.kna-yontem .t{font-weight:700;margin-bottom:2px}
+.kna-yontem .xs svg{width:13px;height:13px;vertical-align:-2px;color:var(--amber-700)}
+.ytag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:650;color:var(--navy-700);background:var(--navy-50);border:1px solid var(--navy-100);border-radius:999px;padding:1px 8px;white-space:nowrap;vertical-align:1px}
+.ytag svg{width:12px;height:12px}
+.why-list{margin:10px 0 6px}
+.why{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:start;position:relative;padding-bottom:10px}
+.why:not(:last-child)::after{content:'';position:absolute;left:42px;top:32px;bottom:2px;border-left:2px dashed #9FC3F2}
+.why-no{background:var(--blue);color:#fff;border-radius:8px;font-size:12px;font-weight:700;text-align:center;padding:7px 4px}
+.why-ozet{margin:6px 0 4px 18px;padding:0;font-size:12.5px}
+.why-ozet li{margin-bottom:2px}
+.balik-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:900px){.balik-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.balik-svg{border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px;margin-top:10px;overflow:hidden}
+.balik-svg svg{width:100%;height:auto;display:block}
+.balik-ozet{display:grid;gap:3px;font-size:12.5px;margin:6px 0}
+.balik-ozet .kok{color:var(--coral-700)}
+.kna-tbl td{padding:5px 6px;vertical-align:top}
+.kna-tbl .inp{padding:5px 7px;font-size:12.5px}
+.kna-sonuc{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:8px;padding:9px 11px;background:#FBFCFE;margin-top:10px}
+.pbar{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 74px;gap:8px;align-items:center;font-size:12px;padding:2px 0}
+.pbar .track{display:block;height:10px}
+.pbar .bar{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--blue)}
+.pbar.b .bar{background:#B9C9E0}
+.pbar .n{text-align:right;font-variant-numeric:tabular-nums}
+.ros{display:inline-block;font-weight:700;font-size:11.5px;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.ros.crit{background:var(--coral-100);color:var(--coral-700)}.ros.warn{background:var(--amber-100);color:var(--amber-700)}.ros.ok{background:var(--green-100);color:var(--green-700)}
+@media (max-width:900px){.kna-pareto{grid-template-columns:1fr}}
 /* ---- Modal & bildirim ---- */
 .modal-back{position:fixed;inset:0;background:rgba(7,21,40,.55);z-index:80;display:none;align-items:flex-start;justify-content:center;padding:28px 12px;overflow:auto}
 .modal-back.open{display:flex}
@@ -295,7 +330,7 @@ svg.lucide{flex:none}
       <button class="nav-item" data-nav="yukleme" type="button"><i data-lucide="cloud-upload"></i>Veri Yükleme Merkezi</button>
       <button class="nav-item" id="navSds" data-nav="sds" type="button" aria-haspopup="true" aria-expanded="false"><i data-lucide="list-checks"></i>SDS Standartları (29)<i data-lucide="chevron-down"></i></button>
       <button class="nav-item" data-nav="izlem" type="button"><i data-lucide="flag"></i>İzlem Listesi <span class="nav-badge hidden" id="navIzlemCnt">0</span></button>
-      <button class="nav-item" data-nav="dif" type="button"><i data-lucide="clipboard-list"></i>5N1K &amp; DİF Yönetim Merkezi</button>
+      <button class="nav-item" data-nav="dif" type="button"><i data-lucide="clipboard-list"></i>Kök Neden &amp; DİF Merkezi</button>
       <button class="nav-item" data-nav="rapor" type="button"><i data-lucide="file-down"></i>Raporlama &amp; Yedekleme</button>
     </div>
   </nav>
@@ -918,7 +953,7 @@ function sdsGocMetin(){
   const p = [];
   if (g.tasinan) p.push(g.tasinan + ' gösterge yeni numarasına taşındı');
   if (g.dusen) p.push(g.dusen + ' göstergenin resmî V2 setinde karşılığı olmadığı için değerleri gösterilmiyor');
-  if (g.kayit) p.push(g.kayit + ' DİF/5N1K kaydı yeni standarda bağlandı' + (g.eslesmeyen ? ' (' + g.eslesmeyen + ' kayıt eski standart adıyla korunuyor)' : ''));
+  if (g.kayit) p.push(g.kayit + ' DİF/kök neden analizi kaydı yeni standarda bağlandı' + (g.eslesmeyen ? ' (' + g.eslesmeyen + ' kayıt eski standart adıyla korunuyor)' : ''));
   return 'Standartlar resmî SDS-Hastane Versiyon 2 yapısına güncellendi' + (p.length ? ': ' + p.join('; ') : '') + '.';
 }
 function hydrate(o){
@@ -1951,7 +1986,7 @@ function ruleInsights(){
 function buildRoadmap(){
   const W = buildWatchlist(); const kritik = W.filter(w => w.st === 'crit').slice(0, 6); const yakin = W.filter(w => w.st === 'warn').slice(0, 6);
   const kbOf = it => (it.auto && KB_OZEL[it.auto]) || SDS_MAP[it.std].kb;
-  const f1 = kritik.map(it => 'DİF başlat ve 5N1K kök neden analizi: ' + it.gosterge + ' – ' + birimGoster(it) + ' (' + fmtVal(it.v, it.birimTip) + ')');
+  const f1 = kritik.map(it => 'DİF başlat ve kök neden analizi yap: ' + it.gosterge + ' – ' + birimGoster(it) + ' (' + fmtVal(it.v, it.birimTip) + ')');
   const f2 = []; const seen = new Set();
   kritik.concat(yakin).forEach(it => { kbOf(it).faaliyet.slice(0, 2).forEach(f => { if (!seen.has(f)) { seen.add(f); f2.push(f + ' (' + it.gosterge + ')'); } }); });
   const f3 = ['Faaliyet sonrası 3 aylık gösterge izlemi ve etkinlik değerlendirmesi (DİF 10. adım)', 'Hedefe ulaşan birimler için iyi uygulama paylaşımı', 'Eşik değerlerin ve izlem listesinin yönetim gözden geçirme toplantısında güncellenmesi'];
@@ -2243,7 +2278,7 @@ function indAnaliz(g){
   else t += (st === 'warn' ? 'Değer tolerans bandındadır ve yakın izlem gerektirir; ' : 'Kritik sapma saptanmıştır; ') + 'hedefin ' + fmt(Math.abs(sp), g.birim === 'oran' ? 2 : 1) + (g.birim === '%' ? ' puan' : (g.birim === 'oran' ? '' : ' ' + g.birim)) + (thr.yon === 'up' ? ' altındadır. ' : ' üzerindedir. ');
   if (sapAy.length) t += 'Hedef dışı aylar: ' + sapAy.map(a => monthLabel(a)).join(', ') + '. ';
   t += tr.iyi === null ? 'Aylık seyir stabildir.' : (tr.iyi ? 'Dönem içinde iyileşme eğilimi vardır (' + fmtDelta(tr.delta, g.birim) + ').' : 'Dönem içinde kötüleşme eğilimi vardır (' + fmtDelta(tr.delta, g.birim) + ').');
-  if (sapAy.length === 3) t += ' Sapmanın üç ayda da sürmesi sistematik bir nedene işaret eder; 5N1K kök neden analizi ve DİF önerilir.';
+  if (sapAy.length === 3) t += ' Sapmanın üç ayda da sürmesi sistematik bir nedene işaret eder; kök neden analizi (ör. 5 Neden veya Balık Kılçığı) ve DİF önerilir.';
   return {st, t};
 }
 function renderStandart(no){
@@ -2255,7 +2290,7 @@ function renderStandart(no){
     (no === 5 ? '<button class="btn primary sm" type="button" data-act="go" data-arg="ameliyathane">' + ic('scissors') + 'Ameliyathane Modülü</button>' : '') +
     '<button class="btn sm" type="button" data-act="stdYukle" data-arg="' + no + '" title="Bu standart seçili olarak Veri Yükleme Merkezi\'ni açar">' + ic('upload') + 'Veri Yükle</button>' +
     '<button class="btn sm ' + (UI.esikDuzen ? 'primary' : '') + '" type="button" data-act="esikDuzen">' + ic('target') + (UI.esikDuzen ? 'Eşik düzenlemeyi bitir' : 'Eşikleri düzenle') + '</button>' +
-    '<button class="btn sm" type="button" data-act="n5kStd" data-arg="' + no + '">' + ic('search') + '5N1K Analizi</button><button class="btn navy sm" type="button" data-act="difStd" data-arg="' + no + '">' + ic('clipboard-plus') + 'DİF Başlat</button></div></div>';
+    '<button class="btn sm" type="button" data-act="n5kStd" data-arg="' + no + '">' + ic('search') + 'Kök Neden Analizi</button><button class="btn navy sm" type="button" data-act="difStd" data-arg="' + no + '">' + ic('clipboard-plus') + 'DİF Başlat</button></div></div>';
   h += '<div class="card"><div class="card-h"><h3>' + ic('table') + ' Göstergeler ve 3 Aylık Veri Girişi</h3><span class="sub">Pay / payda girin; değer, ağırlıklı dönem ortalaması ve sapma otomatik hesaplanır. <span class="tag">veri</span> etiketli hücreler yüklenen dosyalardan otomatik gelir.</span></div><div class="card-b" style="padding:0"><div class="tbl-wrap" style="border:0;border-radius:0"><table class="tbl" id="indTbl"><thead><tr><th style="min-width:230px">Gösterge</th><th>Hedef / Eşik</th>' + p.map(a => '<th class="c">' + monthLabel(a) + '</th>').join('') + '<th class="n">3 Aylık (ağırlıklı)</th><th>Durum</th><th>Trend</th><th class="no-print">İşlem</th></tr></thead><tbody>';
   s.g.forEach(g => { h += indRowHtml(g); });
   h += '</tbody></table></div></div></div>';
@@ -2266,7 +2301,7 @@ function renderStandart(no){
   if (no === 4) h += stdAcilHtml();
   const difs = S.difs.filter(d => d.std === no), n5 = S.n5k.filter(n => n.std === no);
   h += '<div class="grid g2 mt"><div class="card"><div class="card-h"><h3>' + ic('clipboard-list') + ' Bağlı DİF Kayıtları</h3><span class="sub">' + difs.length + ' kayıt</span></div><div class="card-b">' + (difs.length ? difListMini(difs) : '<div class="small muted">Bu standart için DİF kaydı yok.</div>') + '</div></div>';
-  h += '<div class="card"><div class="card-h"><h3>' + ic('search') + ' 5N1K Kök Neden Analizleri</h3><span class="sub">' + n5.length + ' kayıt</span></div><div class="card-b">' + (n5.length ? n5.map(n => '<div class="insight"><div class="ic info">' + ic('search') + '</div><div><h4>' + esc(n.no) + ' · ' + esc(kisalt(n.baslik, 80)) + '</h4><p>' + esc(kisalt(n.neden, 160)) + '</p><div class="row" style="margin-top:4px"><button class="btn xs" type="button" data-act="openN5k" data-arg="' + n.id + '">' + ic('pencil') + 'Aç</button></div></div></div>').join('') : '<div class="small muted">Bu standart için 5N1K analizi yok.</div>') + '</div></div></div>';
+  h += '<div class="card"><div class="card-h"><h3>' + ic('search') + ' Kök Neden Analizleri</h3><span class="sub">' + n5.length + ' kayıt</span></div><div class="card-b">' + (n5.length ? n5.map(n => '<div class="insight"><div class="ic info">' + ic(KNA_YONTEM[knaYontem(n)].ikon) + '</div><div><h4>' + esc(n.no) + ' ' + knaTag(n) + ' ' + esc(kisalt(n.baslik, 80)) + '</h4><p>' + esc(kisalt(n.neden, 160)) + '</p><div class="row" style="margin-top:4px"><button class="btn xs" type="button" data-act="openN5k" data-arg="' + n.id + '">' + ic('pencil') + 'Aç</button></div></div></div>').join('') : '<div class="small muted">Bu standart için kök neden analizi yok.</div>') + '</div></div></div>';
   el.innerHTML = h; icons();
   drawStdChart(no);
   if (no === 4) drawAcilCharts();
@@ -2288,7 +2323,7 @@ function indRowHtml(g){
   });
   const pst = pv ? evalSt(pv.v, thr) : 'yok';
   h += '<td class="n"><b id="ip_' + g.id + '">' + (pv ? fmtVal(pv.v, g.birim) : '–') + '</b></td><td id="is_' + g.id + '">' + pill(pst) + '</td><td id="it_' + g.id + '">' + trendHtml(vals, thr.yon, thr.tol, g.birim) + '</td>';
-  h += '<td class="no-print nowrap"><button class="btn xs" type="button" data-act="n5kInd" data-arg="' + g.id + '" title="5N1K kök neden analizi">' + ic('search') + '5N1K</button> <button class="btn xs ' + (pst === 'crit' || pst === 'warn' ? 'navy' : '') + '" type="button" data-act="difInd" data-arg="' + g.id + '" title="DİF başlat">' + ic('clipboard-plus') + 'DİF</button></td></tr>';
+  h += '<td class="no-print nowrap"><button class="btn xs" type="button" data-act="n5kInd" data-arg="' + g.id + '" title="Kök neden analizi (5N1K, 5 Neden, Balık Kılçığı, Pareto, HTEA)">' + ic('search') + 'Kök neden</button> <button class="btn xs ' + (pst === 'crit' || pst === 'warn' ? 'navy' : '') + '" type="button" data-act="difInd" data-arg="' + g.id + '" title="DİF başlat">' + ic('clipboard-plus') + 'DİF</button></td></tr>';
   return h;
 }
 function fmtInp(v){ return isNum(v) ? String(Math.round(v * 10000) / 10000).replace('.', ',') : ''; }
@@ -2359,7 +2394,7 @@ function renderIzlem(){
   const kaynaklar = Array.from(new Set(W.map(w => w.kaynak)));
   const ara = norm(UI.izAra);
   const L = W.filter(w => (!UI.izKaynak || w.kaynak === UI.izKaynak) && (!UI.izOncelik || w.st === UI.izOncelik) && (!ara || norm(birimGoster(w) + ' ' + w.gosterge + ' ' + (w.br || '')).includes(ara)));
-  let h = '<div class="page-title"><div><div class="crumb">HKPAS › İzlem Listesi</div><h1>Otomatik İzlem Listesi</h1><p>Hedef altında kalan veya tolerans dışına sapan hekim, branş, salon ve göstergeler otomatik listelenir. Tek tıkla 5N1K veya DİF süreci başlatılabilir. Düşük hacimli birimler (&lt; ' + S.settings.minHacim + ' randevu/muayene) istatistiksel güvenilirlik için listeye alınmaz.</p></div></div>';
+  let h = '<div class="page-title"><div><div class="crumb">HKPAS › İzlem Listesi</div><h1>Otomatik İzlem Listesi</h1><p>Hedef altında kalan veya tolerans dışına sapan hekim, branş, salon ve göstergeler otomatik listelenir. Tek tıkla kök neden analizi (5N1K, 5 Neden, Balık Kılçığı, Pareto, HTEA) veya DİF süreci başlatılabilir. Düşük hacimli birimler (&lt; ' + S.settings.minHacim + ' randevu/muayene) istatistiksel güvenilirlik için listeye alınmaz.</p></div></div>';
   h += '<div class="grid g4"><div class="card mini kpi crit"><div class="kpi-label">' + ic('octagon-alert') + 'Kritik sapma</div><div class="kpi-value">' + W.filter(w => w.st === 'crit').length + '</div></div><div class="card mini kpi warn"><div class="kpi-label">' + ic('triangle-alert') + 'Yakın izlem (tolerans)</div><div class="kpi-value">' + W.filter(w => w.st === 'warn').length + '</div></div><div class="card mini kpi info"><div class="kpi-label">' + ic('clipboard-list') + 'DİF başlatılmış</div><div class="kpi-value">' + W.filter(w => difForKey(w.key)).length + '</div></div><div class="card mini kpi ' + (W.filter(w => w.st === 'crit' && !difForKey(w.key)).length ? 'crit' : 'ok') + '"><div class="kpi-label">' + ic('circle-alert') + 'DİF bekleyen kritik</div><div class="kpi-value">' + W.filter(w => w.st === 'crit' && !difForKey(w.key)).length + '</div></div></div>';
   h += '<div class="card mt"><div class="card-h"><div class="row" style="flex:1"><select class="sel sm" style="width:auto" data-chg="izKaynak" aria-label="Kaynak"><option value="">Tüm kaynaklar</option>' + kaynaklar.map(k => '<option' + (k === UI.izKaynak ? ' selected' : '') + '>' + esc(k) + '</option>').join('') + '</select><select class="sel sm" style="width:auto" data-chg="izOncelik" aria-label="Öncelik"><option value="">Tüm öncelikler</option><option value="crit"' + (UI.izOncelik === 'crit' ? ' selected' : '') + '>Kritik sapma</option><option value="warn"' + (UI.izOncelik === 'warn' ? ' selected' : '') + '>Yakın izlem</option></select><input class="inp sm" style="width:220px" type="search" placeholder="Birim / gösterge ara…" value="' + esc(UI.izAra) + '" data-chg="izAra" aria-label="Ara"><span class="small muted">' + L.length + ' / ' + W.length + ' kayıt</span></div></div>';
   if (!W.length) h += '<div class="empty">' + ic('circle-check') + '<div>' + (veriVar() ? 'Tüm birimler hedef aralığında; izlem gerektiren kayıt yok.' : 'Veri yüklendiğinde izlem listesi otomatik oluşturulur.') + '</div></div>';
@@ -2370,7 +2405,7 @@ function renderIzlem(){
       h += '<tr><td>' + pill(w.st) + '</td><td class="small">' + esc(w.kaynak) + '</td><td><b>' + esc(birimGoster(w)) + '</b>' + (w.sinif ? '<div class="xs muted">' + esc(w.sinif) + '</div>' : '') + '</td><td class="small">' + esc(w.gosterge) + '</td><td class="n"><b>' + fmtU(w.v, w.birimTip) + '</b></td><td class="small nowrap">' + (w.tip === 'neden' ? '3/3 ayda tekrar' : hedefMetin(w.thr, w.birimTip)) + '</td><td class="n">' + (w.tip === 'neden' ? '–' : fmtDelta(w.thr.yon === 'up' ? -w.sapma : w.sapma, w.birimTip)) + '</td>' +
         '<td class="small nowrap">' + w.aylik.map(v => fmtU(v, w.birimTip)).join(' → ') + '</td><td class="n small">' + fmtInt(w.hacim) + ' ' + esc(w.hacimAd || '') + '</td>' +
         '<td>' + (d ? '<button class="btn xs ghost" type="button" data-act="openDif" data-arg="' + d.id + '">' + esc(d.no) + ' · ' + esc(d.durum) + '</button>' : '<span class="xs muted">—</span>') + '</td>' +
-        '<td class="no-print nowrap"><button class="btn xs" type="button" data-act="n5kWatch" data-arg="' + esc(w.key) + '">' + ic('search') + '5N1K</button> ' + (d ? '' : '<button class="btn xs navy" type="button" data-act="difWatch" data-arg="' + esc(w.key) + '">' + ic('clipboard-plus') + 'DİF Başlat</button>') + '</td></tr>';
+        '<td class="no-print nowrap"><button class="btn xs" type="button" data-act="n5kWatch" data-arg="' + esc(w.key) + '" title="Kök neden analizi">' + ic('search') + 'Kök neden</button> ' + (d ? '' : '<button class="btn xs navy" type="button" data-act="difWatch" data-arg="' + esc(w.key) + '">' + ic('clipboard-plus') + 'DİF Başlat</button>') + '</td></tr>';
     });
     h += '</tbody></table></div>';
   }
@@ -2573,7 +2608,7 @@ function orTabIptal(){
     const tekrar = p.filter(a => (o.aylik[a] || 0) > 0).length; const enBr = Object.entries(o.brans).sort((a, b) => b[1] - a[1])[0];
     const key = 'or:ned:' + normTight(o.key); const d = difForKey(key);
     h += '<tr><td><b>' + esc(o.key) + '</b><div class="xs muted">İptal ' + o.ipt + ' · Erteleme ' + o.ert + '</div></td><td class="small">' + esc(o.sinif) + (o.onl ? ' <span class="tag">önlenebilir</span>' : '') + '</td>' + p.map(a => '<td class="n">' + (o.aylik[a] || 0) + '</td>').join('') + '<td class="n"><b>' + o.top + '</b></td><td class="n">%' + fmt(topN ? o.top / topN * 100 : 0) + '</td><td class="c">' + (tekrar === 3 ? '<span class="pill crit">' + ic('repeat') + '3/3</span>' : '<span class="pill yok">' + tekrar + '/3</span>') + '</td><td class="small">' + (enBr ? esc(enBr[0]) + ' (' + enBr[1] + ')' : '–') + '</td>' +
-      '<td class="no-print nowrap"><button class="btn xs" type="button" data-act="n5kWatch" data-arg="' + esc(key) + '">' + ic('search') + '5N1K</button> ' + (d ? '<button class="btn xs ghost" type="button" data-act="openDif" data-arg="' + d.id + '">' + esc(d.no) + '</button>' : '<button class="btn xs navy" type="button" data-act="difWatch" data-arg="' + esc(key) + '">' + ic('clipboard-plus') + 'DİF</button>') + '</td></tr>';
+      '<td class="no-print nowrap"><button class="btn xs" type="button" data-act="n5kWatch" data-arg="' + esc(key) + '" title="Kök neden analizi">' + ic('search') + 'Kök neden</button> ' + (d ? '<button class="btn xs ghost" type="button" data-act="openDif" data-arg="' + d.id + '">' + esc(d.no) + '</button>' : '<button class="btn xs navy" type="button" data-act="difWatch" data-arg="' + esc(key) + '">' + ic('clipboard-plus') + 'DİF</button>') + '</td></tr>';
   });
   if (!ned.length) h += '<tr><td colspan="' + (p.length + 7) + '" class="muted">İptal/erteleme kaydı yok</td></tr>';
   h += '</tbody></table></div></div></div></div>';
@@ -2756,8 +2791,8 @@ Object.assign(CHG, {
   docN: el => { const r = DX.satirlar[+el.dataset.arg]; const v = parseNum(el.value); if (r && isNum(v) && v >= 0) { r.n = v; el.classList.remove('invalid'); } else el.classList.add('invalid'); }
 });
 
-/* ===================== 17. 5N1K VE 10 ADIMLI DİF YÖNETİM MERKEZİ ===================== */
-const DIF_ADIMLAR = ['Problem tanımı', 'Kanıt ve veri', 'Analiz sonuçları', 'Sapma bilgisi', 'Risk değerlendirmesi', 'Kök neden (5N1K bağlantılı)', 'Sorumlu kişi veya birim', 'Faaliyet planı', 'Termin tarihi', 'İzlem ve etkinlik değerlendirmesi'];
+/* ===================== 17. KÖK NEDEN ANALİZİ VE 10 ADIMLI DİF YÖNETİM MERKEZİ ===================== */
+const DIF_ADIMLAR = ['Problem tanımı', 'Kanıt ve veri', 'Analiz sonuçları', 'Sapma bilgisi', 'Risk değerlendirmesi', 'Kök neden (kök neden analizi bağlantılı)', 'Sorumlu kişi veya birim', 'Faaliyet planı', 'Termin tarihi', 'İzlem ve etkinlik değerlendirmesi'];
 const OLASILIK = ['Çok düşük (yılda bir/hiç)', 'Düşük (birkaç ayda bir)', 'Orta (ayda bir)', 'Yüksek (haftada bir)', 'Çok yüksek (her gün / sürekli)'];
 const SIDDET = ['Çok hafif (etkisiz)', 'Hafif (iş akışı aksar)', 'Orta (hizmet kalitesi düşer)', 'Ciddi (hasta zararı olası)', 'Çok ciddi (kalıcı zarar / ölüm riski)'];
 const ETKINLIK = ['Değerlendirilmedi', 'Etkili', 'Kısmen etkili', 'Etkisiz'];
@@ -2831,7 +2866,7 @@ function draft5N1K(it){
 }
 function draftDIF(it, n5){
   const s = SDS_MAP[it.std] || SDS_MAP[27]; const kb = (it.auto && KB_OZEL[it.auto]) || s.kb; const p = donem();
-  const d5 = n5 || draft5N1K(it);
+  const d0 = draft5N1K(it); const d5 = n5 || d0;
   const sapAy = it.thr ? p.filter((a, i) => isNum(it.aylik[i]) && evalSt(it.aylik[i], it.thr) !== 'ok').length : 0;
   const tr = it.thr ? trendInfo(it.aylik, it.thr.yon, it.thr.tol) : {iyi: null};
   let olas = sapAy >= 3 ? 4 : sapAy === 2 ? 3 : sapAy === 1 ? 2 : 2; if (tr.iyi === false) olas = Math.min(5, olas + 1);
@@ -2840,12 +2875,12 @@ function draftDIF(it, n5){
   const termin = addDays(todayISO(), puan >= 15 ? 30 : puan >= 8 ? 45 : 60);
   const sapmaMetin = it.thr && isNum(it.v) ? 'Gösterge: ' + it.gosterge + ' | Birim: ' + birimMaskeli(it) + ' | Hedef: ' + hedefMetin(it.thr, it.birimTip) + ' | Gerçekleşen (3 ay ağırlıklı): ' + fmtU(it.v, it.birimTip) + ' | Sapma: ' + fmtDelta(it.thr.yon === 'up' ? -it.sapma : it.sapma, it.birimTip) + ' | Durum: ' + DURUM_AD[it.st] : (it.tip === 'neden' ? 'Tekrarlayan neden: "' + it.birim + '" | ' + it.v + ' vaka | 3/3 ayda tekrar | Sınıf: ' + (it.sinif || '–') : 'Sayısal sapma bilgisi girilmedi.');
   return {
-    problem: d5.ne,
+    problem: d5.ne || d0.ne,
     kanit: 'Kaynak: HKPAS (' + it.kaynak + '), ' + donemMetin() + '. Aylık değerler: ' + p.map((a, i) => monthLabel(a) + ' ' + fmtU(it.aylik[i], it.birimTip)).join('; ') + '. Hacim: ' + fmtInt(it.hacim) + ' ' + (it.hacimAd || '') + '. Hesaplama: toplam pay / toplam payda (ağırlıklı ortalama); veri temizleme raporu ekte.',
-    analiz: d5.nasil + ' ' + (tr.iyi === null ? 'Dönem içi seyir stabildir.' : tr.iyi ? 'Dönem içinde iyileşme eğilimi vardır.' : 'Dönem içinde kötüleşme eğilimi vardır.') + ' Hedef dışı ay sayısı: ' + sapAy + '/3.',
+    analiz: (d5.nasil || d0.nasil) + ' ' + (tr.iyi === null ? 'Dönem içi seyir stabildir.' : tr.iyi ? 'Dönem içinde iyileşme eğilimi vardır.' : 'Dönem içinde kötüleşme eğilimi vardır.') + ' Hedef dışı ay sayısı: ' + sapAy + '/3.' + (n5 ? ' Kök neden analizi yöntemi: ' + KNA_YONTEM[knaYontem(n5)].uzun + (n5.no ? ' (' + n5.no + ')' : '') + '.' : ''),
     sapma: sapmaMetin,
     risk: {olasilik: olas, siddet: sid, puan, seviye, not: 'Olasılık, sapmanın görüldüğü ay sayısı ve eğilime; şiddet, sapma büyüklüğü (tolerans katı) ve standardın hasta güvenliği ile ilişkisine göre önerilmiştir.'},
-    kokNeden: d5.neden,
+    kokNeden: d5.neden || d0.neden,
     sorumlu: s.sorumlu,
     faaliyet: kb.faaliyet.map((x, i) => (i + 1) + '. ' + x).join('\n'),
     termin,
@@ -2859,7 +2894,7 @@ function etkinlikOneri(d){
   return {bas: d.baz.v, cur: cur.v, birim: cur.birim, iyilesme: iyi, st: cur.st, oneri: cur.st === 'ok' ? 'Etkili' : iyi > 0 ? 'Kısmen etkili' : 'Etkisiz'};
 }
 function yeniDifNo(){ S.difSeq = (S.difSeq || 0) + 1; return 'DİF-' + new Date().getFullYear() + '-' + String(S.difSeq).padStart(3, '0'); }
-function yeniN5kNo(){ S.n5kSeq = (S.n5kSeq || 0) + 1; return '5N1K-' + String(S.n5kSeq).padStart(3, '0'); }
+function yeniN5kNo(){ S.n5kSeq = (S.n5kSeq || 0) + 1; return 'KNA-' + new Date().getFullYear() + '-' + String(S.n5kSeq).padStart(3, '0'); }
 function bosDif(){ return {id: uid('dif'), no: '', olusturma: todayISO(), std: null, indId: null, srcKey: null, kaynakAd: 'Elle oluşturuldu', durum: 'Açık', baz: null, n5kId: null, termin: '', adim: {problem: '', kanit: '', analiz: '', sapma: '', risk: {olasilik: 0, siddet: 0, puan: 0, seviye: '', not: ''}, kokNeden: '', sorumlu: '', faaliyet: '', izlem: {plan: '', tarih: '', sonuc: 'Değerlendirilmedi', not: ''}}}; }
 function difFromItem(it, n5){
   const d = bosDif(); const dr = draftDIF(it, n5);
@@ -2889,7 +2924,7 @@ function openDifForm(d, yeni){
   FORM.tip = 'dif'; FORM.rec = JSON.parse(JSON.stringify(d)); FORM.yeni = !!yeni;
   const r = FORM.rec; const a = r.adim; const rk = a.risk || {};
   const stdOpts = '<option value="">— Standart seçin —</option>' + SDS.map(s => '<option value="' + s.no + '"' + (s.no === r.std ? ' selected' : '') + '>' + s.kod + ' ' + esc(s.ad) + '</option>').join('');
-  const n5Opts = '<option value="">— 5N1K bağlantısı yok —</option>' + S.n5k.map(n => '<option value="' + n.id + '"' + (n.id === r.n5kId ? ' selected' : '') + '>' + esc(n.no + ' · ' + kisalt(n.baslik, 60)) + '</option>').join('');
+  const n5Opts = '<option value="">— Kök neden analizi bağlantısı yok —</option>' + S.n5k.map(n => '<option value="' + n.id + '"' + (n.id === r.n5kId ? ' selected' : '') + '>' + esc(n.no + ' · ' + KNA_YONTEM[knaYontem(n)].ad + ' · ' + kisalt(n.baslik, 55)) + '</option>').join('');
   const ek = etkinlikOneri(r);
   const step = (i, inner, extraTitle) => '<div class="dif-step" id="dfs' + i + '"><div class="dif-num">' + i + '</div><div><div class="dif-title">' + DIF_ADIMLAR[i - 1] + (extraTitle || '') + '</div>' + inner + '</div></div>';
   let b = '<div class="grid g4" style="margin-bottom:10px"><div><label class="lbl">DİF No</label><input class="inp" value="' + esc(r.no || '(kayıtta atanır)') + '" disabled></div><div><label class="lbl" for="df_std">İlgili SDS standardı</label><select class="sel" id="df_std">' + stdOpts + '</select>' + (r.eskiStandart && !r.std ? '<div class="xs muted" style="margin-top:3px">Önceki kayıt: ' + esc(r.eskiStandart) + '</div>' : '') + '</div><div><label class="lbl" for="df_durum">Durum</label><select class="sel" id="df_durum">' + ['Açık', 'İzlemde', 'Kapalı'].map(x => '<option' + (x === r.durum ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div><div><label class="lbl">Kaynak</label><div class="small" style="padding-top:6px">' + esc(r.kaynakAd || '–') + '</div></div></div>';
@@ -2901,7 +2936,7 @@ function openDifForm(d, yeni){
   const olasSel = '<select class="sel" id="df_olas" data-chg="dfRisk"><option value="0">—</option>' + OLASILIK.map((x, i) => '<option value="' + (i + 1) + '"' + (rk.olasilik === i + 1 ? ' selected' : '') + '>' + (i + 1) + ' – ' + x + '</option>').join('') + '</select>';
   const sidSel = '<select class="sel" id="df_sid" data-chg="dfRisk"><option value="0">—</option>' + SIDDET.map((x, i) => '<option value="' + (i + 1) + '"' + (rk.siddet === i + 1 ? ' selected' : '') + '>' + (i + 1) + ' – ' + x + '</option>').join('') + '</select>';
   b += step(5, '<div class="grid g3"><div><label class="lbl" for="df_olas">Olasılık (1–5)</label>' + olasSel + '<label class="lbl mt" for="df_sid">Şiddet (1–5)</label>' + sidSel + '<div class="mt" id="df_riskOut"></div></div><div class="span2"><div class="lbl">5×5 risk matrisi (olasılık × şiddet)</div><div id="df_riskGrid"></div></div></div><textarea class="ta mt" id="df_riskNot" style="min-height:48px" placeholder="Risk değerlendirme notu">' + esc(rk.not || '') + '</textarea>');
-  b += step(6, '<div class="row" style="margin-bottom:6px"><select class="sel" id="df_n5k" style="max-width:420px">' + n5Opts + '</select><button class="btn sm" type="button" data-act="dfN5k">' + ic('search') + '5N1K oluştur / aç</button><button class="btn sm" type="button" data-act="dfN5kAktar">' + ic('arrow-down') + 'Seçili 5N1K\'nın nedenini aktar</button></div><textarea class="ta" id="df_kok" placeholder="Kök neden (5N1K – Neden)">' + esc(a.kokNeden) + '</textarea>');
+  b += step(6, '<div class="row" style="margin-bottom:6px"><select class="sel" id="df_n5k" style="max-width:420px">' + n5Opts + '</select><button class="btn sm" type="button" data-act="dfN5k">' + ic('search') + 'Kök neden analizi oluştur / aç</button><button class="btn sm" type="button" data-act="dfN5kAktar">' + ic('arrow-down') + 'Seçili analizin kök nedenini aktar</button></div><textarea class="ta" id="df_kok" placeholder="Kök neden (bağlı kök neden analizinden aktarılabilir)">' + esc(a.kokNeden) + '</textarea>');
   b += step(7, '<input class="inp" id="df_sorumlu" placeholder="Unvan / birim (ör. Poliklinik Sorumlu Hemşiresi)" value="' + esc(a.sorumlu) + '">');
   b += step(8, '<textarea class="ta" id="df_faaliyet" style="min-height:90px" placeholder="1. ...&#10;2. ...">' + esc(a.faaliyet) + '</textarea>');
   b += step(9, '<input class="inp" type="date" id="df_termin" style="max-width:220px" value="' + esc(r.termin || '') + '">');
@@ -2960,31 +2995,470 @@ function dfOneri(){
   openDifForm(r, FORM.yeni); toast('Boş alanlar çevrimdışı kural motoruyla dolduruldu.', 'ok');
 }
 
-/* ---- 5N1K formu ---- */
-function bosN5k(){ return {id: uid('n5k'), no: '', tarih: todayISO(), std: null, indId: null, srcKey: null, baslik: '', ne: '', nerede: '', neZaman: '', nasil: '', neden: '', kim: '', kaynak: 'elle', difId: null}; }
-function n5kFromItem(it){ const n = bosN5k(); const d = draft5N1K(it); Object.assign(n, d); n.std = it.std; n.indId = it.indId || null; n.srcKey = it.key; n.kaynak = 'çevrimdışı motor'; return n; }
-function openN5kForm(n, yeni, donus){
-  FORM.tip = 'n5k'; FORM.rec = JSON.parse(JSON.stringify(n)); FORM.yeni = !!yeni; FORM.donus = donus || null;
-  const r = FORM.rec;
-  const kutu = (k, ad, harf, ph) => '<div class="n5k-box"><label class="lbl" for="n5_' + k + '"><b>' + harf + '</b>' + ad + '</label><textarea class="ta" id="n5_' + k + '" placeholder="' + esc(ph) + '">' + esc(r[k]) + '</textarea></div>';
-  let b = '<div class="grid g3" style="margin-bottom:10px"><div class="span2"><label class="lbl" for="n5_baslik">Başlık</label><input class="inp" id="n5_baslik" value="' + esc(r.baslik) + '" placeholder="Sapma / sorun başlığı"></div><div><label class="lbl" for="n5_std">SDS standardı</label><select class="sel" id="n5_std"><option value="">—</option>' + SDS.map(s => '<option value="' + s.no + '"' + (s.no === r.std ? ' selected' : '') + '>' + s.kod + ' ' + esc(s.ad) + '</option>').join('') + '</select>' + (r.eskiStandart && !r.std ? '<div class="xs muted" style="margin-top:3px">Önceki kayıt: ' + esc(r.eskiStandart) + '</div>' : '') + '</div></div>';
-  b += '<div class="n5k-grid">' + kutu('ne', 'Ne? (Sorun nedir?)', '1', 'Ne oldu? Ölçülebilir sorun tanımı') + kutu('nerede', 'Nerede? (Birim / süreç)', '2', 'Hangi birim, branş, salon, süreç?') + kutu('neZaman', 'Ne zaman? (Dönem / sıklık)', '3', 'Hangi aylarda, ne sıklıkla?') + kutu('nasil', 'Nasıl? (Nasıl ortaya çıkıyor?)', '4', 'Sorun nasıl gelişiyor, veride nasıl görünüyor?') + kutu('neden', 'Neden? (Kök neden)', '5', 'Neden oluyor? (5 Neden yaklaşımı)') + kutu('kim', 'Kim? (Sorumlu / etkilenen)', '6', 'Kimler sorumlu, kimler etkileniyor? (KVKK: anonim kod)') + '</div>';
-  b += '<div class="xs muted mt">Kaynak: ' + esc(r.kaynak || 'elle') + (r.srcKey ? ' · bağlı kayıt: ' + esc(r.srcKey) : '') + '</div>';
-  const foot = (yeni ? '' : '<button class="btn danger" type="button" data-act="n5Sil" style="margin-right:auto">' + ic('trash-2') + 'Sil</button>') + '<button class="btn" type="button" data-act="n5Oneri">' + ic('wand-sparkles') + 'Otomatik öneri (çevrimdışı)</button><button class="btn" type="button" data-act="n5AI">' + ic('bot') + 'AI ile zenginleştir</button><button class="btn" type="button" data-act="modalKapat">İptal</button><button class="btn" type="button" data-act="n5Kaydet">' + ic('save') + 'Kaydet</button><button class="btn navy" type="button" data-act="n5KaydetDif">' + ic('clipboard-plus') + (donus ? 'Kaydet ve DİF\'e dön' : 'Kaydet ve DİF başlat') + '</button>';
-  openModal({title: ic('search') + ' ' + (yeni ? 'Yeni 5N1K Kök Neden Analizi' : esc(r.no) + ' – 5N1K Kök Neden Analizi'), body: b, foot, size: 'lg'});
+/* ---- Kök neden analizi: yöntem kataloğu ---- */
+const KNA_YONTEM = {
+  '5n1k': {ad: '5N1K', uzun: '5N1K Analizi (Ne, Nerede, Ne Zaman, Nasıl, Neden, Kim)', ikon: 'list-checks', acik: 'Sorunu altı temel soruyla bütüncül olarak tanımlar. İlk değerlendirme, tek seferlik ya da kapsamı henüz net olmayan sapmalar için uygundur.'},
+  neden5: {ad: '5 Neden', uzun: '5 Neden (5 Why) Analizi', ikon: 'list-ordered', acik: 'Görünen sorundan başlayarak art arda "Neden?" sorusuyla sistemsel kök nedene iner. Tekrarlayan ve süreç kaynaklı sapmalar için uygundur.'},
+  balik: {ad: 'Balık Kılçığı', uzun: 'Balık Kılçığı (Ishikawa / Neden-Sonuç) Diyagramı', ikon: 'fish', acik: 'Olası nedenleri 6M kategorilerinde (İnsan, Makine, Malzeme, Metot, Ölçüm, Çevre) toplar. Birden fazla etkenin rol oynadığı sorunlarda ekip çalışmasıyla kullanılır.'},
+  pareto: {ad: 'Pareto', uzun: 'Pareto Analizi (80/20 Kuralı)', ikon: 'chart-column', acik: 'Nedenleri sıklığına göre sıralar ve sorunun yaklaşık %80\'ini oluşturan öncelikli nedenleri (A grubu) belirler. Sayısal neden ya da birim dağılımı verisi olduğunda uygundur.'},
+  htea: {ad: 'HTEA', uzun: 'Hata Türleri ve Etkileri Analizi (HTEA / FMEA)', ikon: 'shield-alert', acik: 'Süreç adımlarındaki olası hataları şiddet, olasılık ve saptanabilirlik açısından 1–10 arasında puanlar; Risk Öncelik Sayısı (RÖS) yüksek hatalar için önlem planlar. Proaktif risk ve hasta güvenliği analizlerinde kullanılır.'}
+};
+const KNA_SIRA = ['5n1k', 'neden5', 'balik', 'pareto', 'htea'];
+const N5K_ALAN = ['ne', 'nerede', 'neZaman', 'nasil', 'neden', 'kim'];
+const BALIK_KAT = [
+  {k: 'insan', ad: 'İnsan', ipucu: 'Personel, hasta, yetkinlik, iş yükü'},
+  {k: 'makine', ad: 'Makine', ipucu: 'Cihaz, HBYS, teknoloji'},
+  {k: 'malzeme', ad: 'Malzeme', ipucu: 'Sarf, ilaç, stok, temin'},
+  {k: 'metot', ad: 'Metot', ipucu: 'Süreç, prosedür, planlama, iş akışı'},
+  {k: 'olcum', ad: 'Ölçüm', ipucu: 'Veri, kayıt, izlem, geri bildirim'},
+  {k: 'cevre', ad: 'Çevre', ipucu: 'Fiziksel ortam, kapasite, organizasyon'}
+];
+const BALIK_ANAHTAR = [
+  ['malzeme', /malzeme|stok|sarf|ilaç|\bset\b|tedarik|temin|ürün|kan ürünü/i],
+  ['makine', /cihaz|hbys|sistem|yazılım|teknik|arıza|ekipman|bilgisayar|otomasyon|e-nabız|santral|sms|ivr/i],
+  ['olcum', /veri|kayıt|izlem|ölçüm|rapor|geri bildirim|gösterge|takip|denetim|analiz/i],
+  ['cevre', /fiziksel|alan|ortam|yatak|kapasite|altyapı|bina|salon|yoğunluk|mevsim|nöbet|uzak|ulaşım/i],
+  ['insan', /personel|hekim|hemşire|\bebe\b|çalışan|eğitim|farkındalık|yetkinlik|iş yükü|hasta(nın|ların|lar)?\b|bilgilendir|iletişim|motivasyon|uyum/i]
+];
+const BALIK_GENEL = {
+  insan: 'Personel devri, oryantasyon ve eğitim eksikliği (doğrulanmalı)',
+  makine: 'HBYS\'de uyarı ve kontrol mekanizması bulunmaması (doğrulanmalı)',
+  malzeme: 'Gerekli malzemenin zamanında temin edilememesi (doğrulanmalı)',
+  metot: 'Sürecin yazılı prosedürle tanımlanmamış ya da güncel olmaması (doğrulanmalı)',
+  olcum: 'Göstergenin birim düzeyinde düzenli izlenip geri bildirilmemesi (doğrulanmalı)',
+  cevre: 'Yoğun dönemlerde kapasite ve iş yükü artışı (doğrulanmalı)'
+};
+const ROS_AD = {crit: 'Yüksek', warn: 'Orta', ok: 'Düşük'};
+const HTEA_ADIM = ['Planlama / hazırlık', 'Uygulama / hizmet sunumu', 'Kayıt, izlem ve geri bildirim'];
+
+function knaYontem(n){ return n && KNA_YONTEM[n.yontem] ? n.yontem : '5n1k'; }
+function knaTag(n){ const y = KNA_YONTEM[knaYontem(n)]; return '<span class="ytag" title="' + esc(y.uzun) + '">' + ic(y.ikon) + esc(y.ad) + '</span>'; }
+function knaKokMetin(n){ return '[' + n.no + ' · ' + KNA_YONTEM[knaYontem(n)].ad + '] ' + (n.neden || ''); }
+function knaItem(r){ return itemForKey(r.srcKey) || (r.std ? itemForKey('std:' + r.std) : null); }
+function knaKb(it){ const s = SDS_MAP[it.std] || SDS_MAP[27]; return (it.auto && KB_OZEL[it.auto]) || s.kb; }
+function sapAySay(it){ return it && it.thr ? donem().filter((a, i) => isNum(it.aylik[i]) && evalSt(it.aylik[i], it.thr) !== 'ok').length : 0; }
+function noktasiz(t){ return String(t || '').trim().replace(/[.;]+$/, ''); }
+
+/* ---- Pareto ---- */
+function paretoHesap(rows){
+  const L = (rows || []).map((x, i) => ({i, neden: String((x && x.neden) || '').trim(), sayi: +String((x && x.sayi) ?? '').replace(',', '.')}))
+    .filter(x => x.neden && isFinite(x.sayi) && x.sayi > 0).sort((a, b) => b.sayi - a.sayi);
+  const top = L.reduce((t, x) => t + x.sayi, 0);
+  let kum = 0, aBitti = false;
+  L.forEach(x => { x.pay = top ? x.sayi / top * 100 : 0; kum += x.pay; x.kum = kum; x.grup = aBitti ? 'B' : 'A'; if (kum >= 80 - 1e-9) aBitti = true; });
+  return {L, top};
 }
-function n5Oku(){ const r = FORM.rec; const v = id => { const e = $('#' + id); return e ? e.value.trim() : ''; }; r.baslik = v('n5_baslik'); r.std = +v('n5_std') || null; ['ne', 'nerede', 'neZaman', 'nasil', 'neden', 'kim'].forEach(k => { r[k] = v('n5_' + k); }); return r; }
+function paretoVeri(it){
+  if (!it) return null;
+  let baslik = '', L = [];
+  if (it.tip === 'neden' || it.auto === 'orIptal') {
+    baslik = 'İptal/erteleme nedenlerine göre vaka sayısı';
+    L = Array.from(orNedenler(null, it.tip === 'brans' ? {brans: it.br} : null).values()).map(o => ({neden: o.key, sayi: o.top}));
+  } else if (it.auto === 'poliSadakat' || it.auto === 'poliMhrsDisi') {
+    if (it.tip === 'hekim') return null;
+    const brans = it.tip === 'brans'; const sad = it.auto === 'poliSadakat';
+    const m = brans ? poliAgg('hekim', null, it.br) : poliAgg('brans');
+    baslik = (sad ? 'Gelinmeyen MHRS randevusu' : 'MHRS dışı muayene') + ' – ' + (brans ? 'hekim' : 'branş') + ' dağılımı';
+    L = Array.from(m.values()).map(o => ({neden: brans ? o.hk : o.br, sayi: sad ? o.rnd - o.gel : o.mdis}));
+  } else if (it.auto === 'acilKons') {
+    baslik = 'Hedef süreyi aşan acil konsültasyon – branş dağılımı';
+    L = Array.from(acilAgg('kb').values()).map(o => ({neden: o.key, sayi: o.konHedef}));
+  } else if (it.auto === 'orTurnover') {
+    baslik = 'Hedefi aşan vaka geçişi – salon dağılımı';
+    L = Array.from(orAgg('salon', null, it.tip === 'brans' ? {brans: it.br} : null).values()).map(o => ({neden: o.key, sayi: o.tovAsim}));
+  } else return null;
+  L = L.filter(x => x.neden && x.sayi > 0).sort((a, b) => b.sayi - a.sayi);
+  if (L.length > 12) { const d = L.slice(11).reduce((t, x) => t + x.sayi, 0); L = L.slice(0, 11).concat([{neden: 'Diğer (' + (L.length - 11) + ' kalem)', sayi: d}]); }
+  return L.length >= 3 ? {baslik, L} : null;
+}
+function paretoSonuc(rows){
+  const {L, top} = paretoHesap(rows); if (!L.length) return '';
+  const A = L.filter(x => x.grup === 'A');
+  return 'Pareto analizine göre ' + A.length + ' neden (' + A.map(x => x.neden + ' – %' + fmt(x.pay, 1)).join('; ') + ') birlikte toplam ' + fmtInt(top) + ' kaydın %' + fmt(A[A.length - 1].kum, 1) + ' oranına karşılık gelmektedir; iyileştirme önceliği bu nedenlere verilmelidir.';
+}
+function paretoCfg(L, f){
+  const tf = f || (x => x);
+  const op = chartOpts({unit: '%', min: 0, max: 100, rot: 30, catLabel: 'Neden / birim'});
+  op.plugins.tooltip.callbacks.afterLabel = ctx => ctx.dataset.type === 'bar' && L[ctx.dataIndex] ? ' Sayı: ' + fmtInt(L[ctx.dataIndex].sayi) + ' · Grup ' + L[ctx.dataIndex].grup + (L[ctx.dataIndex].grup === 'A' ? ' (öncelikli)' : '') : '';
+  return {type: 'bar', data: {labels: L.map(x => kisalt(tf(x.neden), 24)), datasets: [
+    barDs('Pay (%)', L.map(x => +x.pay.toFixed(1)), CC.blue, {_unit: '%'}),
+    lineDs('Kümülatif (%)', L.map(x => +x.kum.toFixed(1)), CC.navy, {_unit: '%', tension: 0}),
+    refDs('%80 eşiği', 80, L.length, {_unit: '%', borderColor: CC.warn})
+  ]}, options: op};
+}
+
+/* ---- HTEA ---- */
+function hteaRos(x){
+  const s = +x.s, o = +x.o, d = +x.d;
+  if (!(s >= 1 && o >= 1 && d >= 1)) return null;
+  const ros = s * o * d;
+  return {ros, lv: ros >= 100 || s >= 9 ? 'crit' : ros >= 50 ? 'warn' : 'ok'};
+}
+function hteaSirali(rows){ return (rows || []).map(x => Object.assign({}, x, hteaRos(x) || {})).filter(x => x.hata && x.ros).sort((a, b) => b.ros - a.ros); }
+function rosPill(o){ return o && o.ros ? '<span class="ros ' + o.lv + '" title="' + ROS_AD[o.lv] + ' öncelik">' + o.ros + ' · ' + ROS_AD[o.lv] + '</span>' : '<span class="muted">–</span>'; }
+function hteaSonuc(rows){
+  const R = hteaSirali(rows); if (!R.length) return '';
+  const Y = R.filter(x => x.lv === 'crit'); const sec = (Y.length ? Y : R.slice(0, 1)).slice(0, 3);
+  return 'HTEA sonucuna göre öncelikli hata türleri: ' + sec.map(x => noktasiz(x.hata) + ' (RÖS ' + x.ros + (x.s >= 9 ? ', şiddet ' + x.s : '') + ')').join('; ') + '. Bu hata türleri için tanımlanan önlemler DİF faaliyet planına alınmalıdır.';
+}
+function bosHtea(){ return {adim: '', hata: '', etki: '', s: '', o: '', d: '', onlem: ''}; }
+
+/* ---- 5 Neden ve Balık Kılçığı ---- */
+function neden5Sonuc(arr){
+  const L = (arr || []).map(x => String(x || '').trim()).filter(Boolean);
+  return L.length ? 'Kök neden (' + L.length + '. Neden): ' + L[L.length - 1] : '';
+}
+function balikSinif(t){ for (const [k, rx] of BALIK_ANAHTAR) if (rx.test(t)) return k; return 'metot'; }
+function balikSonuc(b){
+  const kok = [];
+  BALIK_KAT.forEach(c => ((b || {})[c.k] || []).forEach(x => { if (/^\*/.test(x)) kok.push(noktasiz(x.replace(/^\*\s*/, '')) + ' (' + c.ad + ')'); }));
+  if (kok.length) return 'Balık kılçığı analizinde öne çıkan kök neden(ler): ' + kok.join('; ') + '.';
+  const ilk = BALIK_KAT.map(c => { const L = (b || {})[c.k] || []; return L[0] ? noktasiz(L[0]) + ' (' + c.ad + ')' : null; }).filter(Boolean).slice(0, 3);
+  return ilk.length ? 'Öne çıkan olası nedenler (ekipçe önceliklendirilmeli): ' + ilk.join('; ') + '.' : '';
+}
+function satirKir(t, max, satir){
+  const W = String(t || '').split(/\s+/).filter(Boolean); const out = []; let cur = '';
+  for (const w of W) {
+    if ((cur + ' ' + w).trim().length > max && cur) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim();
+    if (out.length === satir) break;
+  }
+  if (out.length < satir && cur) out.push(cur);
+  const tamam = out.join(' ').length >= W.join(' ').length;
+  if (!tamam && out.length) { const s = out[out.length - 1]; out[out.length - 1] = (s.length > max - 1 ? s.slice(0, max - 1) : s) + '…'; }
+  return out.map(x => x.length > max ? x.slice(0, max - 1) + '…' : x);
+}
+function balikSvg(n, f){
+  const tf = f || (x => x); const b = n.balik || {};
+  const W = 1000, H = 440, Y0 = 220;
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" font-family="Segoe UI,Calibri,Arial,sans-serif" role="img" aria-label="Balık kılçığı (Ishikawa) diyagramı">';
+  s += '<rect width="' + W + '" height="' + H + '" fill="#ffffff"/>';
+  s += '<line x1="16" y1="' + Y0 + '" x2="772" y2="' + Y0 + '" stroke="#0B1F3A" stroke-width="4"/><polygon points="770,' + (Y0 - 11) + ' 788,' + Y0 + ' 770,' + (Y0 + 11) + '" fill="#0B1F3A"/>';
+  s += '<rect x="792" y="128" width="198" height="184" rx="12" fill="#0B1F3A"/>';
+  s += '<text x="891" y="152" text-anchor="middle" font-size="12" font-weight="700" fill="#9FC3F2" letter-spacing="1">SORUN (ETKİ)</text>';
+  const bas = satirKir(tf(n.ne || n.baslik || ''), 22, 7);
+  bas.forEach((t, i) => { s += '<text x="891" y="' + (176 + i * 19) + '" text-anchor="middle" font-size="14" fill="#ffffff">' + esc(t) + '</text>'; });
+  s += '<circle cx="806" cy="104" r="5" fill="#E25544"/><text x="816" y="109" font-size="13" fill="#5B6475">Kök neden olarak işaretli (*)</text>';
+  BALIK_KAT.forEach((c, i) => {
+    const ust = i < 3, j = i % 3, x0 = 20 + j * 252, bw = 232, by = ust ? 10 : 290, bh = 140;
+    const bx = x0 + bw / 2, ey = ust ? by + bh : by;
+    s += '<line x1="' + bx + '" y1="' + ey + '" x2="' + (bx + 62) + '" y2="' + Y0 + '" stroke="#1F6FD1" stroke-width="3"/>';
+    s += '<rect x="' + x0 + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="10" fill="#F3F6FB" stroke="#C9D4E5" stroke-width="1.5"/>';
+    s += '<text x="' + (x0 + 12) + '" y="' + (by + 24) + '" font-size="15" font-weight="700" fill="#0B1F3A">' + (i + 1) + '. ' + esc(c.ad) + '</text>';
+    const L = b[c.k] || [];
+    if (!L.length) s += '<text x="' + (x0 + 12) + '" y="' + (by + 50) + '" font-size="13" font-style="italic" fill="#8A93A6">Neden girilmedi</text>';
+    L.slice(0, 5).forEach((t, k) => {
+      const kok = /^\*/.test(t); const yy = by + 49 + k * 21; const tam = tf(t.replace(/^\*\s*/, ''));
+      s += kok ? '<circle cx="' + (x0 + 16) + '" cy="' + (yy - 5) + '" r="5" fill="#E25544"/>' : '<circle cx="' + (x0 + 16) + '" cy="' + (yy - 5) + '" r="3" fill="#5B6475"/>';
+      s += '<text x="' + (x0 + 28) + '" y="' + yy + '" font-size="13" fill="#172033"' + (kok ? ' font-weight="700"' : '') + '><title>' + esc(tam) + '</title>' + esc(kisalt(tam, 28)) + '</text>';
+    });
+    if (L.length > 5) s += '<text x="' + (x0 + bw - 10) + '" y="' + (by + 24) + '" text-anchor="end" font-size="12" fill="#5B6475">+' + (L.length - 5) + ' neden</text>';
+  });
+  return s + '</svg>';
+}
+function svgPng(svg, w, h){
+  return new Promise(res => {
+    try {
+      const im = new Image();
+      im.onload = () => { try { const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const cx = cv.getContext('2d'); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); res(cv.toDataURL('image/png')); } catch (e) { res(null); } };
+      im.onerror = () => res(null);
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    } catch (e) { res(null); }
+  });
+}
+
+/* ---- Yöntem önerisi ve çevrimdışı taslaklar ---- */
+function knaOner(it){
+  if (!it) return null;
+  if (it.tip === 'neden') return {y: 'neden5', neden: 'tek bir iptal nedeni üç ayın tamamında tekrarlıyor'};
+  const pv = paretoVeri(it);
+  if (pv && pv.L.length >= 4) return {y: 'pareto', neden: pv.L.length + ' neden/birim için sayısal dağılım verisi mevcut'};
+  if (sapAySay(it) === 3) return {y: 'neden5', neden: 'sapma üç ayın tamamında sürüyor (sistematik neden)'};
+  const s = SDS_MAP[it.std];
+  if (s && s.kritik) return {y: 'htea', neden: 'hasta güvenliği açısından kritik süreç'};
+  if (it.st === 'crit') return {y: 'balik', neden: 'çok etkenli kritik sapma'};
+  return {y: '5n1k', neden: 'genel ilk değerlendirme'};
+}
+function knaTaslak(it, y){
+  const d = draft5N1K(it);
+  if (y === '5n1k') return d;
+  const kb = knaKb(it); const s = SDS_MAP[it.std] || SDS_MAP[27];
+  const o = {baslik: d.baslik, ne: d.ne};
+  if (y === 'neden5') {
+    o.neden5 = [
+      nasilDetay(it),
+      noktasiz(kb.neden[0]) + '.',
+      (kb.neden[1] ? noktasiz(kb.neden[1]) + '; bu riski önleyecek yazılı bir kontrol adımı tanımlı değil.' : 'Bu riski önleyecek yazılı bir kontrol adımı tanımlı değil.'),
+      'Süreç sahipliği ve görev-yetki-sorumluluk dağılımı bu riski kapsayacak biçimde netleştirilmemiş.',
+      'Göstergenin birim düzeyinde düzenli izlenip geri bildirildiği bir PUKÖ döngüsü kurumsallaşmamış.'
+    ];
+    o.neden = 'Sistemsel kök neden: ' + noktasiz(kb.neden[0]).toLocaleLowerCase('tr') + ' sorununun, göstergenin birim düzeyinde düzenli izlenip geri bildirildiği bir PUKÖ döngüsü kurumsallaşmadığı için tekrarlaması.';
+  } else if (y === 'balik') {
+    const b = {}; BALIK_KAT.forEach(c => { b[c.k] = []; });
+    kb.neden.forEach((x, i) => { b[balikSinif(x)].push((i === 0 ? '* ' : '') + noktasiz(x)); });
+    BALIK_KAT.forEach(c => { if (!b[c.k].length) b[c.k].push(BALIK_GENEL[c.k]); });
+    o.balik = b; o.neden = balikSonuc(b);
+  } else if (y === 'pareto') {
+    const pv = paretoVeri(it);
+    o.paretoOlcu = pv ? pv.baslik : 'Neden sıklığı (sayıları ekip girer)';
+    o.pareto = pv ? pv.L.map(x => ({neden: x.neden, sayi: x.sayi})) : kb.neden.map(x => ({neden: noktasiz(x), sayi: ''}));
+    o.neden = pv ? paretoSonuc(o.pareto) : '';
+  } else if (y === 'htea') {
+    const sap = sapAySay(it); const O = sap >= 3 ? 7 : sap === 2 ? 6 : sap === 1 ? 4 : 3;
+    const Sv = Math.min(10, (s.kritik ? 8 : 6) + (it.st === 'crit' ? 1 : 0));
+    const etki = it.tip === 'standart' ? 'Hizmet kalitesinde düşüş' + (s.kritik ? ' ve hasta güvenliği riski' : '') : 'Gösterge hedef dışına çıkar (' + it.gosterge + ')' + (s.kritik ? '; hasta güvenliği riski' : '');
+    o.htea = kb.neden.slice(0, 3).map((x, i) => ({adim: HTEA_ADIM[i] || 'Süreç adımı ' + (i + 1), hata: noktasiz(x), etki, s: Sv, o: Math.max(2, O - i), d: [5, 6, 4][i] || 5, onlem: kb.faaliyet[i] || ''}));
+    o.neden = hteaSonuc(o.htea);
+  }
+  return o;
+}
+function knaVeriBos(r, y){
+  if (y === '5n1k') return !['nerede', 'neZaman', 'nasil', 'kim'].some(k => r[k]);
+  if (y === 'neden5') return !(r.neden5 || []).some(Boolean);
+  if (y === 'balik') return !Object.values(r.balik || {}).some(a => a && a.length);
+  if (y === 'pareto') return !(r.pareto || []).some(x => x && x.neden);
+  if (y === 'htea') return !(r.htea || []).some(x => x && x.hata);
+  return true;
+}
+function knaVeriAktar(r, d, y){
+  if (!r.ne && d.ne) r.ne = d.ne;
+  if (!r.baslik && d.baslik) r.baslik = d.baslik;
+  if (y === '5n1k') ['nerede', 'neZaman', 'nasil', 'kim'].forEach(k => { if (d[k]) r[k] = d[k]; });
+  if (y === 'neden5' && d.neden5) r.neden5 = d.neden5.slice();
+  if (y === 'balik' && d.balik) r.balik = JSON.parse(JSON.stringify(d.balik));
+  if (y === 'pareto' && d.pareto) { r.pareto = d.pareto.map(x => Object.assign({}, x)); r.paretoOlcu = d.paretoOlcu || r.paretoOlcu || ''; }
+  if (y === 'htea' && d.htea) r.htea = d.htea.map(x => Object.assign({}, x));
+}
+function knaSonucHesap(r){
+  const y = knaYontem(r);
+  if (y === 'neden5') return neden5Sonuc(r.neden5);
+  if (y === 'balik') return balikSonuc(r.balik);
+  if (y === 'pareto') return paretoSonuc(r.pareto);
+  if (y === 'htea') return hteaSonuc(r.htea);
+  return r.neden || '';
+}
+
+/* ---- Kök neden analizi formu ---- */
+function bosN5k(){ return {id: uid('n5k'), no: '', tarih: todayISO(), std: null, indId: null, srcKey: null, yontem: '5n1k', baslik: '', ne: '', nerede: '', neZaman: '', nasil: '', neden: '', kim: '', kaynak: 'elle', difId: null}; }
+function n5kFromItem(it, y){
+  const n = bosN5k(); const yy = KNA_YONTEM[y] ? y : '5n1k';
+  const d0 = draft5N1K(it); Object.assign(n, d0);
+  if (yy !== '5n1k') { const d = knaTaslak(it, yy); knaVeriAktar(n, d, yy); if (d.neden) n.neden = d.neden; }
+  n.yontem = yy; n.std = it.std; n.indId = it.indId || null; n.srcKey = it.key; n.kaynak = 'çevrimdışı motor';
+  return n;
+}
+function knaSegHtml(r){
+  const y = knaYontem(r); const on = knaOner(knaItem(r));
+  return KNA_SIRA.map(k => '<button type="button" class="' + (k === y ? 'active' : '') + '" data-act="knaYontemSec" data-arg="' + k + '" aria-pressed="' + (k === y) + '" title="' + esc(KNA_YONTEM[k].uzun) + '">' + ic(KNA_YONTEM[k].ikon) + esc(KNA_YONTEM[k].ad) + (on && on.y === k ? '<span class="on">Önerilen</span>' : '') + '</button>').join('');
+}
+function knaBilgi(r){
+  const y = KNA_YONTEM[knaYontem(r)]; const on = knaOner(knaItem(r));
+  return '<div class="kna-yontem">' + ic(y.ikon) + '<div><div class="t">' + esc(y.uzun) + '</div><div class="small">' + esc(y.acik) + '</div>' + (on ? '<div class="xs" style="margin-top:5px">' + ic('lightbulb') + ' Bu kayıt için önerilen yöntem: <b>' + esc(KNA_YONTEM[on.y].ad) + '</b> (' + esc(on.neden) + ')</div>' : '') + '</div></div>';
+}
+function knaBaslik(r, yeni){ return ic('search') + ' ' + (yeni ? 'Yeni Kök Neden Analizi' : esc(r.no) + ' – Kök Neden Analizi') + ' · ' + esc(KNA_YONTEM[knaYontem(r)].ad); }
+function knaKaynakMetin(r){ return 'Kaynak: ' + esc(r.kaynak || 'elle') + (r.srcKey ? ' · bağlı kayıt: ' + esc(r.srcKey) : ''); }
+function paretoSatir(x, i){
+  return '<tr><td class="n muted">' + (i + 1) + '</td><td><input class="inp" id="kn_pn_' + i + '" value="' + esc(x.neden || '') + '" placeholder="Neden / birim" data-chg="knaPareto" style="min-width:180px"></td><td class="n"><input class="inp num" type="number" min="0" step="1" inputmode="numeric" id="kn_ps_' + i + '" value="' + esc(x.sayi ?? '') + '" data-chg="knaPareto" aria-label="Sayı"></td><td class="n" id="kn_pp_' + i + '">–</td><td id="kn_pg_' + i + '">–</td><td><button class="btn xs ghost" type="button" data-act="knaSatirSil" data-arg="' + i + '" title="Satırı sil" aria-label="Satırı sil">' + ic('x') + '</button></td></tr>';
+}
+function hteaSatir(x, i){
+  const sel = (id, v, ad) => '<select class="sel sm" id="' + id + '" data-chg="knaHtea" style="width:60px" aria-label="' + ad + '"><option value="">–</option>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => '<option value="' + k + '"' + (+v === k ? ' selected' : '') + '>' + k + '</option>').join('') + '</select>';
+  const ta = (id, v, ph, w) => '<textarea class="ta" id="' + id + '" style="min-height:42px;min-width:' + w + 'px;font-size:12.5px;padding:5px 7px" placeholder="' + ph + '">' + esc(v || '') + '</textarea>';
+  return '<tr><td>' + ta('kn_ha_' + i, x.adim, 'Süreç adımı', 110) + '</td><td>' + ta('kn_hh_' + i, x.hata, 'Olası hata türü', 150) + '</td><td>' + ta('kn_he_' + i, x.etki, 'Hastaya / sürece etkisi', 130) + '</td><td>' + sel('kn_hs_' + i, x.s, 'Şiddet') + '</td><td>' + sel('kn_ho_' + i, x.o, 'Olasılık') + '</td><td>' + sel('kn_hd_' + i, x.d, 'Saptanabilirlik') + '</td><td class="n" id="kn_hr_' + i + '">' + rosPill(hteaRos(x)) + '</td><td>' + ta('kn_hn_' + i, x.onlem, 'Önerilen önlem', 150) + '</td><td><button class="btn xs ghost" type="button" data-act="knaSatirSil" data-arg="' + i + '" title="Satırı sil" aria-label="Satırı sil">' + ic('x') + '</button></td></tr>';
+}
+function knaEditor(r){
+  const y = knaYontem(r);
+  const ta = (id, val, ph, st, chg) => '<textarea class="ta" id="' + id + '"' + (st ? ' style="' + st + '"' : '') + (chg ? ' data-chg="' + chg + '"' : '') + ' placeholder="' + esc(ph) + '">' + esc(val || '') + '</textarea>';
+  const problem = (etiket, ph) => '<label class="lbl" for="n5_ne">' + etiket + '</label>' + ta('n5_ne', r.ne, ph, 'min-height:54px', y === 'balik' ? 'knaCiz' : '');
+  const sonuc = etiket => '<div class="kna-sonuc"><div class="row" style="justify-content:space-between;margin-bottom:6px"><label class="lbl" for="n5_neden" style="margin:0">' + etiket + '</label><button class="btn xs" type="button" data-act="knaSonucUret">' + ic('wand-sparkles') + 'Analizden üret</button></div>' + ta('n5_neden', r.neden, 'Kök neden sonucu – DİF 6. adıma aktarılır', 'min-height:60px') + '</div>';
+  if (y === '5n1k') {
+    const kutu = (k, ad, harf, ph) => '<div class="n5k-box"><label class="lbl" for="n5_' + k + '"><b>' + harf + '</b>' + ad + '</label>' + ta('n5_' + k, r[k], ph) + '</div>';
+    return '<div class="n5k-grid">' + kutu('ne', 'Ne? (Sorun nedir?)', '1', 'Ne oldu? Ölçülebilir sorun tanımı') + kutu('nerede', 'Nerede? (Birim / süreç)', '2', 'Hangi birim, branş, salon, süreç?') + kutu('neZaman', 'Ne zaman? (Dönem / sıklık)', '3', 'Hangi aylarda, ne sıklıkla?') + kutu('nasil', 'Nasıl? (Nasıl ortaya çıkıyor?)', '4', 'Sorun nasıl gelişiyor, veride nasıl görünüyor?') + kutu('neden', 'Neden? (Kök neden)', '5', 'Neden oluyor? (DİF 6. adıma aktarılır)') + kutu('kim', 'Kim? (Sorumlu / etkilenen)', '6', 'Kimler sorumlu, kimler etkileniyor? (KVKK: anonim kod)') + '</div>';
+  }
+  if (y === 'neden5') {
+    const w = [0, 1, 2, 3, 4].map(i => (r.neden5 || [])[i] || '');
+    return problem('Problem (görünen sonuç)', 'Ölçülebilir sorun tanımı') + '<div class="why-list">' + w.map((x, i) => '<div class="why"><div class="why-no">' + (i + 1) + '. Neden?</div>' + ta('kn_w' + i, x, i === 0 ? 'Sorun neden ortaya çıktı? Çünkü…' : 'Bir önceki yanıt neden gerçekleşti? Çünkü…', 'min-height:46px') + '</div>').join('') + '</div><div class="xs muted">İlk üç "Neden?" sorusu zorunludur. Sistemsel nedene daha erken ulaşılırsa kalan adımlar boş bırakılabilir.</div>' + sonuc('Kök neden sonucu');
+  }
+  if (y === 'balik') {
+    const b = r.balik || {};
+    return problem('Etki (balığın başı: incelenen sorun)', 'Ölçülebilir sorun tanımı') + '<div class="xs muted" style="margin:8px 0 6px">Her satıra bir neden yazın; kök neden olarak öne çıkanların başına <b>*</b> koyun. Diyagram, alandan çıktığınızda güncellenir.</div><div class="balik-grid">' + BALIK_KAT.map((c, i) => '<div class="n5k-box"><label class="lbl" for="kn_b_' + c.k + '"><b>' + (i + 1) + '</b>' + c.ad + ' <span class="xs muted" style="font-weight:500">· ' + c.ipucu + '</span></label>' + ta('kn_b_' + c.k, (b[c.k] || []).join('\n'), 'Her satıra bir neden', 'min-height:76px', 'knaCiz') + '</div>').join('') + '</div><div class="balik-svg" id="kn_balikSvg">' + balikSvg(r) + '</div>' + sonuc('Kök neden sonucu');
+  }
+  if (y === 'pareto') {
+    const rows = r.pareto && r.pareto.length ? r.pareto : [{neden: '', sayi: ''}, {neden: '', sayi: ''}, {neden: '', sayi: ''}];
+    return problem('Problem (incelenen sonuç)', 'Ölçülebilir sorun tanımı') + '<div class="mt"><label class="lbl" for="kn_pOlcu">Sayılan olay / ölçüt</label><input class="inp" id="kn_pOlcu" value="' + esc(r.paretoOlcu || '') + '" placeholder="ör. İptal edilen vaka sayısı"></div><div class="grid g2 mt kna-pareto"><div><div class="tbl-wrap"><table class="tbl kna-tbl" id="kn_pTbl"><thead><tr><th class="n">#</th><th>Neden / birim</th><th class="n">Sayı</th><th class="n">Pay</th><th>Grup</th><th></th></tr></thead><tbody>' + rows.map(paretoSatir).join('') + '</tbody></table></div><div class="row mt"><button class="btn sm" type="button" data-act="knaSatirEkle">' + ic('plus') + 'Satır ekle</button><span class="xs muted" id="kn_pOzet"></span></div></div><div><div class="chart-box h260"><canvas id="kn_paretoCv" role="img" aria-label="Pareto grafiği: nedenlerin payı ve kümülatif yüzde"></canvas></div><div class="xs muted">Çubuk: nedenin toplam içindeki payı · çizgi: kümülatif pay · kesikli çizgi: %80 eşiği. Kümülatif %80\'e ulaşana kadarki nedenler A grubudur (öncelikli).</div></div></div>' + sonuc('Kök neden sonucu (A grubu)');
+  }
+  const rows = r.htea && r.htea.length ? r.htea : [bosHtea()];
+  return problem('Analiz kapsamı (incelenen süreç / sorun)', 'Hangi süreç ya da sorun analiz ediliyor?') + '<div class="xs muted" style="margin:8px 0 6px"><b>Ş</b>: Şiddet (1 etkisiz – 10 ölüm / kalıcı zarar) · <b>O</b>: Olasılık (1 çok düşük – 10 neredeyse kesin) · <b>S</b>: Saptanabilirlik (1 kesin saptanır – 10 saptanamaz) · <b>RÖS = Ş × O × S</b>. RÖS ≥ 100 ya da şiddet ≥ 9 olan hata türleri yüksek önceliklidir.</div><div class="tbl-wrap"><table class="tbl kna-tbl" id="kn_hTbl"><thead><tr><th>Süreç adımı</th><th>Olası hata türü</th><th>Etkisi</th><th>Ş</th><th>O</th><th>S</th><th class="n">RÖS</th><th>Önlem</th><th></th></tr></thead><tbody>' + rows.map(hteaSatir).join('') + '</tbody></table></div><div class="row mt"><button class="btn sm" type="button" data-act="knaSatirEkle">' + ic('plus') + 'Satır ekle</button></div>' + sonuc('Kök neden sonucu (öncelikli hata türleri)');
+}
+function openN5kForm(n, yeni, donus){
+  FORM.tip = 'n5k'; FORM.rec = JSON.parse(JSON.stringify(n)); FORM.yeni = !!yeni; FORM.donus = donus || null; FORM.sonucHafiza = {};
+  const r = FORM.rec; r.yontem = knaYontem(r);
+  let b = '<div class="grid g3" style="margin-bottom:10px"><div class="span2"><label class="lbl" for="n5_baslik">Başlık</label><input class="inp" id="n5_baslik" value="' + esc(r.baslik) + '" placeholder="Sapma / sorun başlığı"></div><div><label class="lbl" for="n5_std">SDS standardı</label><select class="sel" id="n5_std"><option value="">—</option>' + SDS.map(s => '<option value="' + s.no + '"' + (s.no === r.std ? ' selected' : '') + '>' + s.kod + ' ' + esc(s.ad) + '</option>').join('') + '</select>' + (r.eskiStandart && !r.std ? '<div class="xs muted" style="margin-top:3px">Önceki kayıt: ' + esc(r.eskiStandart) + '</div>' : '') + '</div></div>';
+  b += '<div class="lbl">Kök neden analizi yöntemi</div><div class="yseg" id="kn_seg" role="group" aria-label="Kök neden analizi yöntemi">' + knaSegHtml(r) + '</div>';
+  b += '<div id="kn_bilgi">' + knaBilgi(r) + '</div><div id="kn_editor">' + knaEditor(r) + '</div>';
+  b += '<div class="xs muted mt" id="kn_kaynak">' + knaKaynakMetin(r) + '</div>';
+  const foot = (yeni ? '' : '<button class="btn danger" type="button" data-act="n5Sil" style="margin-right:auto">' + ic('trash-2') + 'Sil</button>') + '<button class="btn" type="button" data-act="n5Oneri">' + ic('wand-sparkles') + 'Otomatik öneri (çevrimdışı)</button><button class="btn" type="button" data-act="n5AI">' + ic('bot') + 'AI ile zenginleştir</button><button class="btn" type="button" data-act="modalKapat">İptal</button><button class="btn" type="button" data-act="n5Kaydet">' + ic('save') + 'Kaydet</button><button class="btn navy" type="button" data-act="n5KaydetDif">' + ic('clipboard-plus') + (donus ? 'Kaydet ve DİF\'e dön' : 'Kaydet ve DİF başlat') + '</button>';
+  openModal({title: knaBaslik(r, yeni), body: b, foot, size: 'lg'});
+  knaSonrasi();
+}
+function knaSonrasi(){ const y = knaYontem(FORM.rec); if (y === 'pareto') paretoGuncelle(); else if (y === 'htea') hteaGuncelle(); }
+function knaFormYenile(){
+  const r = FORM.rec; const e = $('#kn_editor'); if (!e) return;
+  const sg = $('#kn_seg'); if (sg) sg.innerHTML = knaSegHtml(r);
+  const bi = $('#kn_bilgi'); if (bi) bi.innerHTML = knaBilgi(r);
+  const bs = $('#n5_baslik'); if (bs) bs.value = r.baslik || '';
+  const ky = $('#kn_kaynak'); if (ky) ky.innerHTML = knaKaynakMetin(r);
+  $('#modalTitle').innerHTML = knaBaslik(r, FORM.yeni);
+  e.innerHTML = knaEditor(r); icons(); knaSonrasi();
+}
+function n5Oku(){
+  const r = FORM.rec; const v = id => { const e = $('#' + id); return e ? e.value.trim() : null; };
+  const t = v('n5_baslik'); if (t !== null) r.baslik = t;
+  const sd = v('n5_std'); if (sd !== null) r.std = +sd || null;
+  r.yontem = knaYontem(r); const y = r.yontem;
+  (y === '5n1k' ? N5K_ALAN : ['ne', 'neden']).forEach(k => { const x = v('n5_' + k); if (x !== null) r[k] = x; });
+  if (y === 'neden5' && $('#kn_w0')) r.neden5 = [0, 1, 2, 3, 4].map(i => v('kn_w' + i) || '');
+  if (y === 'balik' && $('#kn_b_insan')) { r.balik = {}; BALIK_KAT.forEach(c => { r.balik[c.k] = (v('kn_b_' + c.k) || '').split('\n').map(x => x.trim()).filter(Boolean); }); }
+  if (y === 'pareto' && $('#kn_pTbl')) {
+    r.paretoOlcu = v('kn_pOlcu') || ''; r.pareto = [];
+    for (let i = 0; $('#kn_pn_' + i); i++) { const sy = v('kn_ps_' + i); r.pareto.push({neden: v('kn_pn_' + i) || '', sayi: sy === '' || sy === null ? '' : +sy.replace(',', '.')}); }
+  }
+  if (y === 'htea' && $('#kn_hTbl')) {
+    r.htea = [];
+    for (let i = 0; $('#kn_hh_' + i); i++) r.htea.push({adim: v('kn_ha_' + i) || '', hata: v('kn_hh_' + i) || '', etki: v('kn_he_' + i) || '', s: +v('kn_hs_' + i) || '', o: +v('kn_ho_' + i) || '', d: +v('kn_hd_' + i) || '', onlem: v('kn_hn_' + i) || ''});
+  }
+  return r;
+}
+function paretoGuncelle(){
+  if (!$('#kn_pTbl')) return;
+  const r = n5Oku(); const {L, top} = paretoHesap(r.pareto); const by = {};
+  L.forEach(x => { by[x.i] = x; });
+  (r.pareto || []).forEach((x, i) => {
+    const o = by[i]; const p = $('#kn_pp_' + i), g = $('#kn_pg_' + i);
+    if (p) p.textContent = o ? '%' + fmt(o.pay, 1) : '–';
+    if (g) g.innerHTML = o ? (o.grup === 'A' ? '<span class="pill warn">A · öncelikli</span>' : '<span class="pill yok">B</span>') : '<span class="muted">–</span>';
+  });
+  const A = L.filter(x => x.grup === 'A');
+  const oz = $('#kn_pOzet'); if (oz) oz.textContent = L.length ? 'Toplam ' + fmtInt(top) + ' · A grubu: ' + A.length + ' neden (kümülatif %' + fmt(A.length ? A[A.length - 1].kum : 0, 1) + ')' : 'Sayısı girilmiş satır yok.';
+  if (L.length) mkChart('kn_paretoCv', paretoCfg(L));
+  else if (CH.kn_paretoCv) { try { CH.kn_paretoCv.destroy(); } catch (e) { /* yok say */ } delete CH.kn_paretoCv; }
+}
+function hteaGuncelle(){
+  for (let i = 0; $('#kn_hs_' + i); i++) {
+    const c = $('#kn_hr_' + i);
+    if (c) c.innerHTML = rosPill(hteaRos({s: $('#kn_hs_' + i).value, o: $('#kn_ho_' + i).value, d: $('#kn_hd_' + i).value}));
+  }
+}
+function knaYontemDegistir(y){
+  if (!KNA_YONTEM[y] || FORM.tip !== 'n5k') return;
+  const r = n5Oku(); const eski = knaYontem(r); if (y === eski) return;
+  FORM.sonucHafiza = FORM.sonucHafiza || {}; FORM.sonucHafiza[eski] = r.neden;
+  r.yontem = y; let taslak = false;
+  if (knaVeriBos(r, y)) {
+    const it = knaItem(r);
+    if (it) { const d = knaTaslak(it, y); knaVeriAktar(r, d, y); taslak = true; if (FORM.sonucHafiza[y] === undefined) r.neden = d.neden || ''; r.kaynak = 'çevrimdışı motor'; }
+  }
+  if (FORM.sonucHafiza[y] !== undefined) r.neden = FORM.sonucHafiza[y];
+  else if (!taslak) r.neden = y === '5n1k' ? r.neden : (knaSonucHesap(r) || r.neden);
+  knaFormYenile();
+  if (taslak) toast(KNA_YONTEM[y].ad + ' için taslak çevrimdışı kural motoruyla hazırlandı; lütfen ekipçe gözden geçirin.', 'info', 4500);
+}
+function knaDogrula(r){
+  const y = knaYontem(r); const eksik = [];
+  const isaret = (id, bos) => { const e = $('#' + id); if (e) e.classList.toggle('invalid', !!bos); if (bos) eksik.push(id); };
+  if (y === '5n1k') { N5K_ALAN.forEach(k => isaret('n5_' + k, !r[k])); return eksik.length ? '5N1K alanlarının tamamı doldurulmalıdır (' + eksik.length + ' eksik).' : null; }
+  isaret('n5_ne', !r.ne);
+  if (!r.ne) return 'Problem tanımı zorunludur.';
+  if (y === 'neden5') { const w = r.neden5 || []; [0, 1, 2].forEach(i => isaret('kn_w' + i, !w[i])); if ([0, 1, 2].some(i => !w[i])) return 'İlk üç "Neden?" sorusu yanıtlanmalıdır.'; }
+  if (y === 'balik') { const b = r.balik || {}; const kat = BALIK_KAT.filter(c => (b[c.k] || []).length).length; const top = BALIK_KAT.reduce((t, c) => t + (b[c.k] || []).length, 0); if (top < 3 || kat < 2) return 'Balık kılçığında en az iki kategoride toplam üç neden yazılmalıdır.'; }
+  if (y === 'pareto' && paretoHesap(r.pareto).L.length < 3) return 'Pareto analizi için sayısı girilmiş en az üç neden gereklidir.';
+  if (y === 'htea' && !hteaSirali(r.htea).length) return 'HTEA için hata türü ile şiddet, olasılık ve saptanabilirlik puanları girilmiş en az bir satır gereklidir.';
+  if (!r.neden) { r.neden = knaSonucHesap(r); const e = $('#n5_neden'); if (e && r.neden) e.value = r.neden; }
+  isaret('n5_neden', !r.neden);
+  return r.neden ? null : 'Kök neden sonucu yazılmalıdır.';
+}
 function n5Kaydet(sonra){
   const r = n5Oku();
-  const eksik = ['ne', 'nerede', 'neZaman', 'nasil', 'neden', 'kim'].filter(k => !r[k]);
-  ['ne', 'nerede', 'neZaman', 'nasil', 'neden', 'kim'].forEach(k => { const e = $('#n5_' + k); if (e) e.classList.toggle('invalid', !r[k]); });
-  if (eksik.length) { toast('5N1K alanlarının tamamı doldurulmalıdır (' + eksik.length + ' eksik).', 'warn'); return null; }
+  const hata = knaDogrula(r);
+  if (hata) { toast(hata, 'warn'); return null; }
+  const y = knaYontem(r);
+  if (y !== 'neden5') delete r.neden5;
+  if (y !== 'balik') delete r.balik;
+  if (y !== 'pareto') { delete r.pareto; delete r.paretoOlcu; }
+  if (y !== 'htea') delete r.htea;
+  if (y === 'pareto') r.pareto = r.pareto.filter(x => x.neden);
+  if (y === 'htea') r.htea = r.htea.filter(x => x.hata || x.adim);
   if (!r.baslik) r.baslik = kisalt(r.ne, 80);
   if (!r.no) r.no = yeniN5kNo();
   const i = S.n5k.findIndex(x => x.id === r.id); if (i >= 0) S.n5k[i] = r; else S.n5k.push(r);
-  touch(); toast(r.no + ' kaydedildi.', 'ok');
+  touch(); toast(r.no + ' (' + KNA_YONTEM[y].ad + ') kaydedildi.', 'ok');
   if (sonra) return r;
   closeModal(); rerender(); return r;
+}
+function knaUygula(d, kaynak){
+  if (!d) { toast('Öneri için ilgili standardı ya da gösterge kaydını seçin.', 'warn'); return; }
+  const r = n5Oku();
+  ['baslik', 'ne', 'neden', 'nerede', 'neZaman', 'nasil', 'kim', 'paretoOlcu'].forEach(k => { if (d[k]) r[k] = kvkkSanitize(String(d[k])); });
+  ['neden5', 'balik', 'pareto', 'htea'].forEach(k => { if (d[k]) r[k] = JSON.parse(JSON.stringify(d[k])); });
+  r.kaynak = kaynak; knaFormYenile();
+}
+function knaAIDonustur(j, y){
+  const t = x => kvkkSanitize(String(x == null ? '' : x)).trim();
+  const o = {};
+  ['baslik', 'ne', 'neden'].forEach(k => { if (j[k]) o[k] = t(j[k]); });
+  if (y === '5n1k') ['nerede', 'neZaman', 'nasil', 'kim'].forEach(k => { if (j[k]) o[k] = t(j[k]); });
+  if (y === 'neden5' && Array.isArray(j.nedenler)) o.neden5 = j.nedenler.slice(0, 5).map(t);
+  if (y === 'balik' && j.kategoriler && typeof j.kategoriler === 'object') {
+    const kok = (Array.isArray(j.kokNedenler) ? j.kokNedenler : []).map(x => t(x).toLocaleLowerCase('tr'));
+    o.balik = {};
+    BALIK_KAT.forEach(c => { o.balik[c.k] = (Array.isArray(j.kategoriler[c.k]) ? j.kategoriler[c.k] : []).slice(0, 6).map(t).filter(Boolean).map(x => (kok.includes(x.toLocaleLowerCase('tr')) ? '* ' : '') + x); });
+  }
+  if (y === 'pareto' && Array.isArray(j.nedenler)) o.pareto = j.nedenler.slice(0, 12).map(x => ({neden: t(x && x.neden), sayi: Math.max(0, Math.round(+(x && x.sayi) || 0)) || ''})).filter(x => x.neden);
+  if (y === 'htea' && Array.isArray(j.satirlar)) {
+    const p = v => { const n = Math.round(+v); return n >= 1 && n <= 10 ? n : ''; };
+    o.htea = j.satirlar.slice(0, 8).map(x => ({adim: t(x.adim), hata: t(x.hata), etki: t(x.etki), s: p(x.siddet), o: p(x.olasilik), d: p(x.saptanabilirlik), onlem: t(x.onlem)})).filter(x => x.hata);
+  }
+  return o;
+}
+function knaOzetHtml(n){
+  const y = knaYontem(n);
+  if (y === '5n1k') return '<dl class="kv">' + [['Ne', n.ne], ['Nerede', n.nerede], ['Ne zaman', n.neZaman], ['Nasıl', n.nasil], ['Neden', n.neden], ['Kim', n.kim]].map(x => '<dt>' + x[0] + '</dt><dd>' + esc(kisalt(x[1], 220)) + '</dd>').join('') + '</dl>';
+  let h = '<dl class="kv"><dt>Problem</dt><dd>' + esc(kisalt(n.ne, 220)) + '</dd></dl>';
+  if (y === 'neden5') h += '<ol class="why-ozet">' + (n.neden5 || []).filter(Boolean).map(x => '<li>' + esc(kisalt(x, 170)) + '</li>').join('') + '</ol>';
+  if (y === 'balik') h += '<div class="balik-ozet">' + BALIK_KAT.filter(c => ((n.balik || {})[c.k] || []).length).map(c => { const L = n.balik[c.k]; return '<div><b>' + c.ad + '</b> <span class="muted">(' + L.length + ')</span>: ' + L.slice(0, 3).map(x => /^\*/.test(x) ? '<b class="kok">★ ' + esc(kisalt(x.replace(/^\*\s*/, ''), 70)) + '</b>' : esc(kisalt(x, 70))).join('; ') + '</div>'; }).join('') + '</div>';
+  if (y === 'pareto') {
+    const {L, top} = paretoHesap(n.pareto); const mx = L.length ? L[0].pay : 1;
+    h += '<div class="xs muted" style="margin:6px 0 3px">' + esc(n.paretoOlcu || 'Sayı') + ' · toplam ' + fmtInt(top) + '</div>' + L.slice(0, 6).map(x => '<div class="pbar ' + (x.grup === 'A' ? 'a' : 'b') + '"><span title="' + esc(x.neden) + '">' + esc(kisalt(x.neden, 36)) + '</span><span class="track"><span class="bar" style="width:' + Math.max(2, x.pay / mx * 100).toFixed(1) + '%"></span></span><span class="n">%' + fmt(x.pay, 1) + ' · ' + x.grup + '</span></div>').join('') + (L.length > 6 ? '<div class="xs muted">+' + (L.length - 6) + ' neden daha</div>' : '');
+  }
+  if (y === 'htea') h += '<table class="tbl" style="margin-top:6px"><thead><tr><th>Hata türü</th><th class="n">Ş×O×S</th><th class="n">RÖS</th></tr></thead><tbody>' + hteaSirali(n.htea).slice(0, 4).map(x => '<tr><td class="small">' + esc(kisalt(x.hata, 90)) + '</td><td class="n small">' + x.s + '×' + x.o + '×' + x.d + '</td><td class="n">' + rosPill(x) + '</td></tr>').join('') + '</tbody></table>';
+  return h + '<div class="kna-sonuc small"><b>Kök neden:</b> ' + esc(kisalt(n.neden, 280)) + '</div>';
+}
+function knaTutanakBloklar(n, f){
+  const y = knaYontem(n); const B = [{p: n.no + ' – ' + f(n.baslik) + ' (Yöntem: ' + KNA_YONTEM[y].uzun + ')', bold: true}];
+  if (y === '5n1k') B.push({tbl: {head: ['Soru', 'Yanıt'], rows: [['Ne?', f(n.ne)], ['Nerede?', f(n.nerede)], ['Ne zaman?', f(n.neZaman)], ['Nasıl?', f(n.nasil)], ['Neden?', f(n.neden)], ['Kim?', f(n.kim)]], w: [18, 82]}});
+  else if (y === 'neden5') B.push({tbl: {head: ['Adım', 'Yanıt'], rows: [['Problem', f(n.ne)]].concat((n.neden5 || []).map((x, i) => x ? [(i + 1) + '. Neden?', f(x)] : null).filter(Boolean), [['Kök neden sonucu', f(n.neden)]]), w: [20, 80]}});
+  else if (y === 'balik') {
+    B.push({tbl: {head: ['Kategori (6M)', 'Olası nedenler'], rows: [['Etki (sorun)', f(n.ne)]].concat(BALIK_KAT.map(c => [c.ad, ((n.balik || {})[c.k] || []).map(x => /^\*/.test(x) ? '[Kök neden] ' + f(x.replace(/^\*\s*/, '')) : '• ' + f(x)).join('\n') || '–']), [['Kök neden sonucu', f(n.neden)]]), w: [22, 78]}});
+    B.push({img: 'kna_' + n.id, w: 600, h: 264, svg: balikSvg(n, f)});
+  } else if (y === 'pareto') {
+    const {L, top} = paretoHesap(n.pareto);
+    B.push({p: 'Problem: ' + f(n.ne)});
+    B.push({tbl: {head: ['Neden / birim', n.paretoOlcu ? f(n.paretoOlcu) : 'Sayı', 'Pay (%)', 'Kümülatif (%)', 'Grup'], rows: L.map(x => [f(x.neden), fmtInt(x.sayi), fmt(x.pay, 1), fmt(x.kum, 1), {t: x.grup === 'A' ? 'A (öncelikli)' : 'B', st: x.grup === 'A' ? 'warn' : null}]).concat([['Toplam', fmtInt(top), '100,0', '', '']]), w: [40, 18, 13, 15, 14]}});
+    B.push({img: 'kna_' + n.id, w: 600, h: 253});
+    B.push({p: 'Kök neden sonucu: ' + f(n.neden)});
+  } else if (y === 'htea') {
+    B.push({p: 'Analiz kapsamı: ' + f(n.ne)});
+    B.push({tbl: {head: ['Süreç adımı', 'Hata türü', 'Etkisi', 'Ş', 'O', 'S', 'RÖS', 'Önlem'], rows: hteaSirali(n.htea).map(x => [f(x.adim), f(x.hata), f(x.etki), String(x.s), String(x.o), String(x.d), {t: x.ros + ' (' + ROS_AD[x.lv] + ')', st: x.lv}, f(x.onlem)]), w: [14, 20, 16, 5, 5, 5, 11, 24]}});
+    B.push({p: 'Kök neden sonucu: ' + f(n.neden)});
+  }
+  return B;
+}
+async function knaGorseller(g){
+  for (const n of S.n5k) {
+    const y = knaYontem(n);
+    try {
+      if (y === 'pareto') { const {L} = paretoHesap(n.pareto); if (L.length) { const u = chartImage(paretoCfg(L, exportMetin), 760, 320); if (u) g['kna_' + n.id] = u; } }
+      else if (y === 'balik') { const u = await svgPng(balikSvg(n, exportMetin), 1000, 440); if (u) g['kna_' + n.id] = u; }
+    } catch (e) { /* görsel üretilemezse tablo yeterlidir */ }
+  }
 }
 
 /* ---- Opsiyonel yapay zekâ entegrasyonu (KVKK-maskeli özet veri) ---- */
@@ -3029,18 +3503,22 @@ function aiBaglam(it, r){
   return {donem: donemMetin(), standart: it ? SDS_MAP[it.std].kod + ' ' + SDS_MAP[it.std].ad : (r.std ? SDS_MAP[r.std].kod + ' ' + SDS_MAP[r.std].ad : (r.eskiStandart || '')), gosterge: it ? it.gosterge : '', birim: it ? birimMaskeli(it) : '', gerceklesen: it ? fmtU(it.v, it.birimTip) : '', hedef: it && it.thr ? hedefMetin(it.thr, it.birimTip) : '', durum: it ? DURUM_AD[it.st] || '' : '', aylik: it ? donem().map((a, i) => monthLabel(a) + ': ' + fmtU(it.aylik[i], it.birimTip)) : [], hacim: it ? fmtInt(it.hacim) + ' ' + (it.hacimAd || '') : '', veriDetay: it ? nasilDetay(it) : '', rehberNedenleri: kb ? kb.neden : [], rehberFaaliyetleri: kb ? kb.faaliyet : [], mevcutTaslak: r};
 }
 async function n5AI(){
-  const r = n5Oku(); const it = itemForKey(r.srcKey) || (r.std ? itemForKey('std:' + r.std) : null);
-  if (!aiHazir()) { toast('API anahtarı tanımlı değil; çevrimdışı kural motoru kullanıldı. (Ayarlar › Yapay Zekâ)', 'warn', 6000); n5Uygula(it ? draft5N1K(it) : null, 'çevrimdışı motor'); return; }
+  const r = n5Oku(); const it = knaItem(r); const y = knaYontem(r); const Y = KNA_YONTEM[y];
+  if (!aiHazir()) { toast('API anahtarı tanımlı değil; çevrimdışı kural motoru kullanıldı. (Ayarlar › Yapay Zekâ)', 'warn', 6000); knaUygula(it ? knaTaslak(it, y) : null, 'çevrimdışı motor'); return; }
   if (!aiOnay()) return;
-  toast('Yapay zekâdan 5N1K önerisi isteniyor…', 'info', 2500);
-  const prompt = 'Aşağıdaki hastane kalite göstergesi sapması için yapılandırılmış 5N1K kök neden analizi hazırla. Yalnızca şu anahtarlara sahip JSON döndür: {"baslik","ne","nerede","neZaman","nasil","neden","kim"}. Her alan 1-3 cümle, Türkçe, somut ve SDS terminolojisine uygun olsun.\n\nVERİ (KVKK maskeli):\n' + JSON.stringify(aiBaglam(it, {ne: r.ne, neden: r.neden}), null, 1);
-  try { const j = jsonAyikla(await aiCall(prompt, true)); n5Uygula(j, 'yapay zekâ (' + (AI.provider === 'gemini' ? 'Gemini' : 'uyumlu uç nokta') + ')'); toast('5N1K yapay zekâ önerisiyle güncellendi. Lütfen gözden geçirin.', 'ok'); }
-  catch (e) { console.warn(e); toast('AI yanıtı alınamadı (' + (e.name === 'AbortError' ? 'zaman aşımı' : e.message) + '). Çevrimdışı kural motoru kullanıldı.', 'warn', 7000); n5Uygula(it ? draft5N1K(it) : null, 'çevrimdışı motor'); }
-}
-function n5Uygula(d, kaynak){
-  if (!d) { toast('Öneri için ilgili standardı seçin.', 'warn'); return; }
-  ['baslik', 'ne', 'nerede', 'neZaman', 'nasil', 'neden', 'kim'].forEach(k => { const e = $('#n5_' + k); if (e && d[k]) e.value = kvkkSanitize(String(d[k])); });
-  FORM.rec.kaynak = kaynak;
+  toast('Yapay zekâdan ' + Y.ad + ' önerisi isteniyor…', 'info', 2500);
+  const sema = {
+    '5n1k': '{"baslik","ne","nerede","neZaman","nasil","neden","kim"}. Her alan 1-3 cümle olsun.',
+    neden5: '{"baslik","ne","nedenler":["1. yanıt","2. yanıt","3. yanıt","4. yanıt","5. yanıt"],"neden"}. "nedenler" ardışık bir 5 Neden zinciri olsun: her yanıt bir öncekinin nedenini açıklasın; "neden" ulaşılan sistemsel kök neden sonucudur.',
+    balik: '{"baslik","ne","kategoriler":{"insan":[],"makine":[],"malzeme":[],"metot":[],"olcum":[],"cevre":[]},"kokNedenler":[],"neden"}. Her 6M kategorisine 1-4 kısa olası neden yaz; "kokNedenler" kategorilerdeki nedenlerden en olası olanları aynen tekrar etsin; "neden" kök neden sonucudur.',
+    pareto: '{"baslik","ne","nedenler":[{"neden":"","sayi":0}],"neden"}. Sayıları YALNIZCA verideki "paretoVerisi" alanından al; veri yoksa sayi 0 yaz, sayı uydurma. "neden" kümülatif %80\'i oluşturan A grubunu yorumlasın.',
+    htea: '{"baslik","ne","satirlar":[{"adim","hata","etki","siddet":1,"olasilik":1,"saptanabilirlik":1,"onlem"}],"neden"}. 3-6 satır yaz; puanlar 1-10 arası tamsayı olsun (RÖS = şiddet × olasılık × saptanabilirlik); "neden" en yüksek RÖS\'lü hata türlerini özetlesin.'
+  }[y];
+  const baglam = aiBaglam(it, {yontem: Y.uzun, ne: r.ne, neden: r.neden});
+  if (y === 'pareto') baglam.paretoVerisi = (paretoVeri(it) || {L: []}).L;
+  const prompt = 'Aşağıdaki hastane kalite göstergesi sapması için "' + Y.uzun + '" yöntemiyle yapılandırılmış kök neden analizi hazırla. Yalnızca şu yapıda JSON döndür: ' + sema + ' Türkçe, somut ve SDS terminolojisine uygun yaz.\n\nVERİ (KVKK maskeli):\n' + JSON.stringify(baglam, null, 1);
+  try { const j = jsonAyikla(await aiCall(prompt, true)); knaUygula(knaAIDonustur(j, y), 'yapay zekâ (' + (AI.provider === 'gemini' ? 'Gemini' : 'uyumlu uç nokta') + ')'); toast(Y.ad + ' analizi yapay zekâ önerisiyle güncellendi. Lütfen gözden geçirin.', 'ok'); }
+  catch (e) { console.warn(e); toast('AI yanıtı alınamadı (' + (e.name === 'AbortError' ? 'zaman aşımı' : e.message) + '). Çevrimdışı kural motoru kullanıldı.', 'warn', 7000); knaUygula(it ? knaTaslak(it, y) : null, 'çevrimdışı motor'); }
 }
 async function dfAI(){
   const r = dfOku(); const it = itemForKey(r.srcKey) || (r.std ? itemForKey('std:' + r.std) : null);
@@ -3072,9 +3550,9 @@ function renderDIF(){
   const gec = D.filter(d => d.durum !== 'Kapalı' && d.termin && d.termin < todayISO()).length;
   const ort = D.length ? D.reduce((s, d) => s + ((d.adim.risk || {}).puan || 0), 0) / D.length : null;
   const kap = D.filter(d => d.durum === 'Kapalı'); const etk = kap.filter(d => (d.adim.izlem || {}).sonuc === 'Etkili').length;
-  let h = '<div class="page-title"><div style="flex:1;min-width:260px"><div class="crumb">HKPAS › 5N1K & DİF Yönetim Merkezi</div><h1>5N1K &amp; DİF Yönetim Merkezi</h1><p>10 adımlı Düzeltici/İyileştirici Faaliyet yönetimi, risk puanlaması, etkinlik takibi ve 5N1K kök neden analizleri.</p></div><div class="row no-print"><button class="btn" type="button" data-act="yeniN5k">' + ic('search') + 'Yeni 5N1K</button><button class="btn primary" type="button" data-act="yeniDif">' + ic('clipboard-plus') + 'Yeni DİF</button></div></div>';
+  let h = '<div class="page-title"><div style="flex:1;min-width:260px"><div class="crumb">HKPAS › Kök Neden & DİF Merkezi</div><h1>Kök Neden Analizi &amp; DİF Yönetim Merkezi</h1><p>10 adımlı Düzeltici/İyileştirici Faaliyet yönetimi, risk puanlaması, etkinlik takibi ve seçilebilir yöntemlerle kök neden analizleri (5N1K, 5 Neden, Balık Kılçığı, Pareto, HTEA).</p></div><div class="row no-print"><button class="btn" type="button" data-act="yeniN5k">' + ic('search') + 'Yeni Kök Neden Analizi</button><button class="btn primary" type="button" data-act="yeniDif">' + ic('clipboard-plus') + 'Yeni DİF</button></div></div>';
   h += '<div class="grid g6"><div class="card mini kpi info"><div class="kpi-label">Toplam DİF</div><div class="kpi-value">' + D.length + '</div></div><div class="card mini kpi crit"><div class="kpi-label">Açık</div><div class="kpi-value">' + D.filter(d => d.durum === 'Açık').length + '</div></div><div class="card mini kpi warn"><div class="kpi-label">İzlemde</div><div class="kpi-value">' + D.filter(d => d.durum === 'İzlemde').length + '</div></div><div class="card mini kpi ok"><div class="kpi-label">Kapalı</div><div class="kpi-value">' + kap.length + '</div><div class="kpi-meta">' + (kap.length ? '%' + fmt(etk / kap.length * 100, 0) + ' etkili' : '–') + '</div></div><div class="card mini kpi ' + (gec ? 'crit' : 'ok') + '"><div class="kpi-label">Termini geçen</div><div class="kpi-value">' + gec + '</div></div><div class="card mini kpi ' + (ort >= 12 ? 'crit' : ort >= 8 ? 'warn' : 'ok') + '"><div class="kpi-label">Ort. risk puanı</div><div class="kpi-value">' + (isNum(ort) ? fmt(ort) : '–') + '</div></div></div>';
-  const tabs = [['dif', 'clipboard-list', 'DİF Kayıtları', D.length], ['matris', 'table', '10 Adımlı DİF Matrisi', D.length], ['n5k', 'search', '5N1K Kök Neden Analizleri', S.n5k.length], ['risk', 'grid-3x3', 'Risk Matrisi', null]];
+  const tabs = [['dif', 'clipboard-list', 'DİF Kayıtları', D.length], ['matris', 'table', '10 Adımlı DİF Matrisi', D.length], ['n5k', 'search', 'Kök Neden Analizleri', S.n5k.length], ['risk', 'grid-3x3', 'Risk Matrisi', null]];
   h += '<div class="tabs mt" role="tablist">' + tabs.map(t => '<button class="tab ' + (UI.difTab === t[0] ? 'active' : '') + '" type="button" role="tab" data-act="difTab" data-arg="' + t[0] + '">' + ic(t[1]) + t[2] + (t[3] !== null ? ' <span class="cnt">' + t[3] + '</span>' : '') + '</button>').join('') + '</div>';
   if (UI.difTab === 'dif') {
     const L = D.filter(d => (!UI.difFiltre || d.durum === UI.difFiltre) && (!UI.difStd || d.std === +UI.difStd)).slice().sort((a, b) => (a.durum === 'Kapalı') - (b.durum === 'Kapalı') || (a.termin || '9').localeCompare(b.termin || '9'));
@@ -3086,7 +3564,9 @@ function renderDIF(){
     h += D.length ? '<div class="tbl-wrap" style="border:0;border-radius:0"><table class="tbl" style="font-size:11.5px"><thead><tr><th>DİF No / Durum</th>' + DIF_ADIMLAR.map((x, i) => '<th style="min-width:170px">' + (i + 1) + '. ' + x + '</th>').join('') + '</tr></thead><tbody>' + D.map(d => '<tr style="vertical-align:top">' + difMatrisHucreleri(d).map((c, i) => '<td style="vertical-align:top;white-space:pre-wrap">' + (i === 0 ? '<b>' + esc(c) + '</b>' : esc(c)) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' : '<div class="empty">' + ic('table') + '<div>Matris için DİF kaydı yok.</div></div>';
     h += '</div></div>';
   } else if (UI.difTab === 'n5k') {
-    h += S.n5k.length ? '<div class="grid g2">' + S.n5k.map(n => { const s = SDS_MAP[n.std]; const d = S.difs.find(x => x.id === n.difId); return '<div class="card"><div class="card-h"><h3>' + esc(n.no) + '</h3><span class="sub">' + (s ? s.kod + ' ' + esc(s.ad) : esc(n.eskiStandart || '')) + ' · ' + fmtDate(n.tarih) + ' · ' + esc(n.kaynak || '') + '</span><span style="flex:1"></span>' + (d ? '<button class="btn xs ghost" type="button" data-act="openDif" data-arg="' + d.id + '">' + esc(d.no) + '</button>' : '<button class="btn xs navy" type="button" data-act="n5kDif" data-arg="' + n.id + '">' + ic('clipboard-plus') + 'DİF başlat</button>') + '<button class="btn xs" type="button" data-act="openN5k" data-arg="' + n.id + '">' + ic('pencil') + 'Aç</button></div><div class="card-b"><div class="small" style="font-weight:650;margin-bottom:6px">' + esc(n.baslik) + '</div><dl class="kv">' + [['Ne', n.ne], ['Nerede', n.nerede], ['Ne zaman', n.neZaman], ['Nasıl', n.nasil], ['Neden', n.neden], ['Kim', n.kim]].map(x => '<dt>' + x[0] + '</dt><dd>' + esc(kisalt(x[1], 220)) + '</dd>').join('') + '</dl></div></div>'; }).join('') + '</div>' : '<div class="card"><div class="empty">' + ic('search') + '<div>5N1K analizi yok. İzlem Listesi veya standart ekranlarından başlatabilirsiniz.</div></div></div>';
+    const KL = S.n5k.filter(n => !UI.knaFiltre || knaYontem(n) === UI.knaFiltre);
+    h += '<div class="row" style="margin-bottom:10px"><select class="sel sm" style="width:auto" data-chg="knaFiltre" aria-label="Yöntem filtresi"><option value="">Tüm yöntemler (' + S.n5k.length + ')</option>' + KNA_SIRA.map(k => '<option value="' + k + '"' + (UI.knaFiltre === k ? ' selected' : '') + '>' + esc(KNA_YONTEM[k].ad) + ' (' + S.n5k.filter(n => knaYontem(n) === k).length + ')</option>').join('') + '</select><span class="xs muted">5N1K · 5 Neden · Balık Kılçığı · Pareto · HTEA</span></div>';
+    h += KL.length ? '<div class="grid g2">' + KL.map(n => { const s = SDS_MAP[n.std]; const d = S.difs.find(x => x.id === n.difId); return '<div class="card"><div class="card-h"><h3>' + esc(n.no) + '</h3>' + knaTag(n) + '<span class="sub">' + (s ? s.kod + ' ' + esc(s.ad) : esc(n.eskiStandart || '')) + ' · ' + fmtDate(n.tarih) + ' · ' + esc(n.kaynak || '') + '</span><span style="flex:1"></span>' + (d ? '<button class="btn xs ghost" type="button" data-act="openDif" data-arg="' + d.id + '">' + esc(d.no) + '</button>' : '<button class="btn xs navy" type="button" data-act="n5kDif" data-arg="' + n.id + '">' + ic('clipboard-plus') + 'DİF başlat</button>') + '<button class="btn xs" type="button" data-act="openN5k" data-arg="' + n.id + '">' + ic('pencil') + 'Aç</button></div><div class="card-b"><div class="small" style="font-weight:650;margin-bottom:6px">' + esc(n.baslik) + '</div>' + knaOzetHtml(n) + '</div></div>'; }).join('') + '</div>' : '<div class="card"><div class="empty">' + ic('search') + '<div>' + (S.n5k.length ? 'Bu yöntemle yapılmış analiz yok.' : 'Kök neden analizi yok. İzlem Listesi, standart ekranları veya "Yeni Kök Neden Analizi" ile başlatabilirsiniz.') + '</div></div></div>';
   } else {
     let g = '<div class="risk-grid" style="grid-template-columns:44px repeat(5,minmax(0,1fr));max-width:620px"><div></div>' + [1, 2, 3, 4, 5].map(x => '<div class="risk-ax" title="' + esc(SIDDET[x - 1]) + '">Şiddet ' + x + '</div>').join('');
     for (let o = 5; o >= 1; o--) { g += '<div class="risk-ax" title="' + esc(OLASILIK[o - 1]) + '">Olas. ' + o + '</div>'; for (let s = 1; s <= 5; s++) { const pp = o * s; const lv = pp <= 2 ? 1 : pp <= 6 ? 2 : pp <= 12 ? 3 : pp <= 16 ? 4 : 5; const n = D.filter(d => d.durum !== 'Kapalı' && (d.adim.risk || {}).olasilik === o && (d.adim.risk || {}).siddet === s); g += '<div class="risk-cell r' + lv + '" style="min-height:56px;flex-direction:column" title="Puan ' + pp + ' · ' + n.length + ' açık/izlemdeki DİF">' + pp + (n.length ? '<span style="font-size:11px;font-weight:600">' + n.map(d => esc(d.no.replace('DİF-', ''))).join(', ') + '</span>' : '') + '</div>'; } }
@@ -3097,7 +3577,7 @@ function renderDIF(){
 }
 function difMatrisHucreleri(d, isimFn){
   const a = d.adim; const rk = a.risk || {}; const iz = a.izlem || {}; const n5 = d.n5kId ? S.n5k.find(x => x.id === d.n5kId) : null; const f = isimFn || (x => x);
-  return [d.no + '\n' + d.durum, f(a.problem), f(a.kanit), f(a.analiz), f(a.sapma), 'Olasılık ' + (rk.olasilik || '–') + ' × Şiddet ' + (rk.siddet || '–') + ' = ' + (rk.puan || '–') + '\n' + riskSeviye(rk.puan).ad + (rk.not ? '\n' + f(rk.not) : ''), (n5 ? '[' + n5.no + '] ' : '') + f(a.kokNeden), f(a.sorumlu), f(a.faaliyet), fmtDate(d.termin), f(iz.plan) + '\nİzlem: ' + fmtDate(iz.tarih) + ' · Sonuç: ' + (iz.sonuc || '–') + (iz.not ? '\n' + f(iz.not) : '')];
+  return [d.no + '\n' + d.durum, f(a.problem), f(a.kanit), f(a.analiz), f(a.sapma), 'Olasılık ' + (rk.olasilik || '–') + ' × Şiddet ' + (rk.siddet || '–') + ' = ' + (rk.puan || '–') + '\n' + riskSeviye(rk.puan).ad + (rk.not ? '\n' + f(rk.not) : ''), (n5 && !String(a.kokNeden || '').includes(n5.no) ? '[' + n5.no + ' · ' + KNA_YONTEM[knaYontem(n5)].ad + '] ' : '') + f(a.kokNeden), f(a.sorumlu), f(a.faaliyet), fmtDate(d.termin), f(iz.plan) + '\nİzlem: ' + fmtDate(iz.tarih) + ' · Sonuç: ' + (iz.sonuc || '–') + (iz.not ? '\n' + f(iz.not) : '')];
 }
 
 Object.assign(ACT, {
@@ -3113,25 +3593,33 @@ Object.assign(ACT, {
   n5kInd: a => ACT.n5kWatch('ind:' + a),
   difStd: a => { const it = itemForKey('std:' + a); if (it && it.key && it.key.startsWith('ind:')) ACT.difWatch(it.key); else { const d = bosDif(); d.std = +a; openDifForm(d, true); } },
   n5kStd: a => { const it = itemForKey('std:' + a); if (it && it.key && it.key.startsWith('ind:')) ACT.n5kWatch(it.key); else { const n = bosN5k(); n.std = +a; openN5kForm(n, true); } },
-  n5kDif: a => { const n = S.n5k.find(x => x.id === a); if (!n) return; const it = itemForKey(n.srcKey) || (n.std ? itemForKey('std:' + n.std) : null); const d = it ? difFromItem(it, n) : bosDif(); if (!it) { d.std = n.std; d.adim.problem = n.ne; d.adim.kokNeden = n.neden; } d.n5kId = n.id; openDifForm(d, true); },
+  n5kDif: a => { const n = S.n5k.find(x => x.id === a); if (!n) return; const it = itemForKey(n.srcKey) || (n.std ? itemForKey('std:' + n.std) : null); const d = it ? difFromItem(it, n) : bosDif(); if (!it) { d.std = n.std; d.adim.problem = n.ne; } d.adim.kokNeden = knaKokMetin(n); d.n5kId = n.id; openDifForm(d, true); },
   dfKaydet: () => dfKaydet(),
   dfOneri: () => dfOneri(),
   dfAI: () => dfAI(),
   dfSil: () => { const r = FORM.rec; if (!confirm(r.no + ' kaydı silinecek. Emin misiniz?')) return; S.difs = S.difs.filter(d => d.id !== r.id); S.n5k.forEach(n => { if (n.difId === r.id) n.difId = null; }); touch(); closeModal(); toast('DİF silindi.', 'ok'); rerender(); },
   dfN5k: () => { const r = dfOku(); FORM.difBekleyen = r; const ex = r.n5kId ? S.n5k.find(n => n.id === r.n5kId) : null; const it = itemForKey(r.srcKey) || (r.std ? itemForKey('std:' + r.std) : null); const n = ex || (it ? n5kFromItem(it) : Object.assign(bosN5k(), {std: r.std})); openN5kForm(n, !ex, 'dif'); },
-  dfN5kAktar: () => { const id = ($('#df_n5k') || {}).value; const n = S.n5k.find(x => x.id === id); if (!n) { toast('Önce bir 5N1K kaydı seçin.', 'warn'); return; } const k = $('#df_kok'); if (k) k.value = '[' + n.no + '] ' + n.neden; toast('5N1K kök nedeni aktarıldı.', 'ok'); },
-  n5Oneri: () => { const r = n5Oku(); const it = itemForKey(r.srcKey) || (r.std ? itemForKey('std:' + r.std) : null); n5Uygula(it ? draft5N1K(it) : null, 'çevrimdışı motor'); if (it) toast('Çevrimdışı kural motoru önerisi uygulandı.', 'ok'); },
+  dfN5kAktar: () => { const id = ($('#df_n5k') || {}).value; const n = S.n5k.find(x => x.id === id); if (!n) { toast('Önce bir kök neden analizi seçin.', 'warn'); return; } const k = $('#df_kok'); if (k) k.value = knaKokMetin(n); toast(n.no + ' (' + KNA_YONTEM[knaYontem(n)].ad + ') kök nedeni aktarıldı.', 'ok'); },
+  n5Oneri: () => { const r = n5Oku(); const it = knaItem(r); knaUygula(it ? knaTaslak(it, knaYontem(r)) : null, 'çevrimdışı motor'); if (it) toast(KNA_YONTEM[knaYontem(r)].ad + ' için çevrimdışı kural motoru önerisi uygulandı.', 'ok'); },
   n5AI: () => n5AI(),
   n5Kaydet: () => { const r = n5Kaydet(!!FORM.donus); if (r && FORM.donus === 'dif') n5DifeDon(r); },
-  n5KaydetDif: () => { const r = n5Kaydet(true); if (!r) return; if (FORM.donus === 'dif') { n5DifeDon(r); return; } closeModal(); const it = itemForKey(r.srcKey) || (r.std ? itemForKey('std:' + r.std) : null); const d = it ? difFromItem(it, r) : bosDif(); if (!it) { d.std = r.std; d.adim.problem = r.ne; d.adim.kokNeden = r.neden; } d.n5kId = r.id; d.adim.kokNeden = '[' + r.no + '] ' + r.neden; openDifForm(d, true); },
-  n5Sil: () => { const r = FORM.rec; if (!confirm(r.no + ' silinecek. Emin misiniz?')) return; S.n5k = S.n5k.filter(n => n.id !== r.id); S.difs.forEach(d => { if (d.n5kId === r.id) d.n5kId = null; }); touch(); closeModal(); toast('5N1K silindi.', 'ok'); rerender(); }
+  n5KaydetDif: () => { const r = n5Kaydet(true); if (!r) return; if (FORM.donus === 'dif') { n5DifeDon(r); return; } closeModal(); const it = itemForKey(r.srcKey) || (r.std ? itemForKey('std:' + r.std) : null); const d = it ? difFromItem(it, r) : bosDif(); if (!it) { d.std = r.std; d.adim.problem = r.ne; } d.n5kId = r.id; d.adim.kokNeden = knaKokMetin(r); openDifForm(d, true); },
+  n5Sil: () => { const r = FORM.rec; if (!confirm(r.no + ' silinecek. Emin misiniz?')) return; S.n5k = S.n5k.filter(n => n.id !== r.id); S.difs.forEach(d => { if (d.n5kId === r.id) d.n5kId = null; }); touch(); closeModal(); toast(r.no + ' silindi.', 'ok'); rerender(); },
+  knaYontemSec: a => knaYontemDegistir(a),
+  knaSatirEkle: () => { const r = n5Oku(); const y = knaYontem(r); if (y === 'pareto') r.pareto = (r.pareto || []).concat([{neden: '', sayi: ''}]); else if (y === 'htea') r.htea = (r.htea || []).concat([bosHtea()]); else return; knaFormYenile(); },
+  knaSatirSil: a => { const r = n5Oku(); const y = knaYontem(r); const L = y === 'pareto' ? r.pareto : y === 'htea' ? r.htea : null; if (!L) return; L.splice(+a, 1); if (!L.length) L.push(y === 'pareto' ? {neden: '', sayi: ''} : bosHtea()); knaFormYenile(); },
+  knaSonucUret: () => { const r = n5Oku(); const t = knaSonucHesap(r); if (!t) { toast('Önce analiz alanlarını doldurun.', 'warn'); return; } r.neden = t; const e = $('#n5_neden'); if (e) { e.value = t; e.classList.remove('invalid'); } toast('Kök neden sonucu analizden üretildi; gerekirse düzenleyin.', 'ok'); }
 });
 function n5DifeDon(r){
   const d = FORM.difBekleyen || bosDif(); FORM.difBekleyen = null;
-  d.n5kId = r.id; if (!d.adim.kokNeden) d.adim.kokNeden = '[' + r.no + '] ' + r.neden;
+  d.n5kId = r.id; if (!d.adim.kokNeden) d.adim.kokNeden = knaKokMetin(r);
   closeModal(); openDifForm(d, !S.difs.some(x => x.id === d.id));
 }
 Object.assign(CHG, {
+  knaCiz: () => { const r = n5Oku(); const e = $('#kn_balikSvg'); if (e) e.innerHTML = balikSvg(r); },
+  knaPareto: () => paretoGuncelle(),
+  knaHtea: () => hteaGuncelle(),
+  knaFiltre: el => { UI.knaFiltre = el.value; renderDIF(); },
   dfRisk: () => dfRiskGuncelle(),
   difFiltre: el => { UI.difFiltre = el.value; renderDIF(); },
   difStd: el => { UI.difStd = el.value; renderDIF(); }
@@ -3141,7 +3629,7 @@ Object.assign(CHG, {
 function defaultTutanak(){
   return {tarih: todayISO(), saat: '14:00', yer: 'Başhekimlik Toplantı Salonu', no: new Date().getFullYear() + '/' + pad2(new Date().getMonth() + 1),
     katilimcilar: 'Başhekim | \nBaşhekim Yardımcısı | \nHastane Müdürü | \nSağlık Bakım Hizmetleri Müdürü | \nKalite Yönetim Direktörü | \nKalite Birimi Sorumlusu | ',
-    gundem: 'Açılış ve önceki toplantı kararlarının değerlendirilmesi\nDönem KPI ve SDS gösterge sonuçlarının değerlendirilmesi\nHedef sapmaları ve izlem listesinin görüşülmesi\nAmeliyathane bulgularının değerlendirilmesi\n5N1K kök neden analizleri ve DİF süreçlerinin görüşülmesi\nKararlar, dilek ve temenniler',
+    gundem: 'Açılış ve önceki toplantı kararlarının değerlendirilmesi\nDönem KPI ve SDS gösterge sonuçlarının değerlendirilmesi\nHedef sapmaları ve izlem listesinin görüşülmesi\nAmeliyathane bulgularının değerlendirilmesi\nKök neden analizleri ve DİF süreçlerinin görüşülmesi\nKararlar, dilek ve temenniler',
     kararlar: [], aiYorum: ''};
 }
 function tt(){ if (!S.tutanak) S.tutanak = defaultTutanak(); return S.tutanak; }
@@ -3152,7 +3640,7 @@ function exportBirim(it){ return it.tip === 'hekim' ? exportHekim(it.hk) + (it.b
 function kararOneri(){
   const out = []; const W = buildWatchlist();
   S.difs.filter(d => d.durum !== 'Kapalı').forEach(d => out.push({karar: d.no + ' kapsamındaki faaliyet planının termininde tamamlanması ve izlem sonuçlarının bir sonraki toplantıda sunulması.', sorumlu: d.adim.sorumlu, termin: d.termin}));
-  W.filter(w => w.st === 'crit' && !difForKey(w.key)).slice(0, 5).forEach(w => out.push({karar: w.gosterge + ' – ' + birimMaskeli(w) + ' için DİF başlatılması ve 5N1K kök neden analizinin yapılması.', sorumlu: (SDS_MAP[w.std] || SDS_MAP[27]).sorumlu.split(',')[0], termin: addDays(todayISO(), 15)}));
+  W.filter(w => w.st === 'crit' && !difForKey(w.key)).slice(0, 5).forEach(w => out.push({karar: w.gosterge + ' – ' + birimMaskeli(w) + ' için DİF başlatılması ve uygun yöntemle kök neden analizinin yapılması.', sorumlu: (SDS_MAP[w.std] || SDS_MAP[27]).sorumlu.split(',')[0], termin: addDays(todayISO(), 15)}));
   out.push({karar: 'Bir sonraki dönem (3 ay) verilerinin HKPAS\'a yüklenerek gösterge sonuçlarının güncellenmesi.', sorumlu: 'Kalite Yönetim Birimi', termin: addDays(todayISO(), 30)});
   return out;
 }
@@ -3193,7 +3681,7 @@ function tutanakModel(){
   if (T.aiYorum) b7.push({p: 'Yapay zekâ destekli değerlendirme (KVKK-maskeli özet verilerle üretilmiştir; ekip onayına tabidir):'}, {p: exportMetin(T.aiYorum)});
   b7.push({p: 'İyileştirme yol haritası:'}, {ul: rm.map(f => f.faz + ': ' + f.maddeler.map(exportMetin).join('; '))});
   M.bolumler.push({baslik: '7. Otomatik Sapma Değerlendirmesi ve İyileştirme Yol Haritası', bloklar: b7});
-  M.bolumler.push({baslik: '8. 5N1K Kök Neden Analizleri', bloklar: S.n5k.length ? S.n5k.flatMap(n => [{p: n.no + ' – ' + exportMetin(n.baslik), bold: true}, {tbl: {head: ['Soru', 'Yanıt'], rows: [['Ne?', exportMetin(n.ne)], ['Nerede?', exportMetin(n.nerede)], ['Ne zaman?', exportMetin(n.neZaman)], ['Nasıl?', exportMetin(n.nasil)], ['Neden?', exportMetin(n.neden)], ['Kim?', exportMetin(n.kim)]], w: [18, 82]}}]) : [{p: '5N1K kök neden analizi kaydı bulunmamaktadır.'}]});
+  M.bolumler.push({baslik: '8. Kök Neden Analizleri', bloklar: S.n5k.length ? S.n5k.flatMap(n => knaTutanakBloklar(n, exportMetin)) : [{p: 'Kök neden analizi kaydı bulunmamaktadır.'}]});
   M.bolumler.push({baslik: '9. Yapısal 10 Adımlı DİF Matrisi', yatay: true, bloklar: S.difs.length ? [{tbl: {head: ['DİF No / Durum', ...DIF_ADIMLAR.map((x, i) => (i + 1) + '. ' + x)], rows: S.difs.map(d => difMatrisHucreleri(d, exportMetin)), kucuk: true, w: [7, 10, 10, 10, 9, 8, 10, 8, 11, 6, 11]}}] : [{p: 'DİF kaydı bulunmamaktadır.'}]});
   const kar = (T.kararlar && T.kararlar.length ? T.kararlar : kararOneri());
   M.bolumler.push({baslik: '10. Toplantı Kararları', bloklar: [{tbl: {head: ['No', 'Karar', 'Sorumlu', 'Termin'], rows: kar.map((k, i) => [String(i + 1), exportMetin(k.karar), exportMetin(k.sorumlu || ''), fmtDate(k.termin)]), w: [6, 60, 20, 14]}}]});
@@ -3208,7 +3696,7 @@ const ST_FILL = {ok: 'D7F2E1', warn: 'FFF1CC', crit: 'FCE1DC'};
 function modelHtml(M, mod, gorseller){
   const g = gorseller || {};
   const tbl = (t) => '<table class="t' + (t.kucuk ? ' k' : '') + '" border="1" cellspacing="0" cellpadding="4" width="100%"><thead><tr>' + t.head.map((x, i) => '<th' + (t.w ? ' style="width:' + t.w[i] + '%"' : '') + '>' + esc(x) + '</th>').join('') + '</tr></thead><tbody>' + t.rows.map(r => '<tr>' + r.map(c => { const st = hucreSt(c); return '<td' + (st && ST_FILL[st] ? ' style="background:#' + ST_FILL[st] + '"' : '') + '>' + esc(hucreMetin(c)).replace(/\n/g, '<br>') + '</td>'; }).join('') + '</tr>').join('') + '</tbody></table>';
-  const blok = b => b.tbl ? tbl(b.tbl) : b.ul ? '<ul>' + b.ul.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : b.ol ? '<ol>' + b.ol.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' : b.p ? '<p' + (b.bold ? ' style="font-weight:bold"' : '') + '>' + esc(b.p).replace(/\n/g, '<br>') + '</p>' : '';
+  const blok = b => b.img ? (g[b.img] ? '<p class="gorsel"><img src="' + g[b.img] + '" alt="Kök neden analizi görseli" style="max-width:100%;width:' + (b.w || 600) + 'px"></p>' : (b.svg && mod !== 'word' ? '<div class="gorsel">' + b.svg + '</div>' : '')) : b.tbl ? tbl(b.tbl) : b.ul ? '<ul>' + b.ul.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : b.ol ? '<ol>' + b.ol.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' : b.p ? '<p' + (b.bold ? ' style="font-weight:bold"' : '') + '>' + esc(b.p).replace(/\n/g, '<br>') + '</p>' : '';
   const sayfaKes = mod === 'word' ? '<br clear=all style="mso-special-character:line-break;page-break-before:always">' : '';
   let h = '<div class="' + (mod === 'word' ? 'Section1' : 'sayfa') + '"><p class="kurum">' + esc(M.kurum) + '</p><h1>' + esc(M.baslik) + '</h1>' + tbl({head: ['Bilgi', 'Açıklama'], rows: M.meta, w: [28, 72]});
   M.bolumler.forEach(b => {
@@ -3223,11 +3711,12 @@ function modelHtml(M, mod, gorseller){
   for (let i = 0; i < M.imza.length; i += 3) h += '<tr>' + M.imza.slice(i, i + 3).map(x => '<td><b>' + esc(x.unvan) + '</b><br>' + esc(x.ad || '................................') + '<br><br>İmza: ........................</td>').join('') + '</tr>';
   return h + '</tbody></table></div>';
 }
-const RAPOR_CSS = 'body{font-family:Calibri,"Segoe UI",Arial,sans-serif;font-size:10.5pt;color:#172033;line-height:1.4}h1{font-size:15pt;color:#0B1F3A;text-align:center;margin:4pt 0 10pt}h2{font-size:12pt;color:#0B1F3A;border-bottom:1.5pt solid #1F6FD1;padding-bottom:2pt;margin:14pt 0 6pt}.kurum{text-align:center;font-weight:bold;color:#1B3A66;margin:0}table.t{border-collapse:collapse;width:100%;margin:4pt 0 8pt}table.t th{background:#0B1F3A;color:#fff;font-weight:bold;text-align:left;padding:4pt 5pt;border:0.75pt solid #0B1F3A;font-size:9.5pt}table.t td{border:0.75pt solid #B9C3D3;padding:3pt 5pt;vertical-align:top;font-size:9.5pt}table.t.k th,table.t.k td{font-size:7.5pt;padding:2pt 3pt}table.imza td{height:70pt;width:33%}p{margin:3pt 0 6pt}ul,ol{margin:3pt 0 6pt 16pt}.gorsel{text-align:center}';
+const RAPOR_CSS = 'body{font-family:Calibri,"Segoe UI",Arial,sans-serif;font-size:10.5pt;color:#172033;line-height:1.4}h1{font-size:15pt;color:#0B1F3A;text-align:center;margin:4pt 0 10pt}h2{font-size:12pt;color:#0B1F3A;border-bottom:1.5pt solid #1F6FD1;padding-bottom:2pt;margin:14pt 0 6pt}.kurum{text-align:center;font-weight:bold;color:#1B3A66;margin:0}table.t{border-collapse:collapse;width:100%;margin:4pt 0 8pt}table.t th{background:#0B1F3A;color:#fff;font-weight:bold;text-align:left;padding:4pt 5pt;border:0.75pt solid #0B1F3A;font-size:9.5pt}table.t td{border:0.75pt solid #B9C3D3;padding:3pt 5pt;vertical-align:top;font-size:9.5pt}table.t.k th,table.t.k td{font-size:7.5pt;padding:2pt 3pt}table.imza td{height:70pt;width:33%}p{margin:3pt 0 6pt}ul,ol{margin:3pt 0 6pt 16pt}.gorsel{text-align:center}.gorsel svg{max-width:100%;height:auto}';
 async function tutanakGorseller(){
   const g = {};
   try { if (S.data.poli.length) g.trend = chartImage(cfgSadakatTrend(), 760, 300); } catch (e) { /* yok say */ }
   try { if (S.data.or.some(r => isNum(r.tov))) g.turnover = chartImage(cfgTurnoverSalon({}), 760, 300); } catch (e) { /* yok say */ }
+  await knaGorseller(g);
   return g;
 }
 async function tutanakDoc(){
@@ -3248,6 +3737,7 @@ async function tutanakDocx(){
     const cell = (c, o) => { const st = hucreSt(c); const fill = o.head ? '0B1F3A' : (st && ST_FILL[st]) || null; return new D.TableCell({children: [new D.Paragraph({children: runs(hucreMetin(c), {bold: o.head, color: o.head ? 'FFFFFF' : '172033', size: o.small ? 14 : 17})})], shading: fill ? {fill, type: D.ShadingType.CLEAR, color: 'auto'} : undefined, margins: {top: 50, bottom: 50, left: 70, right: 70}, width: o.dxa ? {size: o.dxa, type: D.WidthType.DXA} : undefined}); };
     const table = (t, W) => { const tw = W || 9866; const cw = t.head.map((x, i) => Math.round((t.w ? t.w[i] : 100 / t.head.length) / 100 * tw)); return new D.Table({width: {size: tw, type: D.WidthType.DXA}, columnWidths: cw, rows: [new D.TableRow({tableHeader: true, children: t.head.map((x, i) => cell(x, {head: true, small: t.kucuk, dxa: cw[i]}))}), ...t.rows.map(r => new D.TableRow({cantSplit: !t.kucuk, children: r.map((c, i) => cell(c, {small: t.kucuk, dxa: cw[i]}))}))]}); };
     const blok = (b, W) => {
+      if (b.img) return img(b.img, b.w, b.h);
       if (b.tbl) return [table(b.tbl, W), P('', {after: 60})];
       if (b.ul) return b.ul.map(x => new D.Paragraph({children: runs(x), bullet: {level: 0}, spacing: {after: 40}}));
       if (b.ol) return b.ol.map((x, i) => P((i + 1) + '. ' + x, {after: 40}));
@@ -3255,7 +3745,7 @@ async function tutanakDocx(){
       return [];
     };
     const H2 = t => new D.Paragraph({children: [new D.TextRun({text: t, bold: true, size: 24, color: '0B1F3A', font: FONT})], heading: D.HeadingLevel.HEADING_2, spacing: {before: 240, after: 100}, border: {bottom: {color: '1F6FD1', space: 2, style: D.BorderStyle.SINGLE, size: 8}}});
-    const img = key => { if (!G[key]) return []; try { return [new D.Paragraph({alignment: D.AlignmentType.CENTER, children: [new D.ImageRun({type: 'png', data: b64u8(G[key]), transformation: {width: 600, height: 237}})]})]; } catch (e) { return []; } };
+    const img = (key, w, h) => { if (!G[key]) return []; try { return [new D.Paragraph({alignment: D.AlignmentType.CENTER, children: [new D.ImageRun({type: 'png', data: b64u8(G[key]), transformation: {width: w || 600, height: h || 237}})]})]; } catch (e) { return []; } };
     const header = new D.Header({children: [new D.Paragraph({alignment: D.AlignmentType.RIGHT, children: [new D.TextRun({text: M.kurum + ' · Başhekimlik Toplantı Tutanağı', size: 15, color: '5B6475', font: FONT})]})]});
     const footer = new D.Footer({children: [new D.Paragraph({alignment: D.AlignmentType.CENTER, children: [new D.TextRun({children: ['HKPAS · ' + (S.settings.maskele ? 'KVKK maskeli' : 'İsimler açık') + ' · Sayfa ', D.PageNumber.CURRENT, ' / ', D.PageNumber.TOTAL_PAGES], size: 15, color: '5B6475', font: FONT})]})]});
     const dikey = {page: {size: {width: 11906, height: 16838}, margin: {top: 1134, bottom: 1134, left: 1020, right: 1020}}};
@@ -3322,7 +3812,7 @@ async function iceAktar(file){
       o = JSON.parse(m[1]);
     } else o = JSON.parse(txt);
     if (!o || o.app !== 'HKPAS') throw new Error('Dosya bir HKPAS yedeği değil');
-    const ozet = (o.data ? ['poli', 'acil', 'or', 'doc'].map(k => (o.data[k] || []).length).reduce((a, b) => a + b, 0) : 0) + ' kayıt, ' + (o.difs || []).length + ' DİF, ' + (o.n5k || []).length + ' 5N1K';
+    const ozet = (o.data ? ['poli', 'acil', 'or', 'doc'].map(k => (o.data[k] || []).length).reduce((a, b) => a + b, 0) : 0) + ' kayıt, ' + (o.difs || []).length + ' DİF, ' + (o.n5k || []).length + ' kök neden analizi';
     if (!confirm('Yedek içeriği: ' + ozet + (o.yedekTarihi ? ' (yedek tarihi ' + fmtDate(o.yedekTarihi.slice(0, 10)) + ')' : '') + '.\n\nMevcut tüm veriler, eşleştirme ayarları ve DİF kayıtları bu yedekle DEĞİŞTİRİLECEK. Devam edilsin mi?')) return;
     const mt = o.maskTablosu; delete o.maskTablosu;
     SDS_GOC = null;
@@ -3335,7 +3825,7 @@ async function iceAktar(file){
   } catch (e) { console.error(e); toast('İçe aktarma başarısız: ' + e.message, 'crit', 8000); }
 }
 function tumunuSifirla(){
-  if (!confirm('Tüm veriler, eşleştirme ayarları, DİF ve 5N1K kayıtları bu tarayıcıdan silinecek. Önce yedek almanız önerilir. Devam edilsin mi?')) return;
+  if (!confirm('Tüm veriler, eşleştirme ayarları, DİF ve kök neden analizi kayıtları bu tarayıcıdan silinecek. Önce yedek almanız önerilir. Devam edilsin mi?')) return;
   const maskSil = confirm('Hekim eşleşme tablosu (KVKK) da silinsin mi?\n\nTamam: sil · İptal: koru');
   const ayar = S.settings;
   S = defaultState(); S.settings = ayar; S.settings.kurum = ayar.kurum;
@@ -3350,7 +3840,7 @@ function renderRapor(){
   const el = $('#scr-rapor'); const T = tt();
   const kar = T.kararlar || [];
   let h = '<div class="page-title"><div><div class="crumb">HKPAS › Raporlama & Yedekleme</div><h1>Raporlama ve Yedekleme</h1><p>Başhekimlik toplantı tutanağı (.docx / .doc), otomatik analiz raporu, JSON ve taşınabilir HTML yedekleme.</p></div></div>';
-  h += '<div class="grid g3"><div class="card span2"><div class="card-h"><h3>' + ic('file-text') + ' Başhekimlik Toplantı Tutanağı</h3><span class="sub">KPI özeti, sapmalar, izlem listesi, ameliyathane, 5N1K, 10 adımlı DİF matrisi, kararlar ve imza blokları</span></div><div class="card-b">';
+  h += '<div class="grid g3"><div class="card span2"><div class="card-h"><h3>' + ic('file-text') + ' Başhekimlik Toplantı Tutanağı</h3><span class="sub">KPI özeti, sapmalar, izlem listesi, ameliyathane, kök neden analizleri, 10 adımlı DİF matrisi, kararlar ve imza blokları</span></div><div class="card-b">';
   h += '<div class="grid g4"><div class="field"><label class="lbl" for="tt_tarih">Toplantı tarihi</label><input class="inp" type="date" id="tt_tarih" data-chg="tt" data-arg="tarih" value="' + esc(T.tarih) + '"></div><div class="field"><label class="lbl" for="tt_saat">Saat</label><input class="inp" type="time" id="tt_saat" data-chg="tt" data-arg="saat" value="' + esc(T.saat) + '"></div><div class="field"><label class="lbl" for="tt_no">Toplantı no</label><input class="inp" id="tt_no" data-chg="tt" data-arg="no" value="' + esc(T.no) + '"></div><div class="field"><label class="lbl" for="tt_yer">Yer</label><input class="inp" id="tt_yer" data-chg="tt" data-arg="yer" value="' + esc(T.yer) + '"></div></div>';
   h += '<div class="grid g2"><div class="field"><label class="lbl" for="tt_kat">Katılımcılar ve imza bloğu (her satır: Unvan | Ad Soyad)</label><textarea class="ta" id="tt_kat" style="min-height:130px" data-chg="tt" data-arg="katilimcilar">' + esc(T.katilimcilar) + '</textarea></div><div class="field"><label class="lbl" for="tt_gun">Gündem (her satır bir madde)</label><textarea class="ta" id="tt_gun" style="min-height:130px" data-chg="tt" data-arg="gundem">' + esc(T.gundem) + '</textarea></div></div>';
   h += '<div class="row" style="justify-content:space-between"><span class="lbl" style="margin:0">Toplantı kararları ' + (kar.length ? '' : '<span class="xs muted">(boş bırakılırsa otomatik öneriler kullanılır)</span>') + '</span><span class="row"><button class="btn sm" type="button" data-act="ttOneri">' + ic('wand-sparkles') + 'Otomatik karar önerisi</button><button class="btn sm" type="button" data-act="ttEkle">' + ic('plus') + 'Karar ekle</button></span></div>';
@@ -3358,7 +3848,7 @@ function renderRapor(){
   h += '<div class="alert ' + (S.settings.maskele ? 'ok' : 'warn') + ' mt">' + ic(S.settings.maskele ? 'shield-check' : 'shield-alert') + '<div>İsim gösterimi: <b>' + (S.settings.maskele ? 'KVKK maskeli (Hekim-001…)' : 'Gerçek hekim adları (yerel tercih)') + '</b>. Üst menüdeki KVKK Maske anahtarıyla değiştirilebilir. Serbest metinlerdeki adlar maskeli çıktıda otomatik temizlenir.</div></div>';
   h += '<div class="row mt"><button class="btn primary" type="button" data-act="ttDocx">' + ic('file-down') + 'Word (.docx) İndir</button><button class="btn" type="button" data-act="ttDoc">' + ic('file-down') + 'Word (.doc – uyumlu) İndir</button><button class="btn" type="button" data-act="ttOnizle">' + ic('eye') + 'Önizle</button></div></div></div>';
   h += '<div class="card"><div class="card-h"><h3>' + ic('hard-drive') + ' Yedekleme ve Taşıma</h3></div><div class="card-b">';
-  h += '<p class="small muted" style="margin-top:0">Tüm veriler, sütun eşleştirme ayarları, eşik değerleri, DİF ve 5N1K kayıtları tek dosyada yedeklenir.</p>';
+  h += '<p class="small muted" style="margin-top:0">Tüm veriler, sütun eşleştirme ayarları, eşik değerleri, DİF ve kök neden analizi kayıtları tek dosyada yedeklenir.</p>';
   h += '<label class="row small" style="margin-bottom:8px"><input type="checkbox" id="yedekMask"> Hekim eşleşme tablosunu dahil et <span class="tag">KVKK – gerçek adlar</span></label>';
   h += '<div class="row"><button class="btn primary sm" type="button" data-act="jsonAl">' + ic('file-json') + 'JSON Dışa Aktar</button><button class="btn sm" type="button" data-act="htmlAl">' + ic('file-code') + 'Taşınabilir HTML</button></div>';
   h += '<div class="lbl mt">İçe aktar (JSON veya HKPAS taşınabilir HTML)</div><button class="btn sm" type="button" data-act="iceAktar">' + ic('upload') + 'JSON / HTML İçe Aktar</button>';
@@ -3531,7 +4021,7 @@ function demoGosterge(){
   });
 }
 function demoYukle(){
-  if (veriVar() && !confirm('Mevcut veriler, DİF ve 5N1K kayıtları 3 aylık örnek (demo) veriyle DEĞİŞTİRİLECEK. Devam edilsin mi?')) return;
+  if (veriVar() && !confirm('Mevcut veriler, DİF ve kök neden analizi kayıtları 3 aylık örnek (demo) veriyle DEĞİŞTİRİLECEK. Devam edilsin mi?')) return;
   try {
     const per = donem().slice();
     S = defaultState(); S.settings.donem = per; S.settings.kurum = 'Örnek Eğitim ve Araştırma Hastanesi (Demo)';
@@ -3550,7 +4040,7 @@ function demoYukle(){
     demoKayitlar();
     S.tutanak.kararlar = kararOneri();
     touch(); saveNow(); wzReset();
-    toast('3 aylık örnek veri yüklendi: poliklinik, acil, ameliyathane, belge ayıklama, 29 standart göstergesi, DİF ve 5N1K kayıtları.', 'ok', 6500);
+    toast('3 aylık örnek veri yüklendi: poliklinik, acil, ameliyathane, belge ayıklama, 29 standart göstergesi, DİF kayıtları ve beş farklı yöntemle kök neden analizleri.', 'ok', 6500);
     go('dashboard');
   } catch (e) { console.error(e); toast('Örnek veri yüklenemedi: ' + e.message, 'crit', 9000); }
 }
@@ -3563,17 +4053,19 @@ function demoKayitlar(){
     W.find(w => w.tip === 'gosterge' && w.indId === 'S25_G1') || W.find(w => w.tip === 'gosterge' && w.st === 'crit'),
     W.find(w => w.tip === 'neden')
   ];
-  const ayar = [{durum: 'Açık', olus: -12, termin: 18, n5: true}, {durum: 'İzlemde', olus: -40, termin: 12, izlem: true}, {durum: 'Açık', olus: -35, termin: -5, n5: false}, {durum: 'Kapalı', olus: -80, termin: -30, kapali: true}, {durum: 'Açık', olus: -6, termin: 39, n5: true}];
+  const ayar = [{durum: 'Açık', olus: -12, termin: 18, n5: '5n1k'}, {durum: 'İzlemde', olus: -40, termin: 12, izlem: true}, {durum: 'Açık', olus: -35, termin: -5, n5: 'balik'}, {durum: 'Kapalı', olus: -80, termin: -30, kapali: true, n5: 'htea'}, {durum: 'Açık', olus: -6, termin: 39, n5: 'neden5'}];
   sec.forEach((it, i) => {
     if (!it) return; const a = ayar[i];
     let n5 = null;
-    if (a.n5) { n5 = n5kFromItem(it); n5.no = yeniN5kNo(); n5.tarih = addDays(bugun, a.olus); S.n5k.push(n5); }
+    if (a.n5) { n5 = n5kFromItem(it, a.n5); n5.no = yeniN5kNo(); n5.tarih = addDays(bugun, a.olus); S.n5k.push(n5); }
     const d = difFromItem(it, n5); d.no = yeniDifNo(); d.olusturma = addDays(bugun, a.olus); d.durum = a.durum; d.termin = addDays(bugun, a.termin);
-    if (n5) { d.adim.kokNeden = '[' + n5.no + '] ' + n5.neden; n5.difId = d.id; }
+    if (n5) { d.adim.kokNeden = knaKokMetin(n5); n5.difId = d.id; }
     if (a.izlem) { d.adim.izlem.tarih = addDays(bugun, 20); d.adim.izlem.not = 'Paralel temizlik ve set hazırlığı iş akışı uygulamaya alındı; ilk ay ölçümleri izleniyor.'; }
     if (a.kapali) { d.adim.izlem.tarih = addDays(bugun, -3); d.adim.izlem.sonuc = 'Etkili'; d.adim.izlem.not = 'Faaliyet sonrası iki ardışık ayda hedef değere ulaşıldı; DİF kapatıldı.'; if (d.baz) d.baz.v = d.baz.v + (it.thr && it.thr.yon === 'up' ? -6 : 6); }
     S.difs.push(d);
   });
+  const itP = itemForKey('ind:S05_G2');
+  if (itP && paretoVeri(itP)) { const p = n5kFromItem(itP, 'pareto'); p.no = yeniN5kNo(); p.tarih = addDays(bugun, -4); S.n5k.push(p); }
 }
 
 /* ===================== 23. YÖNLENDİRME, OLAYLAR VE BAŞLATMA ===================== */
