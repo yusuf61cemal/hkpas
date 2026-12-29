@@ -587,8 +587,7 @@ function sd(no, ad, ikon, acik, sorumlu, g, neden, faaliyet, ek){
 const SDS = [
   sd(1, 'Poliklinik Hizmetleri', 'stethoscope', 'MHRS randevu sadakati, MHRS dışı ve mesai dışı muayeneler, çalışma cetvelleri ve randevu verme sürelerinin branş/hekim bazlı analizi.', 'Poliklinik Sorumlu Hekimi, Poliklinik Sorumlu Hemşiresi, Başhekim Yardımcısı',
     [gs('S01_G1', 'Randevu Sadakat Oranı', '%', 'up', 85, 5, 'Randevusuna gelen (gerçekleşen randevulu muayene) sayısı', 'Toplam MHRS randevu sayısı', {thr: 'sadakat', auto: 'poliSadakat', olcut: '1.1'}),
-     gs('S01_G2', 'MHRS Dışı Muayene Oranı', '%', 'down', 40, 5, 'MHRS dışı muayene sayısı', 'Toplam muayene sayısı', {thr: 'mhrsDisi', auto: 'poliMhrsDisi', olcut: '1.2'}),
-     gs('S01_G3', 'Muayeneye 30 Dakika İçinde Alınma Oranı', '%', 'up', 80, 5, '30 dk içinde muayeneye alınan hasta sayısı', 'Toplam muayene edilen hasta sayısı')],
+     gs('S01_G2', 'MHRS Dışı Muayene Oranı', '%', 'down', 40, 5, 'MHRS dışı muayene sayısı', 'Toplam muayene sayısı', {thr: 'mhrsDisi', auto: 'poliMhrsDisi', olcut: '1.2'})],
     ['MHRS hatırlatma mesajlarının etkin kullanılmaması', 'Randevu iptal kanallarının hastalarca yeterince bilinmemesi', 'Hekim çalışma cetveli değişikliklerinin MHRS\'ye geç yansıması'],
     ['Randevudan 24 saat önce SMS/IVR hatırlatma uygulanması', 'Gelmeyen hasta oranı yüksek branşlarda ek kontenjan kuralı tanımlanması', 'Bir sonraki ayın cetvellerinin en geç ayın 10\'una kadar MHRS\'de aktifleştirilmesi'],
     {resmi: 'Poliklinik hizmetlerinin etkinliği analiz edilmelidir.', kat: 'Ç'}),
@@ -947,6 +946,19 @@ function sdsGoc(r){
   r.sdsSurum = SDS_SURUM;
   SDS_GOC = oz;
 }
+/* Listeden kaldırılan göstergelerin (ör. S01_G3) kayıtlı değer, eşik ve bağlantı artıklarını temizler. DİF ve kök neden kayıtlarının metni korunur. */
+function kaldirilanGostergeTemizle(r){
+  const yok = id => typeof id === 'string' && /^S\d{2}_G\d+$/.test(id) && !IND_MAP[id];
+  Object.keys(r.manual).forEach(id => { if (yok(id)) delete r.manual[id]; });
+  Object.keys(r.targets).forEach(id => { if (yok(id)) delete r.targets[id]; });
+  r.batches.forEach(b => { if (b && Array.isArray(b.gosterge)) b.gosterge = b.gosterge.filter(id => !yok(id)); });
+  const kayit = x => {
+    if (!x || typeof x !== 'object') return;
+    if (yok(x.indId)) x.indId = null;
+    if (typeof x.srcKey === 'string' && x.srcKey.indexOf('ind:') === 0 && yok(x.srcKey.slice(4))) x.srcKey = null;
+  };
+  r.difs.forEach(kayit); r.n5k.forEach(kayit);
+}
 function sdsGocMetin(){
   const g = SDS_GOC;
   if (!g) return '';
@@ -974,6 +986,7 @@ function hydrate(o){
   ['manual', 'targets', 'mappings'].forEach(k => { if (!r[k] || typeof r[k] !== 'object' || Array.isArray(r[k])) r[k] = {}; });
   r.difSeq = +r.difSeq || r.difs.length; r.n5kSeq = +r.n5kSeq || r.n5k.length;
   if ((+o.sdsSurum || 1) < SDS_SURUM) sdsGoc(r);
+  kaldirilanGostergeTemizle(r);
   return r;
 }
 function loadState(){
