@@ -301,6 +301,52 @@ table.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
 svg.lucide{flex:none}
 .focus-ring:focus-visible,.btn:focus-visible,.tab:focus-visible,.nav-item:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media print{.app-header,.toasts,.no-print{display:none!important}.main{padding:0}.card{break-inside:avoid}}
+/* SDS değerlendirme algoritması ve görüntüleme */
+.sel.sm{padding:4px 8px;font-size:12px}
+.tx-crit{color:var(--coral-700);font-weight:600}.tx-ok{color:var(--green-700);font-weight:600}
+.tbl tr.toplam td{background:var(--navy-50);border-top:2px solid var(--line-2)}
+.alg-link{border:0;background:none;padding:0;color:var(--blue-600);font:inherit;cursor:pointer;text-align:left}
+.alg-link:hover{text-decoration:underline}
+.alg-ayar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+.alg-ayar>.lbl{margin:0;display:flex;flex-direction:column;gap:4px}
+.alg-ayar .sel{width:auto;min-width:170px}
+.alg-liste{display:flex;flex-direction:column;gap:10px}
+.alg-olcut{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;scroll-margin-top:80px}
+.alg-bas{display:flex;align-items:center;gap:10px;width:100%;border:0;background:var(--navy-50);padding:10px 12px;cursor:pointer;text-align:left;font:inherit;color:var(--navy-900)}
+.alg-bas:hover{background:var(--navy-100)}
+.alg-bas>svg{width:16px;height:16px;flex:none;color:var(--ink-2)}
+.alg-no{font-weight:700;background:var(--navy-900);color:#fff;border-radius:6px;padding:2px 8px;font-size:12.5px;flex:none}
+.alg-metin{flex:1;font-weight:600;font-size:13px;line-height:1.35}
+.alg-puan{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12.5px}
+.alg-govde{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;padding:12px}
+.alg-q td{vertical-align:top}
+.alg-kural{display:flex;gap:6px;align-items:flex-start;margin-top:8px}
+.alg-kural svg,.ipucu svg{width:13px;height:13px;flex:none;margin-top:1px}
+.ipucu{display:flex;gap:5px;align-items:flex-start;font-size:11.5px;color:var(--ink-2);margin-top:4px}
+.ipucu.e{color:var(--green-700)}.ipucu.h{color:var(--amber-700)}
+.yn{border:1px solid var(--line-2);background:#fff;border-radius:6px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;color:var(--ink-2);margin:0 2px}
+.yn:hover{border-color:var(--blue)}
+.yn.e.on{background:var(--green-700);border-color:var(--green-700);color:#fff}
+.yn.h.on{background:var(--coral-700);border-color:var(--coral-700);color:#fff}
+.yn:disabled{opacity:.4;cursor:not-allowed}
+.alg-yan{display:flex;flex-direction:column;gap:10px}
+.alg-metrik{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.alg-metrik>.lbl{display:flex;align-items:center;gap:6px;margin:0;color:var(--navy-900)}
+.alg-metrik>.lbl svg{width:15px;height:15px;color:var(--blue)}
+.alg-deger{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.alg-deger b{font-size:22px;color:var(--navy-900);font-variant-numeric:tabular-nums}
+.alg-elle{gap:6px;align-items:flex-end;flex-wrap:wrap}
+.alg-elle label{display:flex;flex-direction:column;gap:2px}
+.alg-bant th,.alg-bant td{font-size:11.5px;padding:5px 6px}
+.alg-bant th.ok{color:var(--green-700)}.alg-bant th.warn{color:var(--amber-700)}.alg-bant th.crit{color:var(--coral-700)}
+.alg-sonuc{border-radius:10px;padding:10px 12px;border:1px solid var(--line);background:#F7F9FC;display:flex;flex-direction:column;gap:4px}
+.alg-sonuc.ok{background:var(--green-50);border-color:#BFE6CD}.alg-sonuc.warn{background:var(--amber-50);border-color:#F6D88A}.alg-sonuc.crit{background:var(--coral-50);border-color:#F4BDB5}
+.kmk{display:inline-flex;align-items:center;justify-content:center;min-width:34px;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:800;color:#fff;background:#8A93A3;flex:none}
+.kmk.sm{min-width:28px;font-size:11px;padding:1px 5px}
+.kmk.K{background:var(--green-700)}.kmk.KK{background:var(--amber);color:#3A2A00}.kmk.KM{background:var(--coral-700)}.kmk.DD,.kmk.EK{background:#DDE2EA;color:var(--navy-900)}
+.tp-form .sel,.tp-form .inp{width:100%}
+@media (max-width:900px){.alg-govde{grid-template-columns:1fr}}
+@media print{.alg-ayar,.yn:not(.on),.alg-elle,.tp-form{display:none!important}}
 </style>
 </head>
 <body>
@@ -591,12 +637,16 @@ const SDS = [
     ['MHRS hatırlatma mesajlarının etkin kullanılmaması', 'Randevu iptal kanallarının hastalarca yeterince bilinmemesi', 'Hekim çalışma cetveli değişikliklerinin MHRS\'ye geç yansıması'],
     ['Randevudan 24 saat önce SMS/IVR hatırlatma uygulanması', 'Gelmeyen hasta oranı yüksek branşlarda ek kontenjan kuralı tanımlanması', 'Bir sonraki ayın cetvellerinin en geç ayın 10\'una kadar MHRS\'de aktifleştirilmesi'],
     {resmi: 'Poliklinik hizmetlerinin etkinliği analiz edilmelidir.', kat: 'Ç'}),
-  sd(2, 'Görüntüleme Hizmetleri', 'scan', 'MR, BT ve USG istem sayılarının (poliklinik, acil, klinik) branş/hekim bazlı analizi; randevu ve sonuç/rapor verme süreleri.', 'Radyoloji Sorumlu Hekimi, Radyoloji Teknisyen Sorumlusu',
-    [gs('S02_G1', 'Acil Görüntüleme Raporlama Süresi', 'dk', 'down', 60, 15, 'Acil raporların toplam raporlama süresi (dk)', 'Acil rapor sayısı', {olcut: '2.7'}),
-     gs('S02_G2', 'Tekrarlanan Çekim Oranı', '%', 'down', 2, 1, 'Tekrarlanan çekim sayısı', 'Toplam çekim sayısı'),
-     gs('S02_G3', 'Kritik Bulgu Bildirim Uyum Oranı', '%', 'up', 95, 3, 'Süresinde bildirilen kritik bulgu', 'Toplam kritik bulgu')],
-    ['Raporlayan hekim sayısının iş yüküne göre yetersizliği', 'Cihaz/PACS kesintileri', 'Endikasyon dışı veya mükerrer tetkik istemleri'],
-    ['Acil raporlar için öncelikli iş listesi tanımlanması', 'İstem sayılarının branş/hekim bazlı karşılaştırmalı olarak hekimlerle paylaşılması', 'MR/BT/USG randevularının MHRS üzerinden verilmesi'],
+  sd(2, 'Görüntüleme Hizmetleri', 'scan', 'MR, BT ve USG istem sayılarının (poliklinik, acil, klinik) branş/hekim bazlı analizi; randevu ve sonuç/rapor verme gün süreleri, MHRS üzerinden randevu ve radyolog bazlı raporlama analizi.', 'Radyoloji Sorumlu Hekimi, Radyoloji Teknisyen Sorumlusu',
+    [gs('S02_G1', 'MR Randevu Verme Süresi', 'gün', 'down', 10, 5, 'Poliklinik MR istemlerinde istem–randevu arası toplam gün', 'Randevulu MR tetkik sayısı', {auto: 'gorRdv:MR', olcut: '2.4'}),
+     gs('S02_G2', 'BT Randevu Verme Süresi', 'gün', 'down', 5, 3, 'Poliklinik BT istemlerinde istem–randevu arası toplam gün', 'Randevulu BT tetkik sayısı', {auto: 'gorRdv:BT', olcut: '2.4'}),
+     gs('S02_G3', 'USG Randevu Verme Süresi', 'gün', 'down', 5, 3, 'Poliklinik USG istemlerinde istem–randevu arası toplam gün', 'Randevulu USG tetkik sayısı', {auto: 'gorRdv:USG', olcut: '2.4'}),
+     gs('S02_G4', 'MHRS Üzerinden Verilen Görüntüleme Randevu Oranı', '%', 'up', 80, 20, 'MHRS üzerinden verilen görüntüleme randevusu', 'Toplam görüntüleme randevusu', {auto: 'gorMhrs', olcut: '2.5'}),
+     gs('S02_G5', 'MR Sonuç/Rapor Verme Süresi', 'gün', 'down', 2, 1, 'Çekim–rapor onayı arası toplam gün (MR)', 'Raporlanan MR tetkik sayısı', {auto: 'gorRpr:MR', olcut: '2.7'}),
+     gs('S02_G6', 'BT Sonuç/Rapor Verme Süresi', 'gün', 'down', 1, 1, 'Çekim–rapor onayı arası toplam gün (BT)', 'Raporlanan BT tetkik sayısı', {auto: 'gorRpr:BT', olcut: '2.7'}),
+     gs('S02_G7', 'USG Sonuç/Rapor Verme Süresi', 'gün', 'down', 1, 0.5, 'Çekim–rapor onayı arası toplam gün (USG)', 'Raporlanan USG tetkik sayısı', {auto: 'gorRpr:USG', olcut: '2.7'})],
+    ['Cihaz kapasitesinin talebe göre yetersiz olması', 'Raporlayan hekim sayısının iş yüküne göre yetersizliği', 'Endikasyon dışı veya mükerrer tetkik istemleri', 'Randevuların MHRS dışında verilmesi', 'Cihaz/PACS kesintileri'],
+    ['İstem sayılarının branş/hekim bazlı karşılaştırmalı olarak hekimlerle paylaşılması', 'Modalite bazlı talep–kapasite analizine göre randevu cetvellerinin düzenlenmesi', 'MR/BT/USG randevularının MHRS üzerinden verilmesi', 'Radyolog bazlı raporlama süresinin haftalık izlenmesi', 'İki ayda bir başhekim başkanlığında randevu ve sonuç verme sürelerinin değerlendirilmesi'],
     {resmi: 'Görüntüleme hizmetleri etkinliği analiz edilmelidir.'}),
   sd(3, 'Laboratuvar Hizmetleri', 'flask-conical', 'Tetkik sayılarının branş/hekim bazlı analizi, test bazlı sonuç verme süreleri ve dış laboratuvar numune takibi.', 'Laboratuvar Sorumlu Hekimi, Laboratuvar Kalite Sorumlusu',
     [gs('S03_G1', 'Numune Ret Oranı', '%', 'down', 1, 0.5, 'Reddedilen numune sayısı', 'Toplam kabul edilen numune'),
@@ -831,7 +881,7 @@ const SDS_ESKI_STANDART = {
   22: {yeni: null, ad: 'Eğitim'}, 23: {yeni: 22, ad: 'Fatura'}, 24: {yeni: 26, ad: 'Evde Sağlık'}, 25: {yeni: 11, ad: 'Palyatif Bakım'},
   26: {yeni: null, ad: 'Fizik Tedavi'}, 27: {yeni: null, ad: 'Diş Sağlığı'}, 28: {yeni: 8, ad: 'Doğum Hizmetleri'}, 29: {yeni: 27, ad: 'Kurumsal Yönetim'}
 };
-const SDS_SURUM = 2;
+const SDS_SURUM = 3;
 const SDS_MAP = {}; const IND_MAP = {};
 SDS.forEach(s => { SDS_MAP[s.no] = s; s.g.forEach(g => { g.std = s.no; IND_MAP[g.id] = g; }); });
 const ALL_IND = SDS.flatMap(s => s.g);
@@ -876,8 +926,8 @@ function pill(st, metin){ return '<span class="pill ' + st + '">' + ic(DURUM_IKO
 
 /* ===================== 3. DURUM, KALICILIK VE KVKK MASKELEME ===================== */
 function defaultThr(){ return {sadakat: {hedef: 85, tol: 5, yon: 'up'}, mhrsDisi: {hedef: 40, tol: 5, yon: 'down'}, konsultasyon: {hedef: 40, tol: 5, yon: 'down'}, turnover: {hedef: 17, tol: 3, yon: 'down'}}; }
-function defaultSettings(){ return {kurum: 'Kurum adı tanımlanmadı', donem: defaultPeriod(), thr: defaultThr(), haricBrans: ['Acil', 'Anestezi', 'İş Yeri Hekimliği', 'Nefroloji'], minHacim: 30, maskele: true}; }
-function defaultState(){ return {app: 'HKPAS', surum: APP_SURUM, settings: defaultSettings(), data: {poli: [], acil: [], or: [], doc: []}, manual: {}, targets: {}, batches: [], mappings: {}, difs: [], n5k: [], difSeq: 0, n5kSeq: 0, tutanak: null, sdsSurum: SDS_SURUM, ver: 0}; }
+function defaultSettings(){ return {kurum: 'Kurum adı tanımlanmadı', donem: defaultPeriod(), thr: defaultThr(), haricBrans: ['Acil', 'Anestezi', 'İş Yeri Hekimliği', 'Nefroloji'], minHacim: 30, maskele: true, alg: defaultAlgAyar()}; }
+function defaultState(){ return {app: 'HKPAS', surum: APP_SURUM, settings: defaultSettings(), data: {poli: [], acil: [], or: [], gor: [], doc: []}, manual: {}, targets: {}, batches: [], mappings: {}, difs: [], n5k: [], alg: {}, toplanti: [], difSeq: 0, n5kSeq: 0, tutanak: null, sdsSurum: SDS_SURUM, ver: 0}; }
 let S = defaultState();
 let MASK = {seq: 0, byKey: {}, names: {}};
 let AI = {provider: 'gemini', endpoint: '', model: 'gemini-2.5-flash', key: ''};
@@ -962,11 +1012,13 @@ function kaldirilanGostergeTemizle(r){
 function sdsGocMetin(){
   const g = SDS_GOC;
   if (!g) return '';
+  const s02 = 'Standart 02 Görüntüleme Hizmetleri SDS değerlendirme algoritmasına göre yeniden düzenlendi' + (g.s02 ? '; eski 3 göstergenin ' + g.s02 + ' aylık değeri kaldırıldı' : '') + '.';
+  if (g.yalnizS02) return s02;
   const p = [];
   if (g.tasinan) p.push(g.tasinan + ' gösterge yeni numarasına taşındı');
   if (g.dusen) p.push(g.dusen + ' göstergenin resmî V2 setinde karşılığı olmadığı için değerleri gösterilmiyor');
   if (g.kayit) p.push(g.kayit + ' DİF/kök neden analizi kaydı yeni standarda bağlandı' + (g.eslesmeyen ? ' (' + g.eslesmeyen + ' kayıt eski standart adıyla korunuyor)' : ''));
-  return 'Standartlar resmî SDS-Hastane Versiyon 2 yapısına güncellendi' + (p.length ? ': ' + p.join('; ') : '') + '.';
+  return 'Standartlar resmî SDS-Hastane Versiyon 2 yapısına güncellendi' + (p.length ? ': ' + p.join('; ') : '') + '. ' + s02;
 }
 function hydrate(o){
   const d = defaultState();
@@ -980,12 +1032,17 @@ function hydrate(o){
   r.settings.thr = thr;
   if (!Array.isArray(r.settings.donem) || r.settings.donem.length !== 3 || !r.settings.donem.every(x => /^\d{4}-\d{2}$/.test(x))) r.settings.donem = defaultPeriod();
   if (!Array.isArray(r.settings.haricBrans)) r.settings.haricBrans = ds.haricBrans;
-  r.data = Object.assign({poli: [], acil: [], or: [], doc: []}, o.data || {});
-  ['poli', 'acil', 'or', 'doc'].forEach(k => { if (!Array.isArray(r.data[k])) r.data[k] = []; });
-  ['difs', 'n5k', 'batches'].forEach(k => { if (!Array.isArray(r[k])) r[k] = []; });
-  ['manual', 'targets', 'mappings'].forEach(k => { if (!r[k] || typeof r[k] !== 'object' || Array.isArray(r[k])) r[k] = {}; });
+  r.settings.alg = Object.assign(defaultAlgAyar(), (o.settings && o.settings.alg && typeof o.settings.alg === 'object') ? o.settings.alg : {});
+  if (!r.settings.alg.esik || typeof r.settings.alg.esik !== 'object' || Array.isArray(r.settings.alg.esik)) r.settings.alg.esik = {};
+  r.data = Object.assign({poli: [], acil: [], or: [], gor: [], doc: []}, o.data || {});
+  ['poli', 'acil', 'or', 'gor', 'doc'].forEach(k => { if (!Array.isArray(r.data[k])) r.data[k] = []; });
+  ['difs', 'n5k', 'batches', 'toplanti'].forEach(k => { if (!Array.isArray(r[k])) r[k] = []; });
+  ['manual', 'targets', 'mappings', 'alg'].forEach(k => { if (!r[k] || typeof r[k] !== 'object' || Array.isArray(r[k])) r[k] = {}; });
+  r.toplanti = r.toplanti.filter(t => t && typeof t === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(t.tarih || '') && /^\d{4}-\d{2}$/.test(t.donem || ''));
   r.difSeq = +r.difSeq || r.difs.length; r.n5kSeq = +r.n5kSeq || r.n5k.length;
-  if ((+o.sdsSurum || 1) < SDS_SURUM) sdsGoc(r);
+  const surum = +o.sdsSurum || 1;
+  if (surum < 2) sdsGoc(r);
+  if (surum < 3) sdsGoc3(r);
   kaldirilanGostergeTemizle(r);
   return r;
 }
@@ -1108,6 +1165,21 @@ const VERI_TURLERI = {
     {k: 'cikisZ', ad: 'Salondan Çıkış Saati', syn: ['salondan cikis', 'salondan cikis saati', 'hasta cikis saati', 'cikis saati', 'bitis']},
     {k: 'adet', ad: 'Ameliyat / Vaka Sayısı', syn: ['ameliyat sayisi', 'vaka sayisi', 'adet', 'sayi']}
   ]},
+  gor: {ad: 'Görüntüleme Tetkik Kayıtları', ikon: 'scan', aciklama: 'Tetkik bazlı MR/BT/USG istem, randevu, rapor ve raporlayan radyolog kayıtları (Standart 02).', alanlar: [
+    {k: 'ay', ad: 'İstem Tarihi / Ay', tarih: true, syn: ['istem tarihi', 'istek tarihi', 'tetkik istem tarihi', 'order tarihi', 'tarih', 'ay', 'donem']},
+    {k: 'kaynak', ad: 'İstem Yeri (Poliklinik / Acil / Klinik)', syn: ['istem yeri', 'isteyen birim', 'istem birimi', 'hasta turu', 'basvuru turu', 'hasta tipi', 'yatan ayaktan', 'kaynak', 'gelis sekli']},
+    {k: 'brans', ad: 'İsteyen Branş', syn: ['isteyen brans', 'istem yapan brans', 'isteyen bolum', 'isteyen klinik', 'brans', 'bolum']},
+    {k: 'hekim', ad: 'İsteyen Hekim', syn: ['isteyen hekim', 'istem yapan hekim', 'isteyen doktor', 'istem hekimi', 'hekim', 'doktor']},
+    {k: 'modalite', ad: 'Modalite (MR / BT / USG)', zorunlu: true, syn: ['modalite', 'tetkik turu', 'goruntuleme turu', 'cihaz turu', 'tetkik grubu', 'tetkik adi', 'tetkik', 'islem adi', 'hizmet adi']},
+    {k: 'adet', ad: 'Tetkik Sayısı', syn: ['tetkik sayisi', 'adet', 'miktar', 'sayi']},
+    {k: 'randevuTarihi', ad: 'Randevu / Çekim Tarihi', syn: ['randevu tarihi', 'cekim tarihi', 'islem tarihi', 'randevu gunu', 'cekim zamani']},
+    {k: 'randevuGun', ad: 'Randevu Verme Süresi (gün)', syn: ['randevu verme suresi', 'randevu suresi', 'randevu bekleme suresi', 'randevu gun', 'bekleme gun']},
+    {k: 'raporTarihi', ad: 'Sonuç / Rapor Tarihi', syn: ['rapor tarihi', 'sonuc tarihi', 'rapor onay tarihi', 'onay tarihi', 'raporlama tarihi']},
+    {k: 'raporGun', ad: 'Sonuç / Rapor Verme Süresi (gün)', syn: ['rapor verme suresi', 'sonuc verme suresi', 'raporlama suresi', 'rapor suresi']},
+    {k: 'radyolog', ad: 'Raporlayan Radyolog', syn: ['raporlayan radyolog', 'raporlayan hekim', 'raporlayan', 'radyolog', 'rapor hekimi', 'onaylayan hekim']},
+    {k: 'mhrs', ad: 'Randevu Kanalı (MHRS / diğer)', syn: ['randevu kanali', 'randevu kaynagi', 'randevu sekli', 'mhrs randevusu', 'mhrs']},
+    {k: 'protokol', ad: 'Protokol / İstem No', syn: ['protokol no', 'protokol', 'istem no', 'barkod', 'accession', 'kayit no']}
+  ]},
   ind: {ad: 'SDS Gösterge Verisi (Genel)', ikon: 'list-checks', aciklama: 'Herhangi bir SDS göstergesi için aylık pay/payda değerleri (29 standart).', alanlar: [
     {k: 'kod', ad: 'Gösterge Kodu veya Adı', zorunlu: true, syn: ['gosterge kodu', 'kod', 'gosterge', 'gosterge adi', 'indicator']},
     {k: 'ay', ad: 'Ay / Dönem', tarih: true, syn: ['ay', 'donem', 'tarih', 'month']},
@@ -1123,10 +1195,11 @@ const HARIC_NEDEN = {
   bozuk: 'Bozuk / sayısal olmayan değer',
   mantiksiz: 'Mantıksız değer (aralık dışı / tutarsız)',
   aySiz: 'Ay / tarih bilgisi çözümlenemedi',
-  farkliStandart: 'Seçilen standarda ait olmayan gösterge'
+  farkliStandart: 'Seçilen standarda ait olmayan gösterge',
+  modaliteDisi: 'MR / BT / USG dışı tetkik (direkt grafi, mamografi vb.)'
 };
-/* Standart seçimi: S01/S04/S05 kendi ham kayıt türlerini de kabul eder; diğer standartlar pay/payda gösterge verisi alır */
-const STD_OZEL_TUR = {1: 'poli', 4: 'acil', 5: 'or'};
+/* Standart seçimi: S01/S02/S04/S05 kendi ham kayıt türlerini de kabul eder; diğer standartlar pay/payda gösterge verisi alır */
+const STD_OZEL_TUR = {1: 'poli', 2: 'gor', 4: 'acil', 5: 'or'};
 function stdTurleri(no){
   if (!no) return Object.keys(VERI_TURLERI);
   return STD_OZEL_TUR[no] ? [STD_OZEL_TUR[no], 'ind'] : ['ind'];
@@ -1471,7 +1544,7 @@ function wzImport(){
 function deleteBatch(id){
   const B = S.batches.find(b => b.id === id); if (!B) return;
   if (!confirm('"' + B.dosya + '" yüklemesi ve bu yüklemeden gelen tüm kayıtlar silinecek. Devam edilsin mi?')) return;
-  ['poli', 'acil', 'or', 'doc'].forEach(k => { S.data[k] = S.data[k].filter(r => r.b !== id); });
+  ['poli', 'acil', 'or', 'gor', 'doc'].forEach(k => { S.data[k] = S.data[k].filter(r => r.b !== id); });
   Object.keys(S.manual).forEach(g => { Object.keys(S.manual[g]).forEach(a => { if (S.manual[g][a] && S.manual[g][a].b === id) delete S.manual[g][a]; }); });
   S.batches = S.batches.filter(b => b.id !== id);
   touch(); toast('Yükleme silindi.', 'ok'); renderYukleme(); updateNavBadges();
@@ -1710,11 +1783,11 @@ Object.assign(CHG, {
 });
 
 /* ===================== 7. ANALİZ MOTORU (toplam / toplam esaslı ağırlıklı ortalama) ===================== */
-function veriVar(){ return S.data.poli.length || S.data.acil.length || S.data.or.length || S.data.doc.length || Object.keys(S.manual).some(k => Object.keys(S.manual[k]).length); }
+function veriVar(){ return S.data.poli.length || S.data.acil.length || S.data.or.length || S.data.gor.length || S.data.doc.length || Object.keys(S.manual).some(k => Object.keys(S.manual[k]).length); }
 function trendAylari(){
   return memo('trendAylari', () => {
     const s = new Set(donem());
-    ['poli', 'acil', 'or', 'doc'].forEach(k => S.data[k].forEach(r => { if (r.ay) s.add(r.ay); }));
+    ['poli', 'acil', 'or', 'gor', 'doc'].forEach(k => S.data[k].forEach(r => { if (r.ay) s.add(r.ay); }));
     return Array.from(s).filter(x => /^\d{4}-\d{2}$/.test(x)).sort().slice(-12);
   });
 }
@@ -1838,7 +1911,7 @@ function autoVal(auto, ay){
       ALL_IND.forEach(g => { if (g.auto === 'kurumsal') return; const v = indMonth(g, ay); if (v) { n++; if (evalSt(v.v, getThr(g)) === 'ok') ok++; } });
       return n ? {pay: ok, payda: n} : null;
     }
-    default: return null;
+    default: return typeof auto === 'string' && auto.indexOf('gor') === 0 ? gorAutoVal(auto, ay) : null;
   }
 }
 function indMonth(g, ay){
@@ -1933,6 +2006,7 @@ function buildWatchlist(){
         L.push({tip: 'neden', kaynak: 'Ameliyathane – Tekrarlayan Neden', birim: o.key, gosterge: 'Tekrarlayan İptal/Erteleme Nedeni', auto: 'orIptal', indId: 'S05_G2', v: o.top, thr: {hedef: 0, tol: 9, yon: 'down'}, birimTip: 'vaka', hacim: o.top, hacimAd: 'iptal/erteleme', aylik: p.map(a => o.aylik[a] || 0), std: 5, key: 'or:ned:' + normTight(o.key), st, sapma: o.top, sev: o.top / 5, sinif: o.sinif});
       }
     });
+    gorWatch(L);
     ALL_IND.forEach(g => {
       const pv = indPeriod(g); if (!pv) return;
       const s = SDS_MAP[g.std];
@@ -1998,7 +2072,7 @@ function ruleInsights(){
 /* İyileştirme yol haritası (30/60/90 gün) */
 function buildRoadmap(){
   const W = buildWatchlist(); const kritik = W.filter(w => w.st === 'crit').slice(0, 6); const yakin = W.filter(w => w.st === 'warn').slice(0, 6);
-  const kbOf = it => (it.auto && KB_OZEL[it.auto]) || SDS_MAP[it.std].kb;
+  const kbOf = it => kbOzel(it.auto) || SDS_MAP[it.std].kb;
   const f1 = kritik.map(it => 'DİF başlat ve kök neden analizi yap: ' + it.gosterge + ' – ' + birimGoster(it) + ' (' + fmtVal(it.v, it.birimTip) + ')');
   const f2 = []; const seen = new Set();
   kritik.concat(yakin).forEach(it => { kbOf(it).faaliyet.slice(0, 2).forEach(f => { if (!seen.has(f)) { seen.add(f); f2.push(f + ' (' + it.gosterge + ')'); } }); });
@@ -2304,19 +2378,22 @@ function renderStandart(no){
     '<button class="btn sm" type="button" data-act="stdYukle" data-arg="' + no + '" title="Bu standart seçili olarak Veri Yükleme Merkezi\'ni açar">' + ic('upload') + 'Veri Yükle</button>' +
     '<button class="btn sm ' + (UI.esikDuzen ? 'primary' : '') + '" type="button" data-act="esikDuzen">' + ic('target') + (UI.esikDuzen ? 'Eşik düzenlemeyi bitir' : 'Eşikleri düzenle') + '</button>' +
     '<button class="btn sm" type="button" data-act="n5kStd" data-arg="' + no + '">' + ic('search') + 'Kök Neden Analizi</button><button class="btn navy sm" type="button" data-act="difStd" data-arg="' + no + '">' + ic('clipboard-plus') + 'DİF Başlat</button></div></div>';
-  h += '<div class="card"><div class="card-h"><h3>' + ic('table') + ' Göstergeler ve 3 Aylık Veri Girişi</h3><span class="sub">Pay / payda girin; değer, ağırlıklı dönem ortalaması ve sapma otomatik hesaplanır. <span class="tag">veri</span> etiketli hücreler yüklenen dosyalardan otomatik gelir.</span></div><div class="card-b" style="padding:0"><div class="tbl-wrap" style="border:0;border-radius:0"><table class="tbl" id="indTbl"><thead><tr><th style="min-width:230px">Gösterge</th><th>Hedef / Eşik</th>' + p.map(a => '<th class="c">' + monthLabel(a) + '</th>').join('') + '<th class="n">3 Aylık (ağırlıklı)</th><th>Durum</th><th>Trend</th><th class="no-print">İşlem</th></tr></thead><tbody>';
+  if (SDS_ALG[no]) h += algKartHtml(no);
+  h += '<div class="card' + (SDS_ALG[no] ? ' mt' : '') + '"><div class="card-h"><h3>' + ic('table') + ' Göstergeler ve 3 Aylık Veri Girişi</h3><span class="sub">Pay / payda girin; değer, ağırlıklı dönem ortalaması ve sapma otomatik hesaplanır. <span class="tag">veri</span> etiketli hücreler yüklenen dosyalardan otomatik gelir.</span></div><div class="card-b" style="padding:0"><div class="tbl-wrap" style="border:0;border-radius:0"><table class="tbl" id="indTbl"><thead><tr><th style="min-width:230px">Gösterge</th><th>Hedef / Eşik</th>' + p.map(a => '<th class="c">' + monthLabel(a) + '</th>').join('') + '<th class="n">3 Aylık (ağırlıklı)</th><th>Durum</th><th>Trend</th><th class="no-print">İşlem</th></tr></thead><tbody>';
   s.g.forEach(g => { h += indRowHtml(g); });
   h += '</tbody></table></div></div></div>';
   const sel = UI.stdInd[no] || s.g[0].id;
   h += '<div class="grid g3 mt">' + chartCard('chStd', ic('chart-column') + ' Gösterge Trendi', '', {cls: 'span2', box: 'h300', head: '<select class="sel sm" style="width:auto" data-chg="stdInd" data-arg="' + no + '" aria-label="Gösterge seçimi">' + s.g.map(g => '<option value="' + g.id + '"' + (g.id === sel ? ' selected' : '') + '>' + esc(g.ad) + '</option>').join('') + '</select>'});
   h += '<div class="card"><div class="card-h"><h3>' + ic('sparkles') + ' Otomatik Sapma Analizi</h3></div><div class="card-b" id="stdAnaliz">' + stdAnalizHtml(s) + '</div></div></div>';
   if (no === 1) h += stdPoliHtml();
+  if (no === 2) h += gorStdHtml();
   if (no === 4) h += stdAcilHtml();
   const difs = S.difs.filter(d => d.std === no), n5 = S.n5k.filter(n => n.std === no);
   h += '<div class="grid g2 mt"><div class="card"><div class="card-h"><h3>' + ic('clipboard-list') + ' Bağlı DİF Kayıtları</h3><span class="sub">' + difs.length + ' kayıt</span></div><div class="card-b">' + (difs.length ? difListMini(difs) : '<div class="small muted">Bu standart için DİF kaydı yok.</div>') + '</div></div>';
   h += '<div class="card"><div class="card-h"><h3>' + ic('search') + ' Kök Neden Analizleri</h3><span class="sub">' + n5.length + ' kayıt</span></div><div class="card-b">' + (n5.length ? n5.map(n => '<div class="insight"><div class="ic info">' + ic(KNA_YONTEM[knaYontem(n)].ikon) + '</div><div><h4>' + esc(n.no) + ' ' + knaTag(n) + ' ' + esc(kisalt(n.baslik, 80)) + '</h4><p>' + esc(kisalt(n.neden, 160)) + '</p><div class="row" style="margin-top:4px"><button class="btn xs" type="button" data-act="openN5k" data-arg="' + n.id + '">' + ic('pencil') + 'Aç</button></div></div></div>').join('') : '<div class="small muted">Bu standart için kök neden analizi yok.</div>') + '</div></div></div>';
   el.innerHTML = h; icons();
   drawStdChart(no);
+  if (no === 2) drawGorCharts();
   if (no === 4) drawAcilCharts();
 }
 function indRowHtml(g){
@@ -2842,6 +2919,7 @@ function itemForKey(key){
     const it = {tip: 'salon', kaynak: 'Ameliyathane – Salon', birim: o.sal, gosterge: 'Vaka Arası Süre', auto: 'orTurnover', indId: 'S05_G1', v: o.tovOrt, thr: thT, birimTip: 'dk', hacim: o.tovN, hacimAd: 'geçiş', aylik: p.map(a => { const x = orAgg('salon', [a]).get(o.sal); return x ? x.tovOrt : null; }), std: 5, key};
     it.st = evalSt(it.v, thT); it.sapma = sapmaVal(it.v, thT); it.sev = siddet(it.v, thT); return it;
   }
+  if (key.startsWith('gor:')) return gorItemForKey(key);
   if (key.startsWith('std:')) {
     const s = SDS_MAP[+key.slice(4)]; if (!s) return null;
     const gs2 = s.g.map(g => itemForKey('ind:' + g.id)).filter(x => x && isNum(x.v)).sort((a, b) => b.sev - a.sev);
@@ -2858,10 +2936,11 @@ function nasilDetay(it){
   if (it.auto === 'orTurnover') { const o = it.tip === 'salon' ? orAgg('salon').get(it.birim) : it.tip === 'brans' ? orAgg('brans').get(it.br) : orAgg('tum').get('tum'); if (o) return fmtInt(o.tovN) + ' vaka geçişinin %' + fmt(o.asimOran) + '\'inde süre hedefi aşmıştır.'; }
   if (it.tip === 'neden') { const enBr = Object.entries(it.brans || {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0] + ' (' + x[1] + ')').join(', '); return 'Neden 3 aylık dönemde ' + it.v + ' vakada iptal/ertelemeye yol açmıştır. En çok etkilenen branşlar: ' + (enBr || '–') + '. Sınıf: ' + (it.sinif || '–') + '.'; }
   if (it.auto === 'orIptal') { const o = it.tip === 'brans' ? orAgg('brans').get(it.br) : orAgg('tum').get('tum'); if (o) return fmtInt(o.plan) + ' planlı vakanın ' + fmtInt(o.ipt) + '\'i iptal, ' + fmtInt(o.ert) + '\'i ertelenmiştir.'; }
+  const gn = gorNasil(it); if (gn) return gn;
   return 'Gösterge payı/paydası: ' + fmtInt(it.hacim) + ' ' + (it.hacimAd || '') + ' üzerinden ağırlıklı hesaplanmıştır.';
 }
 function draft5N1K(it){
-  const p = donem(); const s = SDS_MAP[it.std] || SDS_MAP[27]; const kb = (it.auto && KB_OZEL[it.auto]) || s.kb;
+  const p = donem(); const s = SDS_MAP[it.std] || SDS_MAP[27]; const kb = kbOzel(it.auto) || s.kb;
   const sapAy = it.thr ? p.filter((a, i) => isNum(it.aylik[i]) && evalSt(it.aylik[i], it.thr) !== 'ok') : [];
   const tr = it.thr ? trendInfo(it.aylik, it.thr.yon, it.thr.tol) : {iyi: null};
   const bm = birimMaskeli(it);
@@ -2878,7 +2957,7 @@ function draft5N1K(it){
   return {baslik: it.gosterge + ' – ' + bm, ne, nerede, neZaman, nasil, neden, kim};
 }
 function draftDIF(it, n5){
-  const s = SDS_MAP[it.std] || SDS_MAP[27]; const kb = (it.auto && KB_OZEL[it.auto]) || s.kb; const p = donem();
+  const s = SDS_MAP[it.std] || SDS_MAP[27]; const kb = kbOzel(it.auto) || s.kb; const p = donem();
   const d0 = draft5N1K(it); const d5 = n5 || d0;
   const sapAy = it.thr ? p.filter((a, i) => isNum(it.aylik[i]) && evalSt(it.aylik[i], it.thr) !== 'ok').length : 0;
   const tr = it.thr ? trendInfo(it.aylik, it.thr.yon, it.thr.tol) : {iyi: null};
@@ -2908,10 +2987,11 @@ function etkinlikOneri(d){
 }
 function yeniDifNo(){ S.difSeq = (S.difSeq || 0) + 1; return 'DİF-' + new Date().getFullYear() + '-' + String(S.difSeq).padStart(3, '0'); }
 function yeniN5kNo(){ S.n5kSeq = (S.n5kSeq || 0) + 1; return 'KNA-' + new Date().getFullYear() + '-' + String(S.n5kSeq).padStart(3, '0'); }
-function bosDif(){ return {id: uid('dif'), no: '', olusturma: todayISO(), std: null, indId: null, srcKey: null, kaynakAd: 'Elle oluşturuldu', durum: 'Açık', baz: null, n5kId: null, termin: '', adim: {problem: '', kanit: '', analiz: '', sapma: '', risk: {olasilik: 0, siddet: 0, puan: 0, seviye: '', not: ''}, kokNeden: '', sorumlu: '', faaliyet: '', izlem: {plan: '', tarih: '', sonuc: 'Değerlendirilmedi', not: ''}}}; }
+function bosDif(){ return {id: uid('dif'), no: '', olusturma: todayISO(), std: null, indId: null, srcKey: null, kaynakAd: 'Elle oluşturuldu', durum: 'Açık', baz: null, n5kId: null, olcut: null, kapanis: null, termin: '', adim: {problem: '', kanit: '', analiz: '', sapma: '', risk: {olasilik: 0, siddet: 0, puan: 0, seviye: '', not: ''}, kokNeden: '', sorumlu: '', faaliyet: '', izlem: {plan: '', tarih: '', sonuc: 'Değerlendirilmedi', not: ''}}}; }
 function difFromItem(it, n5){
   const d = bosDif(); const dr = draftDIF(it, n5);
   d.std = it.std; d.indId = it.indId || null; d.srcKey = it.key; d.kaynakAd = it.kaynak + ' · ' + birimMaskeli(it);
+  d.olcut = it.olcut || (it.indId && IND_MAP[it.indId] && IND_MAP[it.indId].std === it.std ? IND_MAP[it.indId].olcut || null : null);
   d.baz = isNum(it.v) ? {v: it.v, birim: it.birimTip, tarih: todayISO()} : null;
   d.termin = dr.termin; delete dr.termin; d.adim = dr;
   if (n5 && n5.id) d.n5kId = n5.id;
@@ -2940,7 +3020,8 @@ function openDifForm(d, yeni){
   const n5Opts = '<option value="">— Kök neden analizi bağlantısı yok —</option>' + S.n5k.map(n => '<option value="' + n.id + '"' + (n.id === r.n5kId ? ' selected' : '') + '>' + esc(n.no + ' · ' + KNA_YONTEM[knaYontem(n)].ad + ' · ' + kisalt(n.baslik, 55)) + '</option>').join('');
   const ek = etkinlikOneri(r);
   const step = (i, inner, extraTitle) => '<div class="dif-step" id="dfs' + i + '"><div class="dif-num">' + i + '</div><div><div class="dif-title">' + DIF_ADIMLAR[i - 1] + (extraTitle || '') + '</div>' + inner + '</div></div>';
-  let b = '<div class="grid g4" style="margin-bottom:10px"><div><label class="lbl">DİF No</label><input class="inp" value="' + esc(r.no || '(kayıtta atanır)') + '" disabled></div><div><label class="lbl" for="df_std">İlgili SDS standardı</label><select class="sel" id="df_std">' + stdOpts + '</select>' + (r.eskiStandart && !r.std ? '<div class="xs muted" style="margin-top:3px">Önceki kayıt: ' + esc(r.eskiStandart) + '</div>' : '') + '</div><div><label class="lbl" for="df_durum">Durum</label><select class="sel" id="df_durum">' + ['Açık', 'İzlemde', 'Kapalı'].map(x => '<option' + (x === r.durum ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div><div><label class="lbl">Kaynak</label><div class="small" style="padding-top:6px">' + esc(r.kaynakAd || '–') + '</div></div></div>';
+  let b = '<div class="grid g4" style="margin-bottom:10px"><div><label class="lbl">DİF No</label><input class="inp" value="' + esc(r.no || '(kayıtta atanır)') + '" disabled></div><div><label class="lbl" for="df_std">İlgili SDS standardı</label><select class="sel" id="df_std" data-chg="dfStdOlcut">' + stdOpts + '</select>' + (r.eskiStandart && !r.std ? '<div class="xs muted" style="margin-top:3px">Önceki kayıt: ' + esc(r.eskiStandart) + '</div>' : '') + '</div><div><label class="lbl" for="df_durum">Durum</label><select class="sel" id="df_durum">' + ['Açık', 'İzlemde', 'Kapalı'].map(x => '<option' + (x === r.durum ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div><div><label class="lbl">Kaynak</label><div class="small" style="padding-top:6px">' + esc(r.kaynakAd || '–') + '</div></div></div>';
+  b += '<div id="df_olcutKutu">' + dfOlcutHtml(r.std, difOlcut(r) || '') + '</div>';
   b += '<div class="alert info" style="margin-bottom:6px">' + ic('shield') + '<div class="small">10 adımın tamamı zorunludur. Hekim bilgisi KVKK gereği anonim kodla yazılır; serbest metne gerçek ad yazmayın (dışa aktarımda otomatik maskelenir).</div></div>';
   b += step(1, '<textarea class="ta" id="df_problem" placeholder="Ne sorunu yaşanıyor? (ölçülebilir ifade)">' + esc(a.problem) + '</textarea>');
   b += step(2, '<textarea class="ta" id="df_kanit" placeholder="Veri kaynağı, dönem, aylık değerler">' + esc(a.kanit) + '</textarea>');
@@ -2973,6 +3054,7 @@ function dfRiskGuncelle(){
 function dfOku(){
   const r = FORM.rec; const v = id => { const e = $('#' + id); return e ? e.value.trim() : ''; };
   r.std = +v('df_std') || null; r.durum = v('df_durum') || 'Açık'; r.n5kId = v('df_n5k') || null; r.termin = v('df_termin');
+  r.olcut = v('df_olcut') || null;
   const o = +v('df_olas') || 0, s = +v('df_sid') || 0;
   r.adim = {problem: v('df_problem'), kanit: v('df_kanit'), analiz: v('df_analiz'), sapma: v('df_sapma'), risk: {olasilik: o, siddet: s, puan: o * s, seviye: riskSeviye(o * s).ad, not: v('df_riskNot')}, kokNeden: v('df_kok'), sorumlu: v('df_sorumlu'), faaliyet: v('df_faaliyet'), izlem: {plan: v('df_izlemPlan'), tarih: v('df_izlemTarih'), sonuc: v('df_etkinlik') || 'Değerlendirilmedi', not: v('df_izlemNot')}};
   return r;
@@ -2989,6 +3071,7 @@ function dfKaydet(){
   if (eksik.length) { toast('Zorunlu adımlar eksik: ' + eksik.join(', ') + (eksik.includes(10) && r.durum === 'Kapalı' ? ' (kapatmak için etkinlik sonucu seçilmeli)' : ''), 'warn', 7000); const el = $('#dfs' + eksik[0]); if (el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
   if (!r.no) r.no = yeniDifNo();
   r.guncelleme = new Date().toISOString();
+  if (r.durum === 'Kapalı') { if (!r.kapanis) r.kapanis = todayISO(); } else r.kapanis = null;
   const i = S.difs.findIndex(d => d.id === r.id);
   if (i >= 0) S.difs[i] = r; else S.difs.push(r);
   if (r.n5kId) { const n = S.n5k.find(x => x.id === r.n5kId); if (n) n.difId = r.id; }
@@ -3048,7 +3131,7 @@ function knaYontem(n){ return n && KNA_YONTEM[n.yontem] ? n.yontem : '5n1k'; }
 function knaTag(n){ const y = KNA_YONTEM[knaYontem(n)]; return '<span class="ytag" title="' + esc(y.uzun) + '">' + ic(y.ikon) + esc(y.ad) + '</span>'; }
 function knaKokMetin(n){ return '[' + n.no + ' · ' + KNA_YONTEM[knaYontem(n)].ad + '] ' + (n.neden || ''); }
 function knaItem(r){ return itemForKey(r.srcKey) || (r.std ? itemForKey('std:' + r.std) : null); }
-function knaKb(it){ const s = SDS_MAP[it.std] || SDS_MAP[27]; return (it.auto && KB_OZEL[it.auto]) || s.kb; }
+function knaKb(it){ const s = SDS_MAP[it.std] || SDS_MAP[27]; return kbOzel(it.auto) || s.kb; }
 function sapAySay(it){ return it && it.thr ? donem().filter((a, i) => isNum(it.aylik[i]) && evalSt(it.aylik[i], it.thr) !== 'ok').length : 0; }
 function noktasiz(t){ return String(t || '').trim().replace(/[.;]+$/, ''); }
 
@@ -3079,6 +3162,9 @@ function paretoVeri(it){
   } else if (it.auto === 'orTurnover') {
     baslik = 'Hedefi aşan vaka geçişi – salon dağılımı';
     L = Array.from(orAgg('salon', null, it.tip === 'brans' ? {brans: it.br} : null).values()).map(o => ({neden: o.key, sayi: o.tovAsim}));
+  } else if (String(it.auto || '').indexOf('gor') === 0) {
+    const g = gorPareto(it); if (!g) return null;
+    baslik = g.baslik; L = g.L;
   } else return null;
   L = L.filter(x => x.neden && x.sayi > 0).sort((a, b) => b.sayi - a.sayi);
   if (L.length > 12) { const d = L.slice(11).reduce((t, x) => t + x.sayi, 0); L = L.slice(0, 11).concat([{neden: 'Diğer (' + (L.length - 11) + ' kalem)', sayi: d}]); }
@@ -3512,7 +3598,7 @@ function aiOnay(){
   return ok;
 }
 function aiBaglam(it, r){
-  const kb = it ? ((it.auto && KB_OZEL[it.auto]) || SDS_MAP[it.std].kb) : null;
+  const kb = it ? (kbOzel(it.auto) || SDS_MAP[it.std].kb) : null;
   return {donem: donemMetin(), standart: it ? SDS_MAP[it.std].kod + ' ' + SDS_MAP[it.std].ad : (r.std ? SDS_MAP[r.std].kod + ' ' + SDS_MAP[r.std].ad : (r.eskiStandart || '')), gosterge: it ? it.gosterge : '', birim: it ? birimMaskeli(it) : '', gerceklesen: it ? fmtU(it.v, it.birimTip) : '', hedef: it && it.thr ? hedefMetin(it.thr, it.birimTip) : '', durum: it ? DURUM_AD[it.st] || '' : '', aylik: it ? donem().map((a, i) => monthLabel(a) + ': ' + fmtU(it.aylik[i], it.birimTip)) : [], hacim: it ? fmtInt(it.hacim) + ' ' + (it.hacimAd || '') : '', veriDetay: it ? nasilDetay(it) : '', rehberNedenleri: kb ? kb.neden : [], rehberFaaliyetleri: kb ? kb.faaliyet : [], mevcutTaslak: r};
 }
 async function n5AI(){
@@ -3677,7 +3763,7 @@ function tutanakModel(){
   const nA = S.difs.filter(d => d.durum === 'Açık').length, nI = S.difs.filter(d => d.durum === 'İzlemde').length, nK = S.difs.filter(d => d.durum === 'Kapalı').length;
   M.bolumler.push({baslik: '3. Dönem KPI Özet Tablosu', bloklar: [{tbl: {head: ['Gösterge', ...p.map(a => monthLabel(a)), '3 aylık (ağırlıklı)', 'Hedef', 'Durum'], rows: kpi}}, {p: 'DİF kayıtları: ' + S.difs.length + ' (Açık ' + nA + ', İzlemde ' + nI + ', Kapalı ' + nK + '). Oranlar basit ortalama yerine toplam pay / toplam payda üzerinden ağırlıklı hesaplanmıştır.'}], grafik: 'trend'});
   const sap = ALL_IND.map(g => ({g, pv: indPeriod(g)})).filter(x => x.pv && evalSt(x.pv.v, getThr(x.g)) !== 'ok').sort((a, b) => siddet(b.pv.v, getThr(b.g)) - siddet(a.pv.v, getThr(a.g)));
-  M.bolumler.push({baslik: '4. SDS Gösterge Hedef Sapmaları', bloklar: sap.length ? [{tbl: {head: ['Standart', 'Gösterge', 'Gerçekleşen', 'Hedef', 'Sapma', 'Durum', 'Dönem içi eğilim'], rows: sap.map(x => { const thr = getThr(x.g); const st = evalSt(x.pv.v, thr); const tr = trendInfo(donem().map(a => (indMonth(x.g, a) || {}).v), thr.yon, thr.tol); return [SDS_MAP[x.g.std].kod + ' ' + SDS_MAP[x.g.std].ad, x.g.ad, {t: fmtVal(x.pv.v, x.g.birim), st}, hedefMetin(thr, x.g.birim), fmtDelta(x.pv.v - thr.hedef, x.g.birim), {t: DURUM_AD[st], st}, tr.iyi === null ? 'Stabil' : tr.iyi ? 'İyileşme' : 'Kötüleşme']; })}}] : [{p: 'Dönemde hedef dışı SDS göstergesi bulunmamaktadır.'}]});
+  M.bolumler.push({baslik: '4. SDS Gösterge Hedef Sapmaları', bloklar: (sap.length ? [{tbl: {head: ['Standart', 'Gösterge', 'Gerçekleşen', 'Hedef', 'Sapma', 'Durum', 'Dönem içi eğilim'], rows: sap.map(x => { const thr = getThr(x.g); const st = evalSt(x.pv.v, thr); const tr = trendInfo(donem().map(a => (indMonth(x.g, a) || {}).v), thr.yon, thr.tol); return [SDS_MAP[x.g.std].kod + ' ' + SDS_MAP[x.g.std].ad, x.g.ad, {t: fmtVal(x.pv.v, x.g.birim), st}, hedefMetin(thr, x.g.birim), fmtDelta(x.pv.v - thr.hedef, x.g.birim), {t: DURUM_AD[st], st}, tr.iyi === null ? 'Stabil' : tr.iyi ? 'İyileşme' : 'Kötüleşme']; })}}] : [{p: 'Dönemde hedef dışı SDS göstergesi bulunmamaktadır.'}]).concat(algTutanakBloklar())});
   const W = buildWatchlist();
   M.bolumler.push({baslik: '5. İzlem Listesi Özeti', bloklar: [{p: 'Toplam ' + W.length + ' izlem kaydı: ' + W.filter(w => w.st === 'crit').length + ' kritik sapma, ' + W.filter(w => w.st === 'warn').length + ' yakın izlem. Minimum hacim eşiği: ' + S.settings.minHacim + '.'}, {tbl: {head: ['Öncelik', 'Kaynak', 'Birim', 'Gösterge', 'Gerçekleşen', 'Hedef', 'DİF'], rows: W.slice(0, 20).map(w => { const d = difForKey(w.key); return [{t: w.st === 'crit' ? 'Kritik' : 'Yakın izlem', st: w.st}, w.kaynak, exportBirim(w), w.gosterge, fmtU(w.v, w.birimTip), w.tip === 'neden' ? '3/3 ay tekrar' : hedefMetin(w.thr, w.birimTip), d ? d.no + ' (' + d.durum + ')' : '—']; })}}]});
   const orB = [];
@@ -3825,7 +3911,7 @@ async function iceAktar(file){
       o = JSON.parse(m[1]);
     } else o = JSON.parse(txt);
     if (!o || o.app !== 'HKPAS') throw new Error('Dosya bir HKPAS yedeği değil');
-    const ozet = (o.data ? ['poli', 'acil', 'or', 'doc'].map(k => (o.data[k] || []).length).reduce((a, b) => a + b, 0) : 0) + ' kayıt, ' + (o.difs || []).length + ' DİF, ' + (o.n5k || []).length + ' kök neden analizi';
+    const ozet = (o.data ? ['poli', 'acil', 'or', 'gor', 'doc'].map(k => (o.data[k] || []).length).reduce((a, b) => a + b, 0) : 0) + ' kayıt, ' + (o.difs || []).length + ' DİF, ' + (o.n5k || []).length + ' kök neden analizi';
     if (!confirm('Yedek içeriği: ' + ozet + (o.yedekTarihi ? ' (yedek tarihi ' + fmtDate(o.yedekTarihi.slice(0, 10)) + ')' : '') + '.\n\nMevcut tüm veriler, eşleştirme ayarları ve DİF kayıtları bu yedekle DEĞİŞTİRİLECEK. Devam edilsin mi?')) return;
     const mt = o.maskTablosu; delete o.maskTablosu;
     SDS_GOC = null;
@@ -3994,7 +4080,7 @@ function demoVeriUret(){
   let neg = 0; for (let i = 30; i < ors.length && neg < 3; i += 211) { if (ors[i][4] === 'Yapıldı' && ors[i - 1][4] === 'Yapıldı' && ors[i][1] === ors[i - 1][1] && ors[i][0] === ors[i - 1][0]) { const [hh, mm] = ors[i - 1][7].split(':').map(Number); const x = hh * 60 + mm - 12; ors[i][6] = pad2(Math.floor(x / 60)) + ':' + pad2(x % 60); neg++; } }
   for (let i = 0; i < 3; i++) ors.push(ors[50 + i * 333].slice());
   ors.push([ors[10][0], '2', '', yeniAd('Op. Dr.'), 'Yapıldı', '', '13:00', '14:10']);
-  return {polH, polDosyalar, acilH, acil, orH, ors};
+  return Object.assign({polH, polDosyalar, acilH, acil, orH, ors}, demoGorUret(p, hek, BR, R, rn, ri, pick, wpick, yeniAd));
 }
 function demoGosterge(){
   const R = mulberry32(777); const rn = () => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
@@ -4045,15 +4131,18 @@ function demoYukle(){
     importRows('acil', 'Acil_Servis_Basvuru_3Ay.xlsx', 'Basvurular', D.acilH, D.acil, map, 'sutun', null);
     m = autoMap('or', D.orH); map = {}; Object.keys(m).forEach(k => map[k] = m[k].col);
     importRows('or', 'Ameliyathane_Vaka_Listesi_3Ay.xlsx', 'Vakalar', D.orH, D.ors, map, 'sutun', null);
+    m = autoMap('gor', D.gorH); map = {}; Object.keys(m).forEach(k => map[k] = m[k].col);
+    importRows('gor', 'Goruntuleme_Tetkik_Listesi_3Ay.xlsx', 'Tetkikler', D.gorH, D.gor, map, 'sutun', null);
     DX.metin = ornekBelgeMetni(); DX.dosya = 'Gunubirlik_Cerrahi_Faaliyet_Raporu.pdf'; DX.defAy = null; DX.uyari = ''; parseDocText(DX.metin);
     docAktar(true);
     demoGosterge();
     S.tutanak = defaultTutanak();
     CACHE.clear();
     demoKayitlar();
+    demoGorKayitlar();
     S.tutanak.kararlar = kararOneri();
     touch(); saveNow(); wzReset();
-    toast('3 aylık örnek veri yüklendi: poliklinik, acil, ameliyathane, belge ayıklama, 29 standart göstergesi, DİF kayıtları ve beş farklı yöntemle kök neden analizleri.', 'ok', 6500);
+    toast('3 aylık örnek veri yüklendi: poliklinik, görüntüleme, acil, ameliyathane, belge ayıklama, 29 standart göstergesi, DİF kayıtları ve beş farklı yöntemle kök neden analizleri.', 'ok', 6500);
     go('dashboard');
   } catch (e) { console.error(e); toast('Örnek veri yüklenemedi: ' + e.message, 'crit', 9000); }
 }
@@ -4081,6 +4170,735 @@ function demoKayitlar(){
   if (itP && paretoVeri(itP)) { const p = n5kFromItem(itP, 'pareto'); p.no = yeniN5kNo(); p.tarih = addDays(bugun, -4); S.n5k.push(p); }
 }
 
+/* ===================== 22A. SDS DEĞERLENDİRME ALGORİTMASI VE GÖRÜNTÜLEME (STANDART 02) ===================== */
+/* Kaynak: SDS-Hastane Algoritması (güncellenmiş puanlandırma ve DİF oranı hesaplama yöntemi).
+   Her ölçüt EVET/HAYIR sorularıyla, DİF kapatılma oranı veya örneklem oranıyla K / KK / KM olarak değerlendirilir. */
+const ALG_SONUC = {K: 'Karşılanıyor (K)', KK: 'Kısmen Karşılanıyor (KK)', KM: 'Karşılanmıyor (KM)', DD: 'Değerlendirme dışı', EK: 'Değerlendirme tamamlanmadı'};
+const ALG_SONUC_ST = {K: 'ok', KK: 'warn', KM: 'crit', DD: 'yok', EK: 'yok'};
+const ALG_KURAL_ILK2 = 'Değerlendirme ölçütünün ilk iki sorusundan biri hayır ise ölçüt karşılanmıyordur.';
+function algDifSorulari(analiz){
+  return [
+    {t: analiz, rol: 'zorunlu', ip: 'analiz'},
+    {t: 'Analiz sonuçlarını değerlendirmek üzere ilgili birim sorumlularının katılımıyla bir toplantı yapılmış mı?', rol: 'zorunlu', ip: 'toplanti'},
+    {t: 'Uygunsuzluk tespit edilmiş mi?', rol: 'uygunsuzluk', ip: 'uygunsuzluk'},
+    {t: 'Uygunsuzluk tespit edilmiş ise ilgili alanlarda düzeltici ve iyileştirici faaliyetler (DİF) başlatılmış mı?', rol: 'dif', ip: 'dif'}
+  ];
+}
+const SDS_ALG = {
+  2: {puan: 10, olcutler: [
+    {no: '2.1', puan: 1, kisa: 'Poliklinik görüntüleme istemleri', t: 'Polikliniklerden istenen görüntüleme (MR, BT, USG) tetkik sayıları branş ve hekim bazlı analiz edilmelidir.', sorular: algDifSorulari('Polikliniklerden istenen görüntüleme (MR, BT, USG) tetkik sayıları branş ve hekim bazlı analiz edilmiş mi?'), kural: ALG_KURAL_ILK2, metrik: 'dif', veri: 'istem:P', sekme: 'istem'},
+    {no: '2.2', puan: 1, kisa: 'Acil servis görüntüleme istemleri', t: 'Acil servisten istenen görüntüleme (MR, BT, USG) tetkik sayıları branş ve hekim bazlı analiz edilmelidir.', sorular: algDifSorulari('Acil servisten istenen görüntüleme (MR, BT, USG) tetkik sayıları branş ve hekim bazlı analiz edilmiş mi?'), kural: ALG_KURAL_ILK2, metrik: 'dif', veri: 'istem:A', sekme: 'istem'},
+    {no: '2.3', puan: 1, kisa: 'Klinik görüntüleme istemleri', t: 'Kliniklerden istenen görüntüleme (MR, BT, USG) tetkik sayıları branş ve hekim bazlı analiz edilmelidir.', sorular: algDifSorulari('Kliniklerden istenen görüntüleme (MR, BT, USG) tetkik sayıları branş ve hekim bazlı analiz edilmiş mi?'), kural: ALG_KURAL_ILK2, metrik: 'dif', veri: 'istem:K', sekme: 'istem'},
+    {no: '2.4', puan: 2, kisa: 'Randevu verme gün süreleri', t: 'Görüntüleme (MR, BT, USG) randevu verme gün süreleri analiz edilmelidir.', sorular: algDifSorulari('Görüntüleme (MR, BT, USG) randevu verme gün süreleri analiz edilmiş mi?'), kural: ALG_KURAL_ILK2, metrik: 'dif', veri: 'randevu', sekme: 'sure'},
+    {no: '2.5', puan: 2, kisa: 'MHRS üzerinden randevu', t: 'Görüntüleme (MR, BT, USG) randevuları MHRS üzerinden verilmelidir.', sorular: [{t: 'Görüntüleme (MR, BT, USG) randevuları MHRS üzerinden verilmiş mi?', rol: 'zorunlu', ip: 'mhrs'}], kural: 'Değerlendirme sorusu hayır ise değerlendirme ölçütü karşılanmıyordur.', not: 'Değerlendiriciler tarafından randomize seçilen farklı görüntüleme randevusu üzerinden her birinin MHRS (Merkezi Hekim Randevu Sistemi) üzerinden verilmiş olup olmadığı kontrol edilir.', metrik: 'orn', metrikAd: 'MHRS Üzerinden Verilen Görüntüleme Randevu Oranı (%)', formul: 'MHRS üzerinden verilen randomize randevu sayısı / Toplam incelenen randomize randevu sayısı × 100', alanAd: ['İncelenen randomize randevu', 'MHRS üzerinden verilen'], veri: 'mhrs', sekme: 'sure'},
+    {no: '2.6', puan: 1, kisa: 'Radyolog bazlı raporlama sayıları', t: 'Sağlık tesisinde görev yapan radyoloji uzmanlarının raporladığı (hizmet alımı dahil) görüntüleme (MR, BT, USG) tetkik sayıları her bir görüntüleme için hekim bazlı analiz edilmelidir.', sorular: algDifSorulari('Sağlık tesisinde görev yapan radyoloji uzmanlarının raporladığı (hizmet alımı dahil) görüntüleme (MR, BT, USG) tetkik sayıları her bir görüntüleme için hekim bazlı analiz yapılmış mı?'), kural: ALG_KURAL_ILK2, metrik: 'dif', veri: 'rad', sekme: 'rad'},
+    {no: '2.7', puan: 1, kisa: 'Sonuç/rapor verme gün süreleri', t: 'Görüntüleme (MR, BT, USG) sonuç/rapor verme gün süreleri analiz edilmelidir.', sorular: algDifSorulari('Görüntüleme (MR, BT, USG) sonuç/rapor verme gün süreleri analiz edilmiş mi?'), kural: ALG_KURAL_ILK2, metrik: 'dif', veri: 'rapor', sekme: 'sure'},
+    {no: '2.8', puan: 1, kisa: 'Başhekim değerlendirme toplantısı (iki ayda bir)', t: 'Başhekim başkanlığında ilgili yönetici ve sorumluların katılımı ile görüntüleme hizmetleri randevu ve sonuç verme süreleri iki ayda bir, sonraki ayın ilk 7 günü içerisinde önceki iki aya ait veriler analiz edilerek değerlendirilmelidir. Gerekli hallerde iyileştirme çalışması başlatılmalıdır.', sorular: [
+      {t: 'Başhekim, ilgili yöneticiler ve sorumluların katılımıyla toplantılar yapılmış mı?', rol: 'zorunlu', ip: 'bashekim'},
+      {t: 'Sonraki ayın ilk 7 günü içinde, önceki 2 aya ait veriler analiz edilmiş mi?', rol: 'zorunlu', ip: 'bashekim7'},
+      {t: 'Analiz sonucuna göre uygunsuzluk tespit edilmiş mi?', rol: 'uygunsuzluk', ip: 'uygunsuzluk'},
+      {t: 'Analiz sonuçlarına göre gerekli görülen alanlarda düzeltici ve iyileştirici faaliyetler (DİF) başlatılmış mı?', rol: 'dif', ip: 'dif'}],
+      kural: 'Değerlendirme ölçütünün en az bir sorusu hayır ise ölçüt karşılanmıyordur; uygunsuzluk tespit edilmişse son soru (DİF) hayır ise ölçüt karşılanmıyordur.', metrik: 'yok', veri: 'bashekim', sekme: 'toplanti'}
+  ]}
+};
+const ALG_OLCUT = {};
+Object.keys(SDS_ALG).forEach(no => SDS_ALG[no].olcutler.forEach(o => { o.std = +no; ALG_OLCUT[o.no] = o; }));
+function defaultAlgAyar(){ return {difYontem: 'onceki', kkKatsayi: 0.5, yatak: null, istemEsik: 50, istemMin: 20, esik: {}}; }
+function algAyar(){ if (!S.settings.alg) S.settings.alg = defaultAlgAyar(); return S.settings.alg; }
+function algEsik(o){ const e = algAyar().esik[o.no] || {}; return {k: isNum(e.k) ? e.k : 80, kk: isNum(e.kk) ? e.kk : 60}; }
+function kbOzel(a){ return a ? (KB_OZEL[a] || KB_OZEL[String(a).split(':')[0]] || null) : null; }
+
+/* İki aylık değerlendirme periyotları: Ocak–Şubat, Mart–Nisan, …, Kasım–Aralık */
+function ayKaydir(ym, n){ const y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + n; const yy = y + Math.floor(m / 12), mm = ((m % 12) + 12) % 12; return yy + '-' + pad2(mm + 1); }
+function ikiAyBas(ym){ const m = +ym.slice(5, 7); return m % 2 === 1 ? ym : ayKaydir(ym, -1); }
+function ikiAyAylar(key){ return [key, ayKaydir(key, 1)]; }
+function ikiAyOnceki(key){ return ayKaydir(key, -2); }
+function ikiAyMetin(key){ const b = ayKaydir(key, 1); return AY_ADLARI[+key.slice(5, 7) - 1] + '–' + AY_ADLARI[+b.slice(5, 7) - 1] + ' ' + b.slice(0, 4); }
+function algVarsayilanDonem(){ const son = donem()[2]; const bas = ikiAyBas(son); return bas === son ? ikiAyOnceki(bas) : bas; }
+function algDonem(){ if (!UI.algDonem || !/^\d{4}-\d{2}$/.test(UI.algDonem)) UI.algDonem = algVarsayilanDonem(); return UI.algDonem; }
+function algDonemSecenek(){
+  const son = ikiAyBas(isoDate(new Date()).slice(0, 7)); const L = [];
+  for (let i = 0; i < 9; i++) L.push(ayKaydir(son, -2 * i));
+  const k = algDonem(); if (!L.includes(k)) L.push(k);
+  return L.sort().reverse();
+}
+function gunFark(a, b){ const x = a.split('-').map(Number), y = b.split('-').map(Number); return Math.round((Date.UTC(y[0], y[1] - 1, y[2]) - Date.UTC(x[0], x[1] - 1, x[2])) / 864e5); }
+function algKayit(key, no, olustur){
+  if (!S.alg[key]) { if (!olustur) return {}; S.alg[key] = {}; }
+  if (!S.alg[key][no]) { if (!olustur) return {}; S.alg[key][no] = {c: []}; }
+  return S.alg[key][no];
+}
+function difOlcut(d){
+  if (d.olcut) return d.olcut;
+  const g = d.indId ? IND_MAP[d.indId] : null;
+  return g && g.olcut && (!d.std || g.std === d.std) ? g.olcut : null;
+}
+/* DİF kapatılma oranı: güncel algoritmada bir önceki iki aylık periyotta açılan DİF'ler esas alınır */
+function algDifOran(o, key){
+  const yon = algAyar().difYontem === 'ayni' ? 'ayni' : 'onceki';
+  const ref = yon === 'onceki' ? ikiAyOnceki(key) : key; const ms = ikiAyAylar(ref);
+  const D = S.difs.filter(d => d.std === o.std && difOlcut(d) === o.no && ms.includes(String(d.olusturma || '').slice(0, 7)));
+  const devreden = S.difs.filter(d => d.std === o.std && difOlcut(d) === o.no && d.durum !== 'Kapalı' && String(d.olusturma || '').slice(0, 7) < ms[0]).length;
+  const r = algKayit(key, o.no); const el = r.difEl || {};
+  const elle = isNum(el.acilan) && isNum(el.kapanan);
+  const acilan = elle ? el.acilan : D.length, kapanan = elle ? Math.min(el.kapanan, el.acilan) : D.filter(d => d.durum === 'Kapalı').length;
+  return {yon, ref, acilan, kapanan, oran: acilan > 0 ? kapanan / acilan * 100 : null, elle, devreden, kayit: D.map(d => d.no)};
+}
+function algBant(v, e){ return v >= e.k - 1e-9 ? 'K' : v >= e.kk - 1e-9 ? 'KK' : 'KM'; }
+/* Bir ölçütün değerlendirilmesi */
+function algDegerlendir(o, key){
+  const r = algKayit(key, o.no); const c = r.c || [];
+  const not = []; let sonuc = null, eksik = false, uygYok = false;
+  o.sorular.forEach((q, i) => {
+    if (q.rol !== 'zorunlu' || sonuc) return;
+    if (c[i] === false) { sonuc = 'KM'; not.push((i + 1) + '. soru HAYIR (' + (o.sorular.filter(x => x.rol === 'zorunlu').length > 2 ? 'sorulardan biri hayır' : 'zorunlu soru') + ').'); }
+    else if (c[i] !== true) eksik = true;
+  });
+  const ui = o.sorular.findIndex(q => q.rol === 'uygunsuzluk'), di = o.sorular.findIndex(q => q.rol === 'dif');
+  if (!sonuc && ui >= 0) {
+    if (c[ui] === false) uygYok = true;
+    else if (c[ui] === true && di >= 0) { if (c[di] === false) { sonuc = 'KM'; not.push('Uygunsuzluk tespit edildiği hâlde DİF başlatılmamış.'); } else if (c[di] !== true) eksik = true; }
+    else if (c[ui] !== true) eksik = true;
+  }
+  let m = null; const e = algEsik(o);
+  if (o.metrik === 'dif') m = algDifOran(o, key);
+  else if (o.metrik === 'orn') { const x = r.orn || {}; m = {n: x.n, e: x.e, oran: isNum(x.n) && x.n > 0 && isNum(x.e) ? Math.min(x.e, x.n) / x.n * 100 : null}; }
+  if (!sonuc && !eksik) {
+    if (o.metrik === 'dif') {
+      if (m.acilan > 0) { sonuc = algBant(m.oran, e); not.push('DİF kapatılma oranı %' + fmt(m.oran) + ' (' + m.kapanan + '/' + m.acilan + ', ' + ikiAyMetin(m.ref) + ' döneminde açılan DİF\'ler' + (m.elle ? ', elle girilen' : '') + ').'); }
+      else { sonuc = 'K'; not.push(uygYok ? 'Uygunsuzluk tespit edilmedi ve DİF açılmadı; ölçüt karşılanıyor kabul edilir.' : ikiAyMetin(m.ref) + ' döneminde bu ölçüte bağlı açılmış DİF yok; kapatılma oranı hesaplanacak kayıt bulunmadı.'); }
+    } else if (o.metrik === 'orn') {
+      if (isNum(m.oran)) { sonuc = algBant(m.oran, e); not.push('Örneklem oranı %' + fmt(m.oran) + ' (' + fmtInt(Math.min(m.e, m.n)) + '/' + fmtInt(m.n) + ').'); }
+      else { eksik = true; not.push('Randomize örneklem sayıları girilmedi.'); }
+    } else { sonuc = 'K'; if (uygYok) not.push('Uygunsuzluk tespit edilmedi.'); }
+  }
+  const oto = sonuc || 'EK';
+  const elle = ['K', 'KK', 'KM', 'DD'].includes(r.karar) ? r.karar : '';
+  const son = elle || oto;
+  const kk = isNum(algAyar().kkKatsayi) ? algAyar().kkKatsayi : 0.5;
+  const puan = son === 'K' ? o.puan : son === 'KK' ? o.puan * kk : son === 'DD' ? null : 0;
+  if (eksik && !elle) not.push('Yanıtlanmamış soru var.');
+  return {o, c, oto, elle, son, puan, m, e, not, uygYok, ui, di};
+}
+function algStdDegerlendir(std, key){
+  const A = SDS_ALG[std]; const L = A.olcutler.map(o => algDegerlendir(o, key));
+  const deg = L.filter(x => x.son !== 'DD');
+  const max = sumBy(deg, x => x.o.puan); const al = sumBy(deg, x => x.puan);
+  const say = {K: 0, KK: 0, KM: 0, EK: 0, DD: 0}; L.forEach(x => { say[x.son]++; });
+  let karar = 'EK';
+  if (!say.EK && deg.length) { if (say.KM) karar = 'KM'; else if (!say.KK) karar = 'K'; else if (!say.K) karar = 'KK'; else karar = say.K >= say.KK ? 'K' : 'KK'; }
+  return {L, max, al, puan10: max ? al / max * A.puan : null, say, karar};
+}
+/* Soru ipuçları: yüklenen veriler, toplantı kayıtları ve DİF kayıtlarından öneri */
+function algIpucu(o, q, key){
+  const ms = ikiAyAylar(key); const g = S.data.gor;
+  const ver = pred => g.reduce((t, r) => t + (ms.includes(r.ay) && pred(r) ? r.n : 0), 0);
+  const indDurum = ids => { const L = ids.map(id => indPeriod(IND_MAP[id], ms)).map((pv, i) => pv ? evalSt(pv.v, getThr(IND_MAP[ids[i]])) : null).filter(Boolean); return L; };
+  switch (q.ip) {
+    case 'analiz': {
+      if (o.veri.indexOf('istem:') === 0) { const k = o.veri.slice(6); const n = ver(r => r.k === k); return n ? {v: true, t: GOR_KAYNAK[k] + ' istem verisi yüklü (' + fmtInt(n) + ' tetkik); analiz tablosu hazır.'} : {v: null, t: ikiAyMetin(key) + ' için ' + GOR_KAYNAK[k].toLowerCase() + ' istem verisi yok.'}; }
+      if (o.veri === 'randevu') { const L = indDurum(['S02_G1', 'S02_G2', 'S02_G3']); return L.length ? {v: true, t: 'Randevu verme süreleri ' + L.length + ' modalite için hesaplandı.'} : {v: null, t: 'Randevu süresi verisi yok.'}; }
+      if (o.veri === 'rapor') { const L = indDurum(['S02_G5', 'S02_G6', 'S02_G7']); return L.length ? {v: true, t: 'Rapor verme süreleri ' + L.length + ' modalite için hesaplandı.'} : {v: null, t: 'Rapor süresi verisi yok.'}; }
+      if (o.veri === 'rad') { const n = ver(r => !!r.rd); return n ? {v: true, t: 'Radyolog bazlı ' + fmtInt(n) + ' rapor verisi yüklü.'} : {v: null, t: 'Raporlayan radyolog verisi yok.'}; }
+      return {v: null, t: ''};
+    }
+    case 'toplanti': { const t = S.toplanti.filter(x => x.std === o.std && x.donem === key && (!x.olcutler || !x.olcutler.length || x.olcutler.includes(o.no))).sort((a, b) => a.tarih.localeCompare(b.tarih))[0]; return t ? {v: true, t: 'Toplantı kaydı: ' + fmtDate(t.tarih) + ' (' + (t.tur === 'bashekim' ? 'başhekim' : 'birim') + ').'} : {v: null, t: 'Bu dönem için toplantı kaydı yok (Toplantılar sekmesi).'}; }
+    case 'uygunsuzluk': {
+      const Dd = algDonemDifleri(o, key);
+      if (Dd.length) return {v: true, t: 'Bu dönemde ölçüte bağlı ' + Dd.length + ' DİF açılmış (' + Dd.slice(0, 3).map(d => d.no).join(', ') + '); uygunsuzluk tespit edilmiş kabul edilir.'};
+      if (o.veri.indexOf('istem:') === 0) { const k = o.veri.slice(6); if (!ver(r => r.k === k)) return {v: null, t: ''}; const n = gorAykiri(k, ms).filter(x => x.aykiri).length; return {v: n > 0, t: n ? n + ' hekimde istem branş ortalamasının %' + fmt(+algAyar().istemEsik, 0) + ' üzerinde.' : 'Branş ortalamasından anlamlı sapan hekim yok.'}; }
+      if (o.veri === 'randevu' || o.veri === 'rapor') { const L = indDurum(o.veri === 'randevu' ? ['S02_G1', 'S02_G2', 'S02_G3'] : ['S02_G5', 'S02_G6', 'S02_G7']); if (!L.length) return {v: null, t: ''}; const n = L.filter(s => s !== 'ok').length; return {v: n > 0, t: n ? n + ' modalitede süre hedefi aşıldı.' : 'Tüm modalitelerde süre hedefte.'}; }
+      if (o.veri === 'rad') { const L = gorRadAykiri(ms); if (!L.length) return {v: null, t: ''}; const n = L.filter(x => x.st !== 'ok').length; return {v: n > 0, t: n ? n + ' radyolog–modalite için rapor süresi hedef üstü.' : 'Radyolog rapor süreleri hedefte.'}; }
+      if (o.veri === 'bashekim') { const a = algIpucu(ALG_OLCUT['2.4'], {ip: 'uygunsuzluk'}, key), b = algIpucu(ALG_OLCUT['2.7'], {ip: 'uygunsuzluk'}, key); if (a.v === null && b.v === null) return {v: null, t: ''}; return {v: a.v === true || b.v === true, t: a.v === true || b.v === true ? 'Randevu veya rapor süresinde hedef aşımı var.' : 'Randevu ve rapor süreleri hedefte.'}; }
+      return {v: null, t: ''};
+    }
+    case 'dif': {
+      const D = algDonemDifleri(o, key);
+      return D.length ? {v: true, t: D.length + ' DİF: ' + D.slice(0, 3).map(d => d.no).join(', ') + (D.length > 3 ? '…' : '')} : {v: null, t: 'Bu dönemde ölçüte bağlı DİF kaydı yok.'};
+    }
+    case 'mhrs': { const pv = indPeriod(IND_MAP.S02_G4, ms); return pv ? {v: pv.v > 0, t: 'Verideki MHRS randevu oranı %' + fmt(pv.v) + ' (' + fmtInt(pv.pay) + '/' + fmtInt(pv.payda) + ').'} : {v: null, t: 'Randevu kanalı verisi yok; örneklem kontrolüyle yanıtlayın.'}; }
+    case 'bashekim': case 'bashekim7': {
+      const t = S.toplanti.filter(x => x.std === o.std && x.tur === 'bashekim' && x.donem === key).sort((a, b) => a.tarih.localeCompare(b.tarih))[0];
+      if (!t) return {v: null, t: 'Bu dönem için başhekim toplantısı kaydı yok.'};
+      if (q.ip === 'bashekim') return {v: true, t: 'Başhekim toplantısı: ' + fmtDate(t.tarih) + '.'};
+      const ilk = ayKaydir(ms[1], 1) + '-01', son = ayKaydir(ms[1], 1) + '-07';
+      return {v: t.tarih >= ilk && t.tarih <= son, t: 'Toplantı ' + fmtDate(t.tarih) + '; beklenen aralık ' + fmtDate(ilk) + '–' + fmtDate(son) + '.'};
+    }
+    default: return {v: null, t: ''};
+  }
+}
+function algDonemDifleri(o, key){
+  const ms = ikiAyAylar(key); const aylar = o.no === '2.8' ? ms.concat([ayKaydir(ms[1], 1)]) : ms;
+  return S.difs.filter(d => d.std === o.std && (o.no === '2.8' || difOlcut(d) === o.no) && aylar.includes(String(d.olusturma || '').slice(0, 7)));
+}
+function algOneriUygula(std, key){
+  let n = 0;
+  SDS_ALG[std].olcutler.forEach(o => {
+    const r = algKayit(key, o.no, true); r.c = r.c || [];
+    o.sorular.forEach((q, i) => { if (r.c[i] === true || r.c[i] === false) return; const ip = algIpucu(o, q, key); if (ip.v === true || ip.v === false) { r.c[i] = ip.v; n++; } });
+  });
+  return n;
+}
+function orneklemSayisi(yatak){ if (!isNum(yatak) || yatak <= 0) return null; return yatak <= 49 ? 5 : yatak <= 149 ? 10 : yatak <= 299 ? 15 : 20; }
+
+/* ---- Görüntüleme veri türü (Standart 02) ---- */
+const GOR_MOD = ['MR', 'BT', 'USG'];
+const GOR_KAYNAK = {P: 'Poliklinik', A: 'Acil servis', K: 'Klinik (yatan hasta)'};
+function gorModalite(v){
+  const n = ' ' + norm(v) + ' ';
+  if (/ (pet|spect) /.test(n)) return null;
+  if (/ (mr|mri|mrg|mra|mrcp|mrv) |manyetik rezonans|rezonans/.test(n)) return 'MR';
+  if (/ (bt|ct|bta|cta|bbt) |tomografi/.test(n)) return 'BT';
+  if (/ (usg|us) |ultrason|doppler|ekografi|sonografi/.test(n)) return 'USG';
+  return null;
+}
+function gorKaynakKod(v){ const n = norm(v); if (!n) return ''; if (/acil/.test(n)) return 'A'; if (/poli|ayakta|ayaktan/.test(n)) return 'P'; if (/klinik|yatan|yatarak|servis|yogun bakim|yatis/.test(n)) return 'K'; return ''; }
+function gorMhrsKod(v){ const n = norm(v); if (!n) return null; if (/disi|haric|hayir|^h$|^0$|^false$|hastane|telefon|yuz yuze|danisma|diger|manuel|^yok$/.test(n)) return false; if (/mhrs|^e$|^evet$|^1$|^true$|^var$/.test(n)) return true; return null; }
+function gorCleanFn(rows, get, B, opt){
+  const out = []; const has = k => opt.colIdx[k] >= 0;
+  const seen = new Set(S.data.gor.filter(r => r.p).map(r => r.p + '|' + r.mod));
+  rows.forEach(r => {
+    const tRaw = get(r, 'ay'); const td = parseDT(tRaw);
+    let ay = opt.ayMod === 'sabit' ? opt.sabitAy : parseMonth(tRaw);
+    if (!ay && td) ay = td.gun.slice(0, 7);
+    const modRaw = String(get(r, 'modalite') || '').trim(); const mod = gorModalite(modRaw);
+    const br = has('brans') && String(get(r, 'brans') || '').trim() ? brAd(get(r, 'brans')) : '';
+    const hk = has('hekim') && String(get(r, 'hekim') || '').trim() ? maskName(get(r, 'hekim')) : '';
+    const prot = has('protokol') ? String(get(r, 'protokol') || '').trim() : '';
+    const oz = (td ? fmtDate(td.gun) : (ay ? monthLabel(ay, true) : '?')) + ' · ' + (modRaw || '?') + (br ? ' · ' + br : '') + (prot ? ' · #' + fnv(prot).slice(0, 5) : '');
+    if (!modRaw) return excRow(B, 'eksik', oz);
+    if (!mod) return excRow(B, 'modaliteDisi', oz);
+    if (!ay) return excRow(B, 'aySiz', oz);
+    let key = null;
+    if (prot) key = fnv(prot) + '|' + mod;
+    else if (td && (has('randevuTarihi') || has('raporTarihi'))) key = 'r|' + opt.colKeys.map(k => String(get(r, k))).join('|');
+    if (key) { if (seen.has(key)) return excRow(B, 'mukerrer', oz); seen.add(key); }
+    let n = has('adet') ? parseNum(get(r, 'adet')) : 1;
+    if (!isNum(n)) n = 1;
+    if (n < 0) return excRow(B, 'bozuk', oz + ' (negatif tetkik sayısı)');
+    if (n === 0) return excRow(B, 'mantiksiz', oz + ' (tetkik sayısı sıfır)');
+    const k = has('kaynak') ? gorKaynakKod(get(r, 'kaynak')) : '';
+    let rg = null;
+    if (has('randevuGun')) rg = parseNum(get(r, 'randevuGun'));
+    else if (has('randevuTarihi') && td) { const rt = parseDT(get(r, 'randevuTarihi'), td.gun); if (rt) rg = gunFark(td.gun, rt.gun); }
+    if (isNum(rg)) { if (rg < 0) { excOlcum(B, 'negatifSure', oz + ' · randevu ' + rg + ' gün'); rg = null; } else if (rg > 365) { excOlcum(B, 'mantiksiz', oz + ' · randevu ' + fmtInt(rg) + ' gün (>365 gün)'); rg = null; } } else rg = null;
+    let rp = null;
+    if (has('raporGun')) rp = parseNum(get(r, 'raporGun'));
+    else if (has('raporTarihi')) { const bas = has('randevuTarihi') ? parseDT(get(r, 'randevuTarihi'), td ? td.gun : null) : td; const rt = parseDT(get(r, 'raporTarihi'), bas ? bas.gun : null); if (bas && rt) rp = gunFark(bas.gun, rt.gun); }
+    if (isNum(rp)) { if (rp < 0) { excOlcum(B, 'negatifSure', oz + ' · rapor ' + rp + ' gün'); rp = null; } else if (rp > 90) { excOlcum(B, 'mantiksiz', oz + ' · rapor ' + fmtInt(rp) + ' gün (>90 gün)'); rp = null; } } else rp = null;
+    const rd = has('radyolog') && String(get(r, 'radyolog') || '').trim() ? maskName(get(r, 'radyolog')) : '';
+    const mh = has('mhrs') ? gorMhrsKod(get(r, 'mhrs')) : null;
+    const rec = {ay, k, br, hk, mod, n, b: B.id};
+    if (rg !== null) rec.rg = rg;
+    if (rp !== null) rec.rp = rp;
+    if (rd) rec.rd = rd;
+    if (mh !== null) rec.mh = mh ? 1 : 0;
+    if (prot) rec.p = fnv(prot);
+    out.push(rec);
+  });
+  return out;
+}
+CLEAN.gor = gorCleanFn;
+SABLON.gor = [['İstem Tarihi', 'İstem Yeri', 'İsteyen Branş', 'İsteyen Hekim', 'Modalite', 'Randevu Tarihi', 'Rapor Tarihi', 'Raporlayan Radyolog', 'Randevu Kanalı', 'Protokol No'],
+  ['05.10.2026', 'Poliklinik', 'Ortopedi ve Travmatoloji', 'Uzm. Dr. Örnek Hekim', 'MR', '14.10.2026', '16.10.2026', 'Uzm. Dr. Örnek Radyolog', 'MHRS', '2026G000123'],
+  ['05.10.2026', 'Acil', 'Acil Tıp', 'Uzm. Dr. Örnek Hekim', 'BT', '05.10.2026', '05.10.2026', 'Uzm. Dr. Örnek Radyolog', '', '2026G000124']];
+function gorAgg(by, months, filt){
+  const ms = months || donem(); const f = filt || {};
+  return memo('gor|' + by + '|' + ms.join(',') + '|' + (f.k || '') + '|' + (f.br || '') + '|' + (f.mod || ''), () => {
+    const set = new Set(ms); const m = new Map();
+    S.data.gor.forEach(r => {
+      if (!set.has(r.ay) || (f.k && r.k !== f.k) || (f.br && r.br !== f.br) || (f.mod && r.mod !== f.mod)) return;
+      let key;
+      if (by === 'brans') key = r.br || 'Belirtilmemiş';
+      else if (by === 'hekim') { if (!r.hk) return; key = r.hk; }
+      else if (by === 'rad') { if (!r.rd) return; key = r.rd; }
+      else if (by === 'ay') key = r.ay;
+      else if (by === 'kaynak') key = r.k || '-';
+      else key = 'tum';
+      let o = m.get(key);
+      if (!o) { o = {key, br: r.br || 'Belirtilmemiş', hk: r.hk, n: 0, MR: 0, BT: 0, USG: 0, aylik: {}, rg: {}, rp: {}, mhE: 0, mhN: 0}; m.set(key, o); }
+      o.n += r.n; o[r.mod] += r.n;
+      const a = o.aylik[r.ay] || (o.aylik[r.ay] = {n: 0, MR: 0, BT: 0, USG: 0}); a.n += r.n; a[r.mod] += r.n;
+      if (isNum(r.rg) && (r.k === 'P' || !r.k)) { const x = o.rg[r.mod] || (o.rg[r.mod] = {s: 0, n: 0}); x.s += r.rg * r.n; x.n += r.n; }
+      if (isNum(r.rp)) { const x = o.rp[r.mod] || (o.rp[r.mod] = {s: 0, n: 0}); x.s += r.rp * r.n; x.n += r.n; }
+      if (r.mh === 0 || r.mh === 1) { o.mhN += r.n; if (r.mh) o.mhE += r.n; }
+    });
+    return m;
+  });
+}
+function gorAutoVal(auto, ay){
+  const parca = auto.split(':'); const o = gorAgg('tum', [ay]).get('tum'); if (!o) return null;
+  if (parca[0] === 'gorRdv') { const x = o.rg[parca[1]]; return x && x.n ? {pay: x.s, payda: x.n} : null; }
+  if (parca[0] === 'gorRpr') { const x = o.rp[parca[1]]; return x && x.n ? {pay: x.s, payda: x.n} : null; }
+  if (parca[0] === 'gorMhrs') return o.mhN ? {pay: o.mhE, payda: o.mhN} : null;
+  return null;
+}
+/* İstem yoğunluğu: poliklinikte hekim başına 100 muayenede istem (MHRS verisi varsa), diğerlerinde hekim başına aylık istem; branş ortalaması ile karşılaştırılır */
+function gorAykiri(k, months){
+  const ms = months || donem();
+  return memo('gorAyk|' + k + '|' + ms.join(','), () => {
+    const A = algAyar(); const e = (isNum(+A.istemEsik) ? +A.istemEsik : 50) / 100; const min = isNum(+A.istemMin) ? +A.istemMin : 20;
+    const hek = Array.from(gorAgg('hekim', ms, {k}).values());
+    const poliH = k === 'P' && S.data.poli.length ? poliAgg('hekim', ms) : null;
+    const out = [];
+    groupBy(hek, h => h.br).forEach((L, br) => {
+      const muay = poliH ? L.filter(h => { const p = poliH.get(h.key); return p && p.top > 0; }) : [];
+      const oranli = !!poliH && muay.length >= 2;
+      const liste = oranli ? muay : L;
+      const topN = sumBy(liste, h => h.n);
+      const ref = oranli ? topN / sumBy(liste, h => poliH.get(h.key).top) * 100 : topN / liste.length / ms.length;
+      liste.forEach(h => {
+        const v = oranli ? h.n / poliH.get(h.key).top * 100 : h.n / ms.length;
+        const tek = liste.length < 2 || !(ref > 0);
+        const thr = {hedef: ref * (1 + e), tol: ref * e, yon: 'down'};
+        const st = tek ? 'ok' : evalSt(v, thr);
+        out.push({hk: h.key, br, k, n: h.n, MR: h.MR, BT: h.BT, USG: h.USG, v, ref, oranli, kat: ref > 0 ? v / ref : null, thr, st, tek, aykiri: !tek && h.n >= min && st !== 'ok',
+          birim: oranli ? 'istem/100 muayene' : 'istem/ay',
+          aylik: ms.map(a => { const x = h.aylik[a]; if (!x) return null; if (!oranli) return x.n; const pm = poliAgg('hekim', [a]).get(h.key); return pm && pm.top ? x.n / pm.top * 100 : null; })});
+      });
+    });
+    return out.sort((a, b) => (b.kat || 0) - (a.kat || 0));
+  });
+}
+function gorRadAykiri(months){
+  const ms = months || donem();
+  return memo('gorRad|' + ms.join(','), () => {
+    const out = [];
+    gorAgg('rad', ms).forEach(o => GOR_MOD.forEach((mod, i) => {
+      const x = o.rp[mod]; if (!x || x.n < 10) return;
+      const g = IND_MAP['S02_G' + (5 + i)]; const thr = getThr(g); const v = x.s / x.n;
+      out.push({rd: o.key, mod, n: x.n, v, thr, st: evalSt(v, thr), indId: g.id, aylik: ms.map(a => { const y = gorAgg('rad', [a]).get(o.key); const z = y && y.rp[mod]; return z && z.n ? z.s / z.n : null; })});
+    }));
+    return out;
+  });
+}
+function gorIstemItem(k, x){
+  return {tip: 'hekim', kaynak: 'Görüntüleme İstemi – ' + GOR_KAYNAK[k], birim: x.hk, hk: x.hk, br: x.br, gk: k, gosterge: x.oranli ? 'Görüntüleme İstem Yoğunluğu (100 muayenede)' : 'Görüntüleme İstem Sayısı (aylık)', auto: 'gorIstem', indId: null, olcut: {P: '2.1', A: '2.2', K: '2.3'}[k], v: x.v, thr: x.thr, birimTip: x.birim, hacim: x.n, hacimAd: 'tetkik istemi', aylik: x.aylik, std: 2, key: 'gor:hk:' + k + ':' + x.hk};
+}
+function gorRadItem(x){
+  return {tip: 'hekim', kaynak: 'Görüntüleme – Raporlayan Radyolog', birim: x.rd, hk: x.rd, br: 'Radyoloji', gosterge: x.mod + ' Rapor Verme Süresi', auto: 'gorRpr:' + x.mod, indId: x.indId, olcut: '2.6', v: x.v, thr: x.thr, birimTip: 'gün', hacim: x.n, hacimAd: 'rapor', aylik: x.aylik, std: 2, key: 'gor:rd:' + x.mod + ':' + x.rd};
+}
+function gorWatch(L){
+  if (!S.data.gor.length) return;
+  Object.keys(GOR_KAYNAK).forEach(k => gorAykiri(k).filter(x => x.aykiri).forEach(x => addWatch(L, gorIstemItem(k, x))));
+  gorRadAykiri().forEach(x => addWatch(L, gorRadItem(x)));
+}
+function gorItemForKey(key){
+  const p = key.split(':'); if (p.length < 4) return null;
+  const kod = p.slice(3).join(':'); let it = null;
+  if (p[1] === 'hk' && GOR_KAYNAK[p[2]]) { const x = gorAykiri(p[2]).find(y => y.hk === kod); if (x) it = gorIstemItem(p[2], x); }
+  else if (p[1] === 'rd' && GOR_MOD.includes(p[2])) { const x = gorRadAykiri().find(y => y.rd === kod && y.mod === p[2]); if (x) it = gorRadItem(x); }
+  if (!it) return null;
+  it.st = evalSt(it.v, it.thr); it.sapma = sapmaVal(it.v, it.thr); it.sev = siddet(it.v, it.thr);
+  return it;
+}
+Object.assign(KB_OZEL, {
+  gorIstem: {neden: ['Endikasyon dışı veya tekrarlayan görüntüleme istemi', 'Klinik karar destek ve istem rehberinin kullanılmaması', 'Önceki tetkik sonuçlarına (e-Nabız, PACS) erişilmeden yeni istem yapılması', 'Hasta talebiyle defansif tetkik istenmesi', 'Branş içinde istem alışkanlıklarının karşılaştırmalı izlenmemesi'],
+    faaliyet: ['Hekim bazlı istem sayılarının branş ortalamasıyla karşılaştırmalı olarak hekimlerle paylaşılması', 'Sık istenen tetkikler için uygunluk (endikasyon) rehberinin hazırlanması ve HBYS\'de istem uyarısı tanımlanması', 'Son 30 gün içindeki aynı tetkik istemlerinde HBYS uyarısı ve gerekçe zorunluluğu', 'Branş sorumlusu ile ayda bir istem uygunluğu vaka incelemesi']},
+  gorRdv: {neden: ['Cihaz kapasitesinin talebe göre yetersiz olması', 'Randevu cetvellerinin talebe göre planlanmaması', 'Mesai dışı ve hafta sonu çekim seanslarının olmaması', 'Gelmeyen hasta nedeniyle boş kalan randevular', 'Cihaz arızası ve bakım kaynaklı kesintiler'],
+    faaliyet: ['Modalite bazlı talep–kapasite analizine göre randevu cetvellerinin düzenlenmesi', 'MR/BT için akşam ve hafta sonu ek seans açılması', 'Randevu hatırlatma (SMS) ve iptal edilen randevuların yeniden kullanıma açılması', 'Cihaz bakımlarının yoğun olmayan saatlere planlanması']},
+  gorRpr: {neden: ['Raporlayan radyolog sayısının iş yüküne göre yetersiz olması', 'Raporlama iş listesinin önceliklendirilmemesi', 'PACS/RIS kesintileri', 'Hizmet alımı (teleradyoloji) sözleşmesinde süre şartının izlenmemesi'],
+    faaliyet: ['Radyolog bazlı raporlama süresi ve iş yükünün haftalık izlenmesi', 'Acil ve yatan hasta tetkikleri için öncelikli iş listesi tanımlanması', 'Hizmet alımı sözleşmesindeki raporlama süresi şartının aylık denetlenmesi', 'Bekleyen rapor listesinin günlük kontrolü']},
+  gorMhrs: {neden: ['Görüntüleme randevularının hastane içi sistemden veya telefonla verilmesi', 'MHRS\'de görüntüleme cetvellerinin tanımlı olmaması', 'Kontrol tetkiklerinin MHRS dışında planlanması'],
+    faaliyet: ['Tüm MR/BT/USG randevularının MHRS üzerinden verilmesi', 'MHRS görüntüleme cetvellerinin modalite bazında tanımlanması', 'MHRS dışı verilen randevuların gerekçeleriyle aylık raporlanması']}
+});
+function gorNasil(it){
+  const a = String(it.auto || '');
+  if (a === 'gorIstem') { const x = gorAykiri(it.gk || 'P').find(y => y.hk === it.hk); if (x) return 'Hekimin dönem içi ' + fmtInt(x.n) + ' görüntüleme istemi vardır (MR ' + fmtInt(x.MR) + ', BT ' + fmtInt(x.BT) + ', USG ' + fmtInt(x.USG) + '). Değer ' + fmt(x.v) + ' ' + x.birim + '; ' + x.br + ' branş ortalaması ' + fmt(x.ref) + ' (ortalamanın ' + fmt(x.kat, 2) + ' katı).'; }
+  const p = a.split(':');
+  if ((p[0] === 'gorRdv' || p[0] === 'gorRpr') && GOR_MOD.includes(p[1])) {
+    const say = gorAsim(p[0] === 'gorRdv' ? 'rg' : 'rp', p[1], it.tip === 'hekim' ? {rd: it.hk} : null);
+    if (say.top) return fmtInt(say.top) + ' ' + p[1] + ' tetkikinin ' + fmtInt(say.asim) + '\'inde (%' + fmt(say.asim / say.top * 100) + ') ' + (p[0] === 'gorRdv' ? 'randevu' : 'rapor') + ' süresi hedefi aşılmıştır.';
+  }
+  if (a === 'gorMhrs') { const o = gorAgg('tum').get('tum'); if (o && o.mhN) return fmtInt(o.mhN) + ' görüntüleme randevusunun ' + fmtInt(o.mhN - o.mhE) + '\'i MHRS dışında verilmiştir.'; }
+  return '';
+}
+/* Hedef süreyi aşan tetkik sayıları (Pareto ve açıklamalar için) */
+function gorAsim(alan, mod, f){
+  const ms = new Set(donem()); const g = IND_MAP['S02_G' + ((alan === 'rg' ? 1 : 5) + GOR_MOD.indexOf(mod))]; const thr = getThr(g);
+  let top = 0, asim = 0; const by = new Map();
+  S.data.gor.forEach(r => {
+    if (!ms.has(r.ay) || r.mod !== mod || !isNum(r[alan])) return;
+    if (alan === 'rg' && r.k && r.k !== 'P') return;
+    if (f && f.rd && r.rd !== f.rd) return;
+    top += r.n;
+    if (r[alan] > thr.hedef) { asim += r.n; const k = alan === 'rg' ? (r.br || 'Belirtilmemiş') : (r.rd || 'Belirtilmemiş'); by.set(k, (by.get(k) || 0) + r.n); }
+  });
+  return {top, asim, by};
+}
+function gorPareto(it){
+  const a = String(it.auto || ''); const p = a.split(':');
+  if (a === 'gorIstem') {
+    const L = gorAykiri(it.gk || 'P').filter(x => x.br === it.br).map(x => ({neden: x.hk, sayi: x.n}));
+    return {baslik: 'Görüntüleme istemi – ' + it.br + ' hekim dağılımı', L};
+  }
+  if ((p[0] === 'gorRdv' || p[0] === 'gorRpr') && GOR_MOD.includes(p[1])) {
+    const s = gorAsim(p[0] === 'gorRdv' ? 'rg' : 'rp', p[1]);
+    return {baslik: 'Hedef süreyi aşan ' + p[1] + ' tetkiki – ' + (p[0] === 'gorRdv' ? 'isteyen branş' : 'raporlayan radyolog') + ' dağılımı', L: Array.from(s.by.entries()).map(x => ({neden: x[0], sayi: x[1]}))};
+  }
+  if (a === 'gorMhrs') {
+    const L = Array.from(gorAgg('brans').values()).map(o => ({neden: o.key, sayi: o.mhN - o.mhE}));
+    return {baslik: 'MHRS dışı verilen görüntüleme randevusu – branş dağılımı', L};
+  }
+  return null;
+}
+/* SDS sürüm 3: Standart 02 göstergeleri algoritmaya göre yeniden tanımlandı; eski 3 göstergenin değerleri farklı anlam taşıdığından kaldırılır */
+function sdsGoc3(r){
+  const eski = ['S02_G1', 'S02_G2', 'S02_G3']; let n = 0;
+  eski.forEach(id => { if (r.manual[id]) { n += Object.keys(r.manual[id]).length; delete r.manual[id]; } delete r.targets[id]; });
+  r.batches.forEach(b => { if (b && Array.isArray(b.gosterge)) b.gosterge = b.gosterge.filter(id => !eski.includes(id)); });
+  const kayit = x => {
+    if (!x || typeof x !== 'object') return;
+    if (eski.includes(x.indId)) x.indId = null;
+    if (typeof x.srcKey === 'string' && x.srcKey.indexOf('ind:') === 0 && eski.includes(x.srcKey.slice(4))) x.srcKey = null;
+  };
+  r.difs.forEach(kayit); r.n5k.forEach(kayit);
+  r.sdsSurum = SDS_SURUM;
+  SDS_GOC = Object.assign(SDS_GOC || {tasinan: 0, dusen: 0, kayit: 0, eslesmeyen: 0, eskiGosterge: []}, {s02: n});
+}
+
+/* ---- Standart sayfası: algoritma kartı ---- */
+function ynBtn(no, i, deger, secili, pasif){
+  return '<button class="yn ' + (deger ? 'e' : 'h') + (secili ? ' on' : '') + '" type="button" data-act="algCevap" data-arg="' + no + '|' + i + '|' + (deger ? 1 : 0) + '"' + (pasif ? ' disabled' : '') + ' aria-pressed="' + (secili ? 'true' : 'false') + '">' + (deger ? 'EVET' : 'HAYIR') + '</button>';
+}
+function kmkRozet(son, kucuk){ return '<span class="kmk ' + son + (kucuk ? ' sm' : '') + '" title="' + esc(ALG_SONUC[son]) + '">' + (son === 'EK' ? 'Eksik' : son === 'DD' ? 'DD' : son) + '</span>'; }
+function algOlcutHtml(x, key){
+  const o = x.o; const kapali = UI.algKapali && UI.algKapali[o.no];
+  let h = '<div class="alg-olcut" id="alg_' + o.no.replace('.', '_') + '"><button class="alg-bas" type="button" data-act="algAc" data-arg="' + o.no + '" aria-expanded="' + (kapali ? 'false' : 'true') + '"><span class="alg-no">' + o.no + '</span><span class="alg-metin">' + esc(o.t) + '</span><span class="tag">' + fmt(o.puan, 0) + ' puan</span>' + kmkRozet(x.son) + '<span class="alg-puan">' + (x.puan === null ? '—' : fmt(x.puan, x.puan % 1 ? 1 : 0)) + ' / ' + fmt(o.puan, 0) + '</span>' + ic(kapali ? 'chevron-down' : 'chevron-up') + '</button>';
+  if (kapali) return h + '</div>';
+  h += '<div class="alg-govde"><div><table class="tbl alg-q"><thead><tr><th>Değerlendirme soruları</th><th class="c" style="width:150px">Yanıt</th></tr></thead><tbody>';
+  o.sorular.forEach((q, i) => {
+    const ip = algIpucu(o, q, key); const c = x.c[i];
+    const uyg = q.rol === 'dif' && x.ui >= 0 && x.c[x.ui] === false;
+    h += '<tr><td><div>' + (i + 1) + '. ' + esc(q.t) + '</div>' + (uyg ? '<div class="xs muted">Uygunsuzluk tespit edilmediği için bu soru uygulanmaz.</div>' : '') + (ip.t ? '<div class="ipucu ' + (ip.v === true ? 'e' : ip.v === false ? 'h' : '') + '">' + ic(ip.v === null ? 'info' : 'lightbulb') + '<span>' + (ip.v === null ? '' : '<b>Öneri: ' + (ip.v ? 'EVET' : 'HAYIR') + '</b> · ') + esc(ip.t) + '</span></div>' : '') + '</td>';
+    h += '<td class="c nowrap">' + ynBtn(o.no, i, true, c === true, uyg) + ynBtn(o.no, i, false, c === false, uyg) + '</td></tr>';
+  });
+  h += '</tbody></table><div class="xs muted alg-kural">' + ic('scale') + '<span>' + esc(o.kural) + (o.not ? ' ' + esc(o.not) : '') + '</span></div></div>';
+  h += '<div class="alg-yan">';
+  const e = x.e; const ed = UI.esikDuzen && o.metrik !== 'yok';
+  const bantHtml = '<table class="tbl alg-bant"><thead><tr><th class="c ok">Karşılanıyor (K)</th><th class="c warn">Kısmen (KK)</th><th class="c crit">Karşılanmıyor (KM)</th></tr></thead><tbody><tr>' + (ed
+    ? '<td class="c">≥ %<input class="inp num" style="width:56px" data-chg="algEsik" data-arg="' + o.no + '|k" value="' + esc(fmtInp(e.k)) + '"></td><td class="c">%<input class="inp num" style="width:56px" data-chg="algEsik" data-arg="' + o.no + '|kk" value="' + esc(fmtInp(e.kk)) + '"> – %' + fmt(e.k - 1, 0) + '</td><td class="c">≤ %' + fmt(e.kk - 1, 0) + '</td>'
+    : '<td class="c">%' + fmt(e.k, 0) + ' ve üzeri</td><td class="c">%' + fmt(e.kk, 0) + ' – %' + fmt(e.k - 1, 0) + '</td><td class="c">%' + fmt(e.kk - 1, 0) + ' ve altı</td>') + '</tr></tbody></table>';
+  if (o.metrik === 'dif') {
+    const m = x.m; const yon = m.yon === 'onceki';
+    h += '<div class="alg-metrik"><div class="lbl">' + ic('percent') + ' DİF Kapatılma Oranı (hedef)</div><div class="xs muted">' + (yon ? 'Bir önceki değerlendirme periyodunda (2 aylık) tespit edilen uygunsuzluğa yönelik açılan DİF\'lerden kapatılanların oranı' : 'İki aylık dönemde tespit edilen uygunsuzluğa yönelik açılan DİF\'lerden kapatılanların oranı; önceki dönemden devredenler ayrı raporlanır') + '.</div>';
+    h += '<div class="alg-deger"><b>' + (isNum(m.oran) ? '%' + fmt(m.oran) : '—') + '</b><span class="small">' + m.kapanan + ' kapatılan / ' + m.acilan + ' açılan · esas dönem: ' + esc(ikiAyMetin(m.ref)) + (m.elle ? ' · <span class="tag">elle</span>' : ' · DİF kayıtlarından') + '</span></div>';
+    if (m.kayit.length && !m.elle) h += '<div class="xs muted">DİF: ' + esc(m.kayit.join(', ')) + '</div>';
+    if (m.devreden) h += '<div class="xs muted">Önceki dönemlerden devreden açık DİF: ' + m.devreden + ' (orana dahil değil)</div>';
+    const r = algKayit(key, o.no); const el = r.difEl || {};
+    h += '<div class="row alg-elle"><span class="xs muted">Elle giriş (kurum dışı DİF takibi):</span><input class="inp num" placeholder="açılan" aria-label="' + o.no + ' açılan DİF sayısı" data-chg="algDifEl" data-arg="' + o.no + '|acilan" value="' + esc(fmtInp(el.acilan)) + '"><input class="inp num" placeholder="kapatılan" aria-label="' + o.no + ' kapatılan DİF sayısı" data-chg="algDifEl" data-arg="' + o.no + '|kapanan" value="' + esc(fmtInp(el.kapanan)) + '"></div>' + bantHtml + '</div>';
+  } else if (o.metrik === 'orn') {
+    const r = algKayit(key, o.no); const x2 = r.orn || {}; const on = orneklemSayisi(algAyar().yatak);
+    h += '<div class="alg-metrik"><div class="lbl">' + ic('percent') + ' ' + esc(o.metrikAd) + '</div><div class="xs muted">' + esc(o.formul) + '</div>';
+    h += '<div class="row alg-elle"><label class="xs">' + esc(o.alanAd[0]) + '<input class="inp num" data-chg="algOrn" data-arg="' + o.no + '|n" value="' + esc(fmtInp(x2.n)) + '"></label><label class="xs">' + esc(o.alanAd[1]) + '<input class="inp num" data-chg="algOrn" data-arg="' + o.no + '|e" value="' + esc(fmtInp(x2.e)) + '"></label></div>';
+    h += '<div class="alg-deger"><b>' + (isNum(x.m.oran) ? '%' + fmt(x.m.oran) : '—') + '</b><span class="small">' + (on ? 'Önerilen örneklem: ' + on + ' randevu (yatak sayısı ' + fmtInt(algAyar().yatak) + ')' : 'Örneklem sayısı için yatak sayısını girin (49 ve altı: 5 · 50–149: 10 · 150–299: 15 · 300 ve üzeri: 20)') + '</span></div>' + bantHtml + '</div>';
+  } else h += '<div class="alg-metrik"><div class="lbl">' + ic('list-checks') + ' Puanlama</div><div class="xs muted">Bu ölçüt oran tablosu içermez; soru yanıtlarına göre Karşılanıyor (K) veya Karşılanmıyor (KM) olarak değerlendirilir.</div></div>';
+  h += '<div class="alg-sonuc ' + ALG_SONUC_ST[x.son] + '"><div class="row" style="justify-content:space-between;align-items:center">' + kmkRozet(x.son) + '<b>' + esc(ALG_SONUC[x.son]) + '</b><span class="alg-puan">' + (x.puan === null ? 'Değerlendirme dışı' : fmt(x.puan, x.puan % 1 ? 1 : 0) + ' / ' + fmt(o.puan, 0) + ' puan') + '</span></div>' + (x.not.length ? '<div class="xs">' + esc(x.not.join(' ')) + '</div>' : '');
+  h += '<div class="row" style="margin-top:6px"><label class="xs muted" for="ak_' + o.no.replace('.', '_') + '">Karar</label><select class="sel sm" style="width:auto" id="ak_' + o.no.replace('.', '_') + '" data-chg="algKarar" data-arg="' + o.no + '"><option value="">Otomatik (' + esc(x.oto === 'EK' ? 'eksik' : x.oto) + ')</option>' + ['K', 'KK', 'KM', 'DD'].map(k => '<option value="' + k + '"' + (x.elle === k ? ' selected' : '') + '>' + esc(ALG_SONUC[k]) + '</option>').join('') + '</select>';
+  h += '<button class="btn xs" type="button" data-act="gorSekmeGit" data-arg="' + o.sekme + '">' + ic('table') + 'Analiz tablosu</button><button class="btn xs navy" type="button" data-act="algDif" data-arg="' + o.no + '">' + ic('clipboard-plus') + 'DİF</button></div></div>';
+  return h + '</div></div></div>';
+}
+function algKartHtml(std){
+  const A = SDS_ALG[std]; const key = algDonem(); const ev = algStdDegerlendir(std, key); const ay = algAyar();
+  let h = '<div class="card mt alg-kart" id="algKart"><div class="card-h"><h3>' + ic('clipboard-check') + ' SDS Değerlendirme Algoritması — Standart ' + pad2(std) + ' (' + A.puan + ' puan)</h3><span class="sub">Öz değerlendirme · ' + esc(ikiAyMetin(key)) + ' · ölçüt puanları: ' + A.olcutler.map(o => o.no + ' = ' + o.puan).join(', ') + '</span></div><div class="card-b">';
+  h += '<div class="alg-ayar"><label class="lbl">Değerlendirme dönemi (2 aylık)<select class="sel sm" data-chg="algDonem">' + algDonemSecenek().map(k => '<option value="' + k + '"' + (k === key ? ' selected' : '') + '>' + esc(ikiAyMetin(k)) + '</option>').join('') + '</select></label>';
+  h += '<label class="lbl">DİF kapatılma oranı<select class="sel sm" data-chg="algDifYontem"><option value="onceki"' + (ay.difYontem !== 'ayni' ? ' selected' : '') + '>Bir önceki periyotta açılan DİF\'ler (' + esc(ikiAyMetin(ikiAyOnceki(key))) + ')</option><option value="ayni"' + (ay.difYontem === 'ayni' ? ' selected' : '') + '>Aynı periyotta açılan DİF\'ler (' + esc(ikiAyMetin(key)) + ')</option></select></label>';
+  h += '<label class="lbl">Kısmen karşılanan (KK) ölçüt puanı<select class="sel sm" data-chg="algKK"><option value="0.5"' + (ay.kkKatsayi !== 0 ? ' selected' : '') + '>Ölçüt puanının yarısı</option><option value="0"' + (ay.kkKatsayi === 0 ? ' selected' : '') + '>Puan verilmez</option></select></label>';
+  h += '<label class="lbl">Yatak sayısı (örneklem)<input class="inp num" style="width:90px" data-chg="algYatak" value="' + esc(fmtInp(ay.yatak)) + '" placeholder="ör. 420"></label>';
+  h += '<div class="row" style="align-self:flex-end"><button class="btn sm primary" type="button" data-act="algOneri">' + ic('wand-sparkles') + 'Önerileri uygula</button><button class="btn sm" type="button" data-act="algTemizle">' + ic('eraser') + 'Yanıtları temizle</button><button class="btn sm ghost" type="button" data-act="algHepsi">' + ic('chevrons-down-up') + 'Daralt / genişlet</button></div></div>';
+  const st = ALG_SONUC_ST[ev.karar];
+  h += '<div class="grid g4 mt"><div class="kpi ' + (ev.puan10 === null ? 'info' : ev.al >= ev.max - 1e-9 ? 'ok' : ev.say.KM ? 'crit' : 'warn') + '"><div class="kpi-label">' + ic('award') + 'Algoritma puanı</div><div class="kpi-value">' + (ev.puan10 === null ? '—' : fmt(ev.al, ev.al % 1 ? 1 : 0)) + '<span class="u">/ ' + fmt(ev.max, 0) + '</span></div><div class="kpi-meta">' + (ev.max < A.puan ? 'Değerlendirme dışı ölçütler çıkarıldı · 10 üzerinden ' + fmt(ev.puan10, 1) : 'Ölçüt puanlarının toplamı') + '</div></div>';
+  h += '<div class="kpi ok"><div class="kpi-label">' + ic('circle-check') + 'Karşılanan (K)</div><div class="kpi-value">' + ev.say.K + '</div><div class="kpi-meta">Kısmen (KK): ' + ev.say.KK + ' · Karşılanmayan (KM): ' + ev.say.KM + '</div></div>';
+  h += '<div class="kpi ' + (ev.say.EK ? 'warn' : 'info') + '"><div class="kpi-label">' + ic('list-todo') + 'Tamamlanmayan</div><div class="kpi-value">' + ev.say.EK + '</div><div class="kpi-meta">Değerlendirme dışı: ' + ev.say.DD + '</div></div>';
+  h += '<div class="kpi ' + (st === 'yok' ? 'info' : st) + '"><div class="kpi-label">' + ic('scale') + 'Standart karar kuralı</div><div class="kpi-value" style="font-size:22px">' + esc(ALG_SONUC[ev.karar]) + '</div><div class="kpi-meta" title="Tüm ölçütler K ise K; en az biri KM ise KM; tümü KK ise KK; K ve KK karışık ise çok olan (eşitse K)">Uygulama Rehberi (Sürüm 2) madde 1.7.1</div></div></div>';
+  h += '<div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>Ölçüt</th><th class="n">Puan</th>' + '<th>Ölçüm</th><th>Sonuç</th><th class="n">Alınan</th></tr></thead><tbody>';
+  ev.L.forEach(x => {
+    const m = x.m; const olc = x.o.metrik === 'dif' ? (isNum(m.oran) ? 'DİF kapatma %' + fmt(m.oran) + ' (' + m.kapanan + '/' + m.acilan + ')' : 'DİF yok (' + m.kapanan + '/' + m.acilan + ')') : x.o.metrik === 'orn' ? (isNum(m.oran) ? 'Örneklem %' + fmt(m.oran) : 'Örneklem girilmedi') : 'Soru yanıtları';
+    h += '<tr><td><button class="alg-link" type="button" data-act="algGit" data-arg="' + x.o.no + '"><b>' + x.o.no + '</b> ' + esc(x.o.kisa) + '</button></td><td class="n">' + fmt(x.o.puan, 0) + '</td><td class="small">' + esc(olc) + '</td><td>' + kmkRozet(x.son, true) + ' <span class="small">' + esc(ALG_SONUC[x.son]) + (x.elle ? ' (elle)' : '') + '</span></td><td class="n"><b>' + (x.puan === null ? '—' : fmt(x.puan, x.puan % 1 ? 1 : 0)) + '</b></td></tr>';
+  });
+  h += '<tr class="toplam"><td><b>Toplam</b></td><td class="n"><b>' + fmt(ev.max, 0) + '</b></td><td></td><td></td><td class="n"><b>' + fmt(ev.al, ev.al % 1 ? 1 : 0) + '</b></td></tr></tbody></table></div>';
+  h += '<div class="alg-liste mt">' + ev.L.map(x => algOlcutHtml(x, key)).join('') + '</div>';
+  h += '<div class="xs muted mt">' + ic('info') + ' Kaynak: SDS-Hastane algoritması (güncellenmiş puanlandırma: ölçüt puanları toplamı ' + A.puan + '; DİF kapatılma oranında bir önceki 2 aylık periyot esas alınır, ör. Ocak–Şubat değerlendirmesi için Kasım–Aralık\'ta açılan DİF\'ler). Analiz sonucunda uygunsuzluk tespit edilmediği ve DİF açılmadığında ölçüt karşılanıyor kabul edilir. Kısmen karşılanan ölçütün puanı ve uygunsuzluk varken DİF başlatılmaması durumu uygulama yorumudur; gerekirse "Karar" alanından elle düzeltin.</div>';
+  return h + '</div></div>';
+}
+
+/* ---- Görüntüleme analiz tabloları (2.1–2.8 kanıtları) ---- */
+function gorDegisim(aylik, p){ const a = aylik[p[0]], b = aylik[p[p.length - 1]]; return a && b && a.n ? (b.n - a.n) / a.n * 100 : null; }
+function gorStdHtml(){
+  const t = UI.gorTab || 'istem'; const p = donem();
+  const sek = [['istem', 'clipboard-list', 'İstem Analizi (2.1–2.3)'], ['sure', 'timer', 'Randevu, Rapor ve MHRS (2.4, 2.5, 2.7)'], ['rad', 'user-round-check', 'Radyolog Raporlama (2.6)'], ['toplanti', 'users', 'Toplantılar (2.8)']];
+  let h = '<div class="card mt" id="gorKart"><div class="card-h"><h3>' + ic('scan') + ' Görüntüleme Analiz Tabloları</h3><span class="sub">' + esc(donemMetin()) + ' · ' + fmtInt(sumBy(S.data.gor.filter(r => p.includes(r.ay)), r => r.n)) + ' tetkik · hekim ve radyolog adları KVKK kodlu</span></div><div class="card-b">';
+  h += '<div class="tabs" role="tablist">' + sek.map(s => '<button class="tab' + (s[0] === t ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (s[0] === t) + '" data-act="gorTab" data-arg="' + s[0] + '">' + ic(s[1]) + esc(s[2]) + '</button>').join('') + '</div>';
+  if (t !== 'toplanti' && !S.data.gor.length) h += '<div class="alert info">' + ic('info') + '<div>Görüntüleme tetkik verisi yüklenmedi. Veri Yükleme Merkezi\'nde <b>S02</b> seçip <b>Görüntüleme Tetkik Kayıtları</b> dosyası yükleyin (istem yeri, branş, hekim, modalite, randevu/rapor tarihi, raporlayan radyolog, randevu kanalı). Süre göstergelerine yukarıdaki tablodan elle de değer girebilirsiniz.</div></div>';
+  if (t === 'istem') h += gorIstemHtml(p);
+  else if (t === 'sure') h += gorSureHtml(p);
+  else if (t === 'rad') h += gorRadHtml(p);
+  else h += toplantiHtml();
+  return h + '</div></div>';
+}
+function gorIstemHtml(p){
+  const k = UI.gorKaynak || 'P'; const ay = algAyar();
+  let h = '<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="yseg">' + Object.keys(GOR_KAYNAK).map(x => '<button class="' + (x === k ? 'active' : '') + '" type="button" aria-pressed="' + (x === k) + '" data-act="gorKaynakSec" data-arg="' + x + '">' + esc(GOR_KAYNAK[x]) + ' (' + ({P: '2.1', A: '2.2', K: '2.3'})[x] + ')</button>').join('') + '</div>';
+  h += '<div class="row small"><label>Uygunsuzluk eşiği: branş ortalamasının %<input class="inp num" style="width:58px" data-chg="gorEsik" data-arg="istemEsik" value="' + esc(fmtInp(ay.istemEsik)) + '"> üzeri</label><label>En az <input class="inp num" style="width:58px" data-chg="gorEsik" data-arg="istemMin" value="' + esc(fmtInp(ay.istemMin)) + '"> istem</label></div></div>';
+  const br = Array.from(gorAgg('brans', null, {k}).values()).sort((a, b) => b.n - a.n);
+  if (!br.length) return h + '<div class="small muted">' + esc(GOR_KAYNAK[k]) + ' kaynaklı istem verisi yok.</div>';
+  const poliB = k === 'P' && S.data.poli.length ? poliAgg('brans') : null;
+  h += '<div class="grid g2"><div>' + chartCard('chGorIstem', ic('chart-bar') + ' Branş bazlı istem (MR / BT / USG)', 'İlk 12 branş · 3 aylık toplam', {box: 'h300'}) + '</div><div>';
+  h += '<div class="tbl-wrap scroll-y" style="max-height:360px"><table class="tbl"><thead><tr><th>Branş</th>' + GOR_MOD.map(m => '<th class="n">' + m + '</th>').join('') + '<th class="n">Toplam</th>' + p.map(a => '<th class="n">' + monthLabel(a, true) + '</th>').join('') + '<th class="n">Değişim</th>' + (poliB ? '<th class="n" title="100 poliklinik muayenesinde istem">/100 muayene</th>' : '') + '</tr></thead><tbody>';
+  br.forEach(o => {
+    const d = gorDegisim(o.aylik, p); const pm = poliB ? poliB.get(o.key) : null;
+    h += '<tr><td>' + esc(o.key) + '</td>' + GOR_MOD.map(m => '<td class="n">' + fmtInt(o[m]) + '</td>').join('') + '<td class="n"><b>' + fmtInt(o.n) + '</b></td>' + p.map(a => '<td class="n">' + fmtInt(o.aylik[a] ? o.aylik[a].n : 0) + '</td>').join('') + '<td class="n">' + (isNum(d) ? '<span class="' + (d > 15 ? 'tx-crit' : d < -15 ? 'tx-ok' : '') + '">' + (d > 0.5 ? '+' : d < -0.5 ? '−' : '') + '%' + fmt(Math.abs(d), 0) + '</span>' : '–') + '</td>' + (poliB ? '<td class="n">' + (pm && pm.top ? fmt(o.n / pm.top * 100) : '–') + '</td>' : '') + '</tr>';
+  });
+  h += '</tbody></table></div></div></div>';
+  const L = gorAykiri(k);
+  h += '<h4 class="mt">Hekim bazlı istem ve branş karşılaştırması</h4><p class="xs muted" style="margin-top:0">' + (L.some(x => x.oranli) ? 'Poliklinikte MHRS verisi bulunan hekimler için değer 100 muayenede istem sayısıdır.' : 'Değer hekim başına aylık istem sayısıdır.') + ' Branş ortalamasının %' + fmt(+ay.istemEsik, 0) + ' üzerindeki ve en az ' + fmt(+ay.istemMin, 0) + ' istemi olan hekimler uygunsuzluk olarak İzlem Listesi\'ne düşer.</p>';
+  h += '<div class="tbl-wrap scroll-y" style="max-height:420px"><table class="tbl"><thead><tr><th>Hekim</th><th>Branş</th>' + GOR_MOD.map(m => '<th class="n">' + m + '</th>').join('') + '<th class="n">Toplam</th><th class="n">Değer</th><th class="n">Branş ort.</th><th class="n">Kat</th><th>Durum</th><th class="no-print">İşlem</th></tr></thead><tbody>';
+  L.forEach(x => {
+    const key = 'gor:hk:' + k + ':' + x.hk;
+    h += '<tr><td>' + esc(showHekim(x.hk)) + '</td><td>' + esc(x.br) + '</td>' + GOR_MOD.map(m => '<td class="n">' + fmtInt(x[m]) + '</td>').join('') + '<td class="n"><b>' + fmtInt(x.n) + '</b></td><td class="n">' + fmt(x.v) + ' <span class="xs muted">' + esc(x.birim) + '</span></td><td class="n">' + (x.tek ? '<span class="xs muted">tek hekim</span>' : fmt(x.ref)) + '</td><td class="n">' + (isNum(x.kat) && !x.tek ? fmt(x.kat, 2) + '×' : '–') + '</td><td>' + (x.aykiri ? pill(x.st) : x.st !== 'ok' && !x.tek ? '<span class="xs muted">hacim düşük</span>' : pill('ok', 'Uygun')) + '</td><td class="no-print nowrap">' + (x.aykiri ? '<button class="btn xs" type="button" data-act="n5kWatch" data-arg="' + esc(key) + '">' + ic('search') + 'Kök neden</button> <button class="btn xs navy" type="button" data-act="difWatch" data-arg="' + esc(key) + '">' + ic('clipboard-plus') + 'DİF</button>' : '') + '</td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+function gorSureHtml(p){
+  const ids = {rg: ['S02_G1', 'S02_G2', 'S02_G3'], rp: ['S02_G5', 'S02_G6', 'S02_G7']};
+  let h = '<div class="grid g2">' + chartCard('chGorRdv', ic('calendar-clock') + ' Randevu verme süresi (gün) – 2.4', 'Poliklinik istemleri · aylık ağırlıklı ortalama', {box: 'h260'}) + chartCard('chGorRpr', ic('file-clock') + ' Sonuç/rapor verme süresi (gün) – 2.7', 'Çekim → rapor · aylık ağırlıklı ortalama', {box: 'h260'}) + '</div>';
+  h += '<div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>Gösterge</th><th>Hedef</th>' + p.map(a => '<th class="n">' + monthLabel(a, true) + '</th>').join('') + '<th class="n">3 aylık</th><th>Durum</th><th class="n">Hedefi aşan tetkik</th></tr></thead><tbody>';
+  ['rg', 'rp'].forEach(al => ids[al].forEach((id, i) => {
+    const g = IND_MAP[id]; const thr = getThr(g); const pv = indPeriod(g); const s = gorAsim(al, GOR_MOD[i]);
+    h += '<tr><td><b>' + esc(g.ad) + '</b><div class="xs muted">' + g.id + ' · Ölçüt ' + g.olcut + '</div></td><td class="small nowrap">' + hedefMetin(thr, g.birim) + '</td>' + p.map(a => { const x = indMonth(g, a); return '<td class="n">' + (x ? '<span class="dot ' + evalSt(x.v, thr) + '" style="width:7px;height:7px"></span> ' + fmtVal(x.v, g.birim) : '–') + '</td>'; }).join('') + '<td class="n"><b>' + (pv ? fmtVal(pv.v, g.birim) : '–') + '</b></td><td>' + pill(pv ? evalSt(pv.v, thr) : 'yok') + '</td><td class="n">' + (s.top ? fmtInt(s.asim) + ' / ' + fmtInt(s.top) + ' (%' + fmt(s.asim / s.top * 100) + ')' : '–') + '</td></tr>';
+  }));
+  const gm = IND_MAP.S02_G4; const tm = getThr(gm); const pm = indPeriod(gm);
+  h += '<tr><td><b>' + esc(gm.ad) + '</b><div class="xs muted">' + gm.id + ' · Ölçüt 2.5 · veri kaynaklı (algoritmada randomize örneklem esas alınır)</div></td><td class="small nowrap">' + hedefMetin(tm, '%') + '<div class="xs muted">KK: %60–%79 · KM: %59 ve altı</div></td>' + p.map(a => { const x = indMonth(gm, a); return '<td class="n">' + (x ? '<span class="dot ' + evalSt(x.v, tm) + '" style="width:7px;height:7px"></span> ' + fmtVal(x.v, '%') : '–') + '</td>'; }).join('') + '<td class="n"><b>' + (pm ? fmtVal(pm.v, '%') : '–') + '</b></td><td>' + pill(pm ? evalSt(pm.v, tm) : 'yok') + '</td><td class="n">' + (pm ? fmtInt(pm.payda - pm.pay) + ' MHRS dışı' : '–') + '</td></tr>';
+  h += '</tbody></table></div><p class="xs muted">Randevu ve rapor süresi hedefleri kurum hedefidir (algoritma yalnızca analiz ister); yukarıdaki gösterge tablosunda "Eşikleri düzenle" ile değiştirilebilir. Randevu süresi yalnızca poliklinik (ayaktan) istemlerinden hesaplanır.</p>';
+  const br = Array.from(gorAgg('brans', null, {k: 'P'}).values()).filter(o => Object.keys(o.rg).length).sort((a, b) => b.n - a.n).slice(0, 15);
+  if (br.length) {
+    h += '<h4 class="mt">Branş bazlı randevu verme süresi (poliklinik istemleri, gün)</h4><div class="tbl-wrap scroll-y" style="max-height:340px"><table class="tbl"><thead><tr><th>Branş</th>' + GOR_MOD.map(m => '<th class="n">' + m + '</th>').join('') + '<th class="n">Randevulu tetkik</th></tr></thead><tbody>';
+    br.forEach(o => { h += '<tr><td>' + esc(o.key) + '</td>' + GOR_MOD.map((m, i) => { const x = o.rg[m]; if (!x || !x.n) return '<td class="n">–</td>'; const v = x.s / x.n; const st = evalSt(v, getThr(IND_MAP[ids.rg[i]])); return '<td class="n"><span class="dot ' + st + '" style="width:7px;height:7px"></span> ' + fmt(v) + '</td>'; }).join('') + '<td class="n">' + fmtInt(sumBy(Object.values(o.rg), x => x.n)) + '</td></tr>'; });
+    h += '</tbody></table></div>';
+  }
+  return h;
+}
+function gorRadHtml(p){
+  const L = Array.from(gorAgg('rad').values()).sort((a, b) => b.n - a.n);
+  if (!L.length) return '<div class="small muted">Raporlayan radyolog bilgisi içeren veri yok.</div>';
+  const top = sumBy(L, o => o.n);
+  let h = chartCard('chGorRad', ic('chart-bar') + ' Radyolog bazlı raporlanan tetkik (MR / BT / USG)', '3 aylık toplam · hizmet alımı dahil', {box: 'h300'});
+  h += '<div class="tbl-wrap mt scroll-y" style="max-height:420px"><table class="tbl"><thead><tr><th>Radyolog</th>' + GOR_MOD.map(m => '<th class="n">' + m + '</th>').join('') + '<th class="n">Toplam</th><th class="n">Pay</th>' + p.map(a => '<th class="n">' + monthLabel(a, true) + '</th>').join('') + GOR_MOD.map(m => '<th class="n">' + m + ' rapor (gün)</th>').join('') + '<th class="no-print">İşlem</th></tr></thead><tbody>';
+  const flag = gorRadAykiri();
+  L.forEach(o => {
+    const f = flag.filter(x => x.rd === o.key && x.st !== 'ok');
+    h += '<tr><td>' + esc(showHekim(o.key)) + '</td>' + GOR_MOD.map(m => '<td class="n">' + fmtInt(o[m]) + '</td>').join('') + '<td class="n"><b>' + fmtInt(o.n) + '</b></td><td class="n">%' + fmt(o.n / top * 100) + '</td>' + p.map(a => '<td class="n">' + fmtInt(o.aylik[a] ? o.aylik[a].n : 0) + '</td>').join('') + GOR_MOD.map((m, i) => { const x = o.rp[m]; if (!x || !x.n) return '<td class="n">–</td>'; const v = x.s / x.n; const st = evalSt(v, getThr(IND_MAP['S02_G' + (5 + i)])); return '<td class="n"><span class="dot ' + st + '" style="width:7px;height:7px"></span> ' + fmt(v) + '</td>'; }).join('');
+    h += '<td class="no-print nowrap">' + f.map(x => '<button class="btn xs navy" type="button" data-act="difWatch" data-arg="' + esc('gor:rd:' + x.mod + ':' + x.rd) + '" title="' + esc(x.mod + ' rapor süresi ' + fmt(x.v) + ' gün') + '">' + ic('clipboard-plus') + x.mod + '</button>').join(' ') + '</td></tr>';
+  });
+  return h + '</tbody></table></div><p class="xs muted">Rapor süresi hedefleri S02_G5–G7 göstergelerinden alınır; en az 10 raporu olan radyolog–modalite eşleşmelerinde hedef aşımı İzlem Listesi\'ne düşer.</p>';
+}
+function toplantiHtml(){
+  const key = algDonem(); const L = S.toplanti.filter(t => t.std === 2).sort((a, b) => b.tarih.localeCompare(a.tarih));
+  const ilk = ayKaydir(ikiAyAylar(key)[1], 1);
+  let h = '<p class="small" style="margin-top:0">Ölçüt 2.8: Başhekim başkanlığında, iki ayda bir ve <b>sonraki ayın ilk 7 günü içinde</b> önceki iki aya ait randevu ve sonuç verme süreleri değerlendirilmelidir. Seçili dönem <b>' + esc(ikiAyMetin(key)) + '</b> için beklenen toplantı aralığı: <b>' + fmtDate(ilk + '-01') + ' – ' + fmtDate(ilk + '-07') + '</b>. Birim toplantıları 2.1–2.7 ölçütlerinin 2. sorusunun kanıtıdır.</p>';
+  h += '<div class="grid g4 tp-form"><div><label class="lbl" for="tp_tarih">Toplantı tarihi</label><input class="inp" type="date" id="tp_tarih" value="' + esc(ilk + '-05') + '"></div><div><label class="lbl" for="tp_tur">Toplantı türü</label><select class="sel" id="tp_tur"><option value="bashekim">Başhekim başkanlığında (2.8)</option><option value="birim">Birim sorumluları (2.1–2.7)</option></select></div><div><label class="lbl" for="tp_donem">Analiz edilen dönem</label><select class="sel" id="tp_donem">' + algDonemSecenek().map(k => '<option value="' + k + '"' + (k === key ? ' selected' : '') + '>' + esc(ikiAyMetin(k)) + '</option>').join('') + '</select></div><div><label class="lbl" for="tp_katilim">Katılımcılar (unvan)</label><input class="inp" id="tp_katilim" value="Başhekim, Başhekim Yardımcısı, Radyoloji Sorumlu Hekimi, Kalite Yönetim Direktörü"></div></div>';
+  h += '<div class="row mt"><span class="lbl" style="margin:0">Görüşülen ölçütler:</span>' + SDS_ALG[2].olcutler.map(o => '<label class="xs"><input type="checkbox" class="tp-olcut" value="' + o.no + '" checked> ' + o.no + '</label>').join('') + '</div>';
+  h += '<div class="field mt"><label class="lbl" for="tp_not">Kararlar / not</label><input class="inp" id="tp_not" placeholder="Ör. MR randevu süresi için cumartesi ek seans açılmasına karar verildi."></div><div class="row"><button class="btn primary sm" type="button" data-act="toplantiEkle">' + ic('plus') + 'Toplantı kaydı ekle</button></div>';
+  if (!L.length) return h + '<div class="small muted mt">Toplantı kaydı yok.</div>';
+  h += '<div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>Tarih</th><th>Tür</th><th>Analiz edilen dönem</th><th>Süre kuralı (ilk 7 gün)</th><th>Ölçütler</th><th>Katılımcılar</th><th>Kararlar / not</th><th class="no-print"></th></tr></thead><tbody>';
+  L.forEach(t => {
+    const bek = ayKaydir(ikiAyAylar(t.donem)[1], 1); const uygun = t.tarih >= bek + '-01' && t.tarih <= bek + '-07';
+    h += '<tr><td class="nowrap">' + fmtDate(t.tarih) + '</td><td>' + (t.tur === 'bashekim' ? 'Başhekim' : 'Birim') + '</td><td>' + esc(ikiAyMetin(t.donem)) + '</td><td>' + (t.tur === 'bashekim' ? pill(uygun ? 'ok' : 'crit', uygun ? 'Uygun' : 'Süre dışı') : '<span class="xs muted">–</span>') + '</td><td class="small">' + esc((t.olcutler || []).join(', ') || 'Tümü') + '</td><td class="small">' + esc(t.katilim || '') + '</td><td class="small">' + esc(t.not || '') + '</td><td class="no-print"><button class="btn xs ghost" type="button" data-act="toplantiSil" data-arg="' + t.id + '" aria-label="Toplantı kaydını sil">' + ic('trash-2') + '</button></td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+function drawGorCharts(){
+  const t = UI.gorTab || 'istem'; const p = donem(); const renk = CC.s;
+  const modDs = L => GOR_MOD.map((m, i) => barDs(m, L.map(o => o[m]), renk[i], {stack: 's', _unit: 'tetkik'}));
+  if (t === 'istem') {
+    const L = Array.from(gorAgg('brans', null, {k: UI.gorKaynak || 'P'}).values()).sort((a, b) => b.n - a.n).slice(0, 12);
+    if (L.length) mkChart('chGorIstem', {type: 'bar', data: {labels: L.map(o => o.key), datasets: modDs(L)}, options: chartOpts({indexAxis: 'y', stacked: true, unit: 'tetkik', catLabel: 'Branş'})});
+  } else if (t === 'sure') {
+    const lab = p.map(a => monthLabel(a, true));
+    ['rg', 'rp'].forEach(al => {
+      const ids = al === 'rg' ? ['S02_G1', 'S02_G2', 'S02_G3'] : ['S02_G5', 'S02_G6', 'S02_G7'];
+      const ds = ids.map((id, i) => barDs(GOR_MOD[i], p.map(a => { const x = indMonth(IND_MAP[id], a); return x ? x.v : null; }), renk[i], {_unit: 'gün'}));
+      mkChart(al === 'rg' ? 'chGorRdv' : 'chGorRpr', {type: 'bar', data: {labels: lab, datasets: ds}, options: chartOpts({unit: 'gün', catLabel: 'Ay'})});
+    });
+  } else if (t === 'rad') {
+    const L = Array.from(gorAgg('rad').values()).sort((a, b) => b.n - a.n).slice(0, 15);
+    if (L.length) mkChart('chGorRad', {type: 'bar', data: {labels: L.map(o => showHekim(o.key)), datasets: modDs(L)}, options: chartOpts({indexAxis: 'y', stacked: true, unit: 'tetkik', catLabel: 'Radyolog'})});
+  }
+}
+function dfOlcutHtml(std, val){
+  const A = SDS_ALG[std];
+  const L = A ? A.olcutler.map(o => [o.no, o.no + ' – ' + o.kisa]) : Array.from(new Set((SDS_MAP[std] ? SDS_MAP[std].g : []).map(g => g.olcut).filter(Boolean))).sort().map(x => [x, 'Ölçüt ' + x]);
+  if (!L.length) return '<input type="hidden" id="df_olcut" value="' + esc(val || '') + '">';
+  return '<div style="max-width:520px;margin-bottom:10px"><label class="lbl" for="df_olcut">SDS değerlendirme ölçütü <span class="xs muted">(DİF kapatılma oranı bu ölçüte göre hesaplanır)</span></label><select class="sel" id="df_olcut"><option value="">— Ölçüt seçilmedi —</option>' + L.map(x => '<option value="' + x[0] + '"' + (x[0] === val ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select></div>';
+}
+function algTutanakBloklar(){
+  const B = [];
+  Object.keys(SDS_ALG).forEach(no => {
+    const key = algDonem(); const ev = algStdDegerlendir(+no, key); const s = SDS_MAP[+no];
+    const yanitli = ev.L.some(x => x.c.some(c => c === true || c === false) || x.elle);
+    if (!yanitli && !S.data.gor.length) return;
+    B.push({p: s.kod + ' ' + s.ad + ' – SDS değerlendirme algoritması (öz değerlendirme, ' + ikiAyMetin(key) + ')', bold: true});
+    B.push({tbl: {head: ['Ölçüt', 'Puan', 'Soru yanıtları', 'Ölçüm', 'Sonuç', 'Alınan'], rows: ev.L.map(x => {
+      const yan = x.o.sorular.map((q, i) => (i + 1) + ':' + (x.c[i] === true ? 'E' : x.c[i] === false ? 'H' : '–')).join(' ');
+      const m = x.m; const olc = x.o.metrik === 'dif' ? (isNum(m.oran) ? 'DİF kapatma %' + fmt(m.oran) + ' (' + m.kapanan + '/' + m.acilan + ')' : 'Açılmış DİF yok') : x.o.metrik === 'orn' ? (isNum(m.oran) ? 'Örneklem %' + fmt(m.oran) : 'Örneklem yok') : 'Soru yanıtları';
+      return [x.o.no + ' ' + x.o.kisa, fmt(x.o.puan, 0), yan, olc, {t: ALG_SONUC[x.son] + (x.elle ? ' (elle)' : ''), st: ALG_SONUC_ST[x.son] === 'yok' ? null : ALG_SONUC_ST[x.son]}, x.puan === null ? '—' : fmt(x.puan, x.puan % 1 ? 1 : 0)];
+    }), w: [30, 7, 15, 20, 18, 10]}});
+    B.push({p: 'Algoritma puanı: ' + fmt(ev.al, ev.al % 1 ? 1 : 0) + ' / ' + fmt(ev.max, 0) + ' · Standart karar kuralı (Rehber 1.7.1): ' + ALG_SONUC[ev.karar] + '. DİF kapatılma oranında ' + (algAyar().difYontem === 'ayni' ? 'aynı periyotta' : 'bir önceki periyotta (' + ikiAyMetin(ikiAyOnceki(key)) + ')') + ' açılan DİF\'ler esas alınmıştır.'});
+  });
+  return B;
+}
+
+/* ---- Örnek veri: görüntüleme ---- */
+function demoGorUret(p, hek, BR, R, rn, ri, pick, wpick, yeniAd){
+  const H = ['İstem Tarihi', 'İstem Yeri', 'İsteyen Branş', 'İsteyen Hekim', 'Modalite', 'Randevu Tarihi', 'Rapor Tarihi', 'Raporlayan Radyolog', 'Randevu Kanalı', 'Protokol No'];
+  const rad = [{ad: yeniAd('Uzm. Dr.'), hiz: 1}, {ad: yeniAd('Uzm. Dr.'), hiz: 1.1}, {ad: yeniAd('Doç. Dr.'), hiz: 0.9}, {ad: yeniAd('Uzm. Dr.'), hiz: 2.4}, {ad: 'Teleradyoloji Hizmet Alımı', hiz: 0.8}];
+  const acilH = (hek['Acil Tıp'] || []).map(h => h.ad);
+  const klinik = ['Dahiliye', 'Genel Cerrahi', 'Ortopedi ve Travmatoloji', 'Nöroloji', 'Kardiyoloji', 'Üroloji'].filter(b => hek[b]);
+  const BRW = {'Ortopedi ve Travmatoloji': 3, 'Nöroloji': 2.5, 'Dahiliye': 2.5, 'Genel Cerrahi': 2, 'Fiziksel Tıp ve Rehabilitasyon': 1.8, 'Kulak Burun Boğaz': 1.4, 'Üroloji': 1.4, 'Kadın Hastalıkları ve Doğum': 1.4, 'Çocuk Sağlığı ve Hastalıkları': 1.2, 'Göğüs Hastalıkları': 1, 'Kardiyoloji': 1, 'Endokrinoloji': 0.8};
+  const poliW = BR.map(b => b[0]).filter(b => hek[b]).map(b => [b, BRW[b] || 0.3]);
+  const MODW = {P: [['USG', 0.5], ['MR', 0.3], ['BT', 0.2]], A: [['BT', 0.6], ['USG', 0.3], ['MR', 0.1]], K: [['BT', 0.42], ['USG', 0.36], ['MR', 0.22]]};
+  const RDV = {MR: 8.2, BT: 3.4, USG: 2.6}, RPR = {MR: 1.3, BT: 0.6, USG: 0.15};
+  const rows = []; let prot = 500000;
+  const gs = (y, m, d) => pad2(d) + '.' + pad2(m) + '.' + y;
+  const ileri = (y, m, d, n) => { const t = new Date(y, m - 1, d + n); return gs(t.getFullYear(), t.getMonth() + 1, t.getDate()); };
+  p.forEach((a, mi) => {
+    const y = +a.slice(0, 4), m = +a.slice(5); const gunSay = new Date(y, m, 0).getDate();
+    for (let i = 0; i < 900; i++) {
+      const k = wpick([['P', 0.56], ['A', 0.3], ['K', 0.14]]);
+      let br, hk;
+      if (k === 'P') { br = wpick(poliW); const L = hek[br]; const ix = Math.floor(R() * L.length); hk = L[ix]; if (br === 'Ortopedi ve Travmatoloji' && R() < 0.6) hk = L[0]; if (br === 'Nöroloji' && R() < 0.3) hk = L[L.length - 1]; hk = hk.ad; }
+      else if (k === 'A') { br = 'Acil Tıp'; hk = acilH.length ? pick(acilH) : yeniAd('Uzm. Dr.'); }
+      else { br = pick(klinik); hk = pick(hek[br]).ad; }
+      const mod = wpick(MODW[k]); const g = ri(1, gunSay);
+      const rg = k === 'P' ? Math.max(0, Math.round(RDV[mod] * (mod === 'MR' ? 1 + mi * 0.22 : 1) * Math.exp(rn() * 0.5) - 0.4)) : (k === 'K' && R() < 0.4 ? 1 : 0);
+      const r0 = pick(rad); const rp = Math.max(0, Math.round(RPR[mod] * r0.hiz * Math.exp(rn() * 0.6) + (R() < 0.15 ? 1 : 0) - 0.3));
+      const kanal = k === 'P' ? (R() < (mod === 'MR' ? 0.86 : 0.8) ? 'MHRS' : wpick([['Hastane randevu', 0.6], ['Telefon', 0.4]])) : '';
+      rows.push([gs(y, m, g), GOR_KAYNAK_DEMO[k], br, hk, mod === 'USG' && R() < 0.2 ? 'Doppler USG' : mod === 'BT' && R() < 0.15 ? 'BT Anjiyografi' : mod, ileri(y, m, g, rg), ileri(y, m, g, rg + rp), r0.ad, kanal, 'G' + y + '-' + (prot++)]);
+    }
+  });
+  rows.push(rows[37].slice()); rows.push(rows[812].slice()); rows.push(rows[1650].slice());
+  for (let i = 0; i < 3; i++) { const r = rows[200 + i * 500].slice(); r[9] = 'G-NEG-' + i; const [d, mm, yy] = r[5].split('.').map(Number); r[6] = ileri(yy, mm, d, -2); rows.push(r); }
+  for (let i = 0; i < 4; i++) { const r = rows[300 + i * 400].slice(); r[4] = i % 2 ? 'Mamografi' : 'Direkt Grafi (Röntgen)'; r[9] = 'G-RNT-' + i; rows.push(r); }
+  return {gorH: H, gor: rows};
+}
+const GOR_KAYNAK_DEMO = {P: 'Poliklinik', A: 'Acil', K: 'Yatan Hasta (Klinik)'};
+function demoGorKayitlar(){
+  const key = algVarsayilanDonem(); const onc = ikiAyOnceki(key); const ms = ikiAyAylar(key);
+  const tarih = (ym, g) => ym + '-' + pad2(g);
+  const it0 = itemForKey('ind:S02_G1') || itemForKey('std:2');
+  const yap = (olcut, olus, durum, problem) => {
+    const d = difFromItem(it0); d.no = yeniDifNo(); d.olcut = olcut; d.olusturma = olus; d.durum = durum; d.srcKey = null; d.indId = olcut === '2.4' ? 'S02_G1' : null;
+    d.adim.problem = problem; d.termin = addDays(olus, 30);
+    d.kaynakAd = 'SDS algoritması · Ölçüt ' + olcut;
+    if (durum === 'Kapalı') { d.kapanis = addDays(olus, 28); d.adim.izlem.tarih = addDays(olus, 27); d.adim.izlem.sonuc = 'Etkili'; d.adim.izlem.not = 'Faaliyet sonrası izlem döneminde hedef değere ulaşıldı; DİF kapatıldı.'; }
+    S.difs.push(d); return d;
+  };
+  yap('2.1', tarih(onc, 9), 'Kapalı', 'Ölçüt 2.1: Ortopedi polikliniğinde bir hekimin MR istem yoğunluğu branş ortalamasının iki katına ulaştı.');
+  yap('2.1', tarih(onc, 22), 'Kapalı', 'Ölçüt 2.1: Nöroloji polikliniğinde endikasyon dışı tekrarlayan BT istemleri tespit edildi.');
+  yap('2.1', tarih(ayKaydir(onc, 1), 12), 'İzlemde', 'Ölçüt 2.1: Kulak Burun Boğaz polikliniğinde USG istemlerinde %40 artış görüldü.').termin = addDays(todayISO(), 12);
+  yap('2.4', tarih(ayKaydir(onc, 1), 4), 'Kapalı', 'Ölçüt 2.4: MR randevu verme süresi kurum hedefini aştı.');
+  const W = buildWatchlist();
+  const aday = [W.find(w => w.auto === 'gorIstem' && w.gk === 'P'), W.find(w => String(w.auto).indexOf('gorRdv') === 0) || W.find(w => w.key === 'ind:S02_G1'), W.find(w => w.olcut === '2.6')];
+  aday.forEach((it, i) => { if (!it) return; const d = difFromItem(it); d.no = yeniDifNo(); d.olusturma = tarih(ms[1], 8 + i * 6); d.durum = i ? 'Açık' : 'İzlemde'; d.termin = addDays(todayISO(), 14 + i * 10); S.difs.push(d); });
+  const bek = ayKaydir(ms[1], 1);
+  S.toplanti.push({id: uid('tp'), std: 2, tarih: bek + '-03', tur: 'birim', donem: key, olcutler: ['2.1', '2.2', '2.3', '2.4', '2.5', '2.6', '2.7'], katilim: 'Radyoloji Sorumlu Hekimi, Poliklinik Sorumlu Hekimi, Acil Servis Sorumlu Hekimi, Kalite Birimi', not: 'İstem, randevu ve rapor analizleri branş sorumlularıyla paylaşıldı.'});
+  S.toplanti.push({id: uid('tp'), std: 2, tarih: bek + '-05', tur: 'bashekim', donem: key, olcutler: ['2.8'], katilim: 'Başhekim, Başhekim Yardımcısı, Radyoloji Sorumlu Hekimi, Kalite Yönetim Direktörü', not: 'MR randevu süresi için cumartesi ek seans açılmasına; rapor süresi uzayan radyolog için iş listesi önceliklendirmesine karar verildi.'});
+  S.settings.alg.yatak = 420;
+  algKayit(key, '2.5', true).orn = {n: 20, e: 17};
+  CACHE.clear();
+  algOneriUygula(2, key);
+}
+
+/* ---- Algoritma ve görüntüleme ekranı işlemleri ---- */
+/* Kart yalnızca bir kez ve olay işlendikten sonra yenilenir: odaktaki kutu kaldırılırken oluşan ikinci "change" olayı kartı iki kez değiştirmeye çalışmasın */
+let algYenileBekliyor = false;
+function algYenile(){
+  if (algYenileBekliyor) return;
+  algYenileBekliyor = true;
+  setTimeout(() => {
+    algYenileBekliyor = false;
+    const k = $('#algKart');
+    if (!k || !k.isConnected || UI.scr !== 'standart') { rerender(); return; }
+    const y = window.scrollY;
+    try { k.outerHTML = algKartHtml(UI.std); } catch (e) { rerender(); return; }
+    icons(); window.scrollTo(0, y);
+  }, 0);
+}
+function algSayi(v){ const s = String(v || '').trim(); if (!s) return null; const n = parseNum(s); return isNum(n) && n >= 0 ? n : NaN; }
+Object.assign(ACT, {
+  algCevap: a => {
+    const [no, i, v] = a.split('|'); const r = algKayit(algDonem(), no, true); r.c = r.c || [];
+    const val = v === '1'; r.c[+i] = r.c[+i] === val ? null : val; touch(); algYenile();
+  },
+  algAc: a => { UI.algKapali = UI.algKapali || {}; UI.algKapali[a] = !UI.algKapali[a]; algYenile(); },
+  algHepsi: () => { const A = SDS_ALG[UI.std]; if (!A) return; UI.algKapali = UI.algKapali || {}; const kapat = A.olcutler.some(o => !UI.algKapali[o.no]); A.olcutler.forEach(o => { UI.algKapali[o.no] = kapat; }); algYenile(); },
+  algGit: a => { UI.algKapali = UI.algKapali || {}; UI.algKapali[a] = false; algYenile(); const el = document.getElementById('alg_' + a.replace('.', '_')); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'}); },
+  algOneri: () => { if (!SDS_ALG[UI.std]) return; const n = algOneriUygula(UI.std, algDonem()); touch(); algYenile(); toast(n ? n + ' soru yüklenen veriler, toplantı ve DİF kayıtlarından yanıtlandı. Yanıtları kontrol edin; gerekirse değiştirin.' : 'Yanıtlanabilecek yeni soru bulunamadı (yanıtlı sorular değiştirilmez; öneri için veri, toplantı veya DİF kaydı gerekir).', n ? 'ok' : 'warn', 6000); },
+  algTemizle: () => {
+    const key = algDonem(); if (!confirm(ikiAyMetin(key) + ' dönemine ait soru yanıtları ve elle verilen kararlar temizlenecek (DİF, toplantı ve örneklem kayıtları korunur). Devam edilsin mi?')) return;
+    const A = SDS_ALG[UI.std]; if (A && S.alg[key]) A.olcutler.forEach(o => { const r = S.alg[key][o.no]; if (r) { r.c = []; delete r.karar; } });
+    touch(); algYenile();
+  },
+  algDif: a => {
+    const o = ALG_OLCUT[a]; if (!o) return;
+    const ids = {'2.4': ['S02_G1', 'S02_G2', 'S02_G3'], '2.5': ['S02_G4'], '2.7': ['S02_G5', 'S02_G6', 'S02_G7']}[a] || [];
+    const sev = (x, y) => y.sev - x.sev;
+    const its = ids.map(id => itemForKey('ind:' + id)).filter(x => x && isNum(x.v) && x.st !== 'ok').sort(sev);
+    const w = its[0] || buildWatchlist().filter(x => x.olcut === a).sort(sev)[0];
+    const d = w ? difFromItem(w) : bosDif();
+    d.std = o.std; d.olcut = a;
+    if (!w) { d.kaynakAd = 'SDS algoritması · Ölçüt ' + a; d.adim.problem = 'Ölçüt ' + a + ': ' + o.t; d.termin = addDays(todayISO(), 30); }
+    openDifForm(d, true);
+  },
+  gorTab: a => { UI.gorTab = a; rerender(); },
+  gorSekmeGit: a => { UI.gorTab = a; rerender(); const el = $('#gorKart'); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'}); },
+  gorKaynakSec: a => { UI.gorKaynak = a; rerender(); },
+  toplantiEkle: () => {
+    const tarih = ($('#tp_tarih') || {}).value || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(tarih)) { toast('Toplantı tarihini girin.', 'warn'); return; }
+    const olc = $$('.tp-olcut').filter(x => x.checked).map(x => x.value);
+    if (!olc.length) { toast('En az bir ölçüt seçin.', 'warn'); return; }
+    const t = {id: uid('tp'), std: UI.std || 2, tarih, tur: $('#tp_tur').value === 'birim' ? 'birim' : 'bashekim', donem: $('#tp_donem').value, olcutler: olc, katilim: $('#tp_katilim').value.trim(), not: $('#tp_not').value.trim()};
+    S.toplanti.push(t); touch(); rerender();
+    const bek = ayKaydir(ikiAyAylar(t.donem)[1], 1);
+    const uygun = t.tarih >= bek + '-01' && t.tarih <= bek + '-07';
+    toast('Toplantı kaydı eklendi.' + (t.tur === 'bashekim' && !uygun ? ' Uyarı: 2.8 için toplantı ' + fmtDate(bek + '-01') + '–' + fmtDate(bek + '-07') + ' arasında yapılmalıdır.' : ''), t.tur === 'bashekim' && !uygun ? 'warn' : 'ok', 6000);
+  },
+  toplantiSil: a => { const t = S.toplanti.find(x => x.id === a); if (!t || !confirm(fmtDate(t.tarih) + ' tarihli toplantı kaydı silinecek. Devam edilsin mi?')) return; S.toplanti = S.toplanti.filter(x => x.id !== a); touch(); rerender(); }
+});
+Object.assign(CHG, {
+  algDonem: el => { if (/^\d{4}-\d{2}$/.test(el.value)) UI.algDonem = el.value; rerender(); },
+  algDifYontem: el => { algAyar().difYontem = el.value === 'ayni' ? 'ayni' : 'onceki'; touch(); algYenile(); },
+  algKK: el => { algAyar().kkKatsayi = el.value === '0' ? 0 : 0.5; touch(); algYenile(); },
+  algYatak: el => { const n = algSayi(el.value); if (Number.isNaN(n)) { toast('Yatak sayısı sayı olmalıdır.', 'warn'); el.value = fmtInp(algAyar().yatak); return; } algAyar().yatak = n === null ? null : Math.round(n); touch(); algYenile(); },
+  algEsik: el => {
+    const [no, f] = el.dataset.arg.split('|'); const n = algSayi(el.value); const A = algAyar();
+    const e = Object.assign({}, A.esik[no] || {});
+    if (n === null) delete e[f]; else if (Number.isNaN(n) || n > 100) { toast('Eşik 0–100 arasında bir yüzde olmalıdır.', 'warn'); algYenile(); return; } else e[f] = n;
+    const t = algEsik({no}); const k = isNum(e.k) ? e.k : t.k, kk = isNum(e.kk) ? e.kk : t.kk;
+    if (kk > k) { toast('KK alt sınırı K sınırından büyük olamaz.', 'warn'); algYenile(); return; }
+    A.esik[no] = e; touch(); algYenile();
+  },
+  algDifEl: el => {
+    const [no, f] = el.dataset.arg.split('|'); const n = algSayi(el.value);
+    if (Number.isNaN(n)) { toast('DİF sayısı sayı olmalıdır.', 'warn'); algYenile(); return; }
+    const r = algKayit(algDonem(), no, true); r.difEl = r.difEl || {};
+    if (n === null) delete r.difEl[f]; else r.difEl[f] = Math.round(n);
+    if (isNum(r.difEl.acilan) && isNum(r.difEl.kapanan) && r.difEl.kapanan > r.difEl.acilan) toast('Kapatılan DİF sayısı açılan sayısından büyük olamaz; açılan sayısı esas alındı.', 'warn');
+    touch(); algYenile();
+  },
+  algOrn: el => {
+    const [no, f] = el.dataset.arg.split('|'); const n = algSayi(el.value);
+    if (Number.isNaN(n)) { toast('Örneklem sayısı sayı olmalıdır.', 'warn'); algYenile(); return; }
+    const r = algKayit(algDonem(), no, true); r.orn = r.orn || {};
+    if (n === null) delete r.orn[f]; else r.orn[f] = Math.round(n);
+    if (isNum(r.orn.n) && isNum(r.orn.e) && r.orn.e > r.orn.n) toast('MHRS üzerinden verilen randevu sayısı incelenen sayıdan büyük olamaz.', 'warn');
+    touch(); algYenile();
+  },
+  algKarar: el => { const r = algKayit(algDonem(), el.dataset.arg, true); if (['K', 'KK', 'KM', 'DD'].includes(el.value)) r.karar = el.value; else delete r.karar; touch(); algYenile(); },
+  dfStdOlcut: el => { const k = $('#df_olcutKutu'); if (k) k.innerHTML = dfOlcutHtml(+el.value || null, ''); },
+  gorEsik: el => { const k = el.dataset.arg; const n = algSayi(el.value); if (n === null || Number.isNaN(n)) { toast('Geçerli bir sayı girin.', 'warn'); rerender(); return; } algAyar()[k] = n; touch(); rerender(); }
+});
 /* ===================== 23. YÖNLENDİRME, OLAYLAR VE BAŞLATMA ===================== */
 const EKRANLAR = ['dashboard', 'yukleme', 'standart', 'ameliyathane', 'izlem', 'dif', 'rapor'];
 /* Yönlendirme: adres çubuğu (#/…) kullanılamayan ortamlarda (ör. claude.ai önizleme paneli, about:srcdoc çerçevesi)
