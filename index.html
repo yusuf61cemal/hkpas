@@ -1516,9 +1516,11 @@ const CLEAN = {
 };
 
 /* ===================== 6. VERİ YÜKLEME SİHİRBAZI ===================== */
-const WZ = {adim: 1, file: null, sheets: [], si: 0, headerRow: 0, tur: 'poli', map: {}, ayMod: 'sutun', sabitAy: null, sonuc: null, std: null, sabitInd: ''};
+const WZ = {adim: 1, file: null, sheets: [], si: 0, headerRow: 0, tur: 'poli', map: {}, ayMod: 'sabit', sabitAy: '', kaynakMod: 'sabit', sabitKaynak: '', sonuc: null, std: null, sabitInd: ''};
+/* İstem yeri elle seçenekleri (görüntüleme ve laboratuvar) */
+const ELLE_KAYNAK = [['P', 'Poliklinik'], ['A', 'Acil servis'], ['K', 'Klinik (yatan hasta)']];
 /* WZ.std (seçili SDS standardı) yeni dosyada korunur; yalnızca kullanıcı değiştirir */
-function wzReset(){ Object.assign(WZ, {adim: 1, file: null, sheets: [], si: 0, headerRow: 0, tur: stdTurleri(WZ.std)[0], map: {}, ayMod: 'sutun', sabitAy: donem()[0], sonuc: null, sabitInd: ''}); }
+function wzReset(){ Object.assign(WZ, {adim: 1, file: null, sheets: [], si: 0, headerRow: 0, tur: stdTurleri(WZ.std)[0], map: {}, ayMod: 'sabit', sabitAy: '', kaynakMod: 'sabit', sabitKaynak: '', sonuc: null, sabitInd: ''}); }
 function wzHeaders(){
   const sh = WZ.sheets[WZ.si]; if (!sh) return [];
   const row = sh.rows[WZ.headerRow] || [];
@@ -1562,19 +1564,20 @@ function wzSheetChanged(){
 function wzRemap(){
   const hs = wzHeaders(); const m = autoMap(WZ.tur, hs); WZ.map = {}; WZ.mapKaynak = {};
   Object.keys(m).forEach(k => { WZ.map[k] = m[k].col; WZ.mapKaynak[k] = m[k].kaynak; });
-  const T = VERI_TURLERI[WZ.tur];
-  const tf = T.alanlar.find(f => f.tarih);
-  WZ.ayMod = (tf && WZ.map[tf.k]) || (WZ.tur === 'acil' && WZ.map.giris) ? 'sutun' : 'sabit';
-  if (!WZ.sabitAy) WZ.sabitAy = donem()[0];
-  const ayDosya = parseMonth(WZ.file);
-  if (ayDosya) WZ.sabitAy = ayDosya;
+  /* Ay ve istem yeri dosyadan tahmin edilmez; kullanıcı elle seçer (isterse "dosyadaki sütundan oku"ya geçer) */
+  WZ.ayMod = 'sabit'; WZ.kaynakMod = 'sabit';
 }
+function wzKaynakAlan(){ return VERI_TURLERI[WZ.tur].alanlar.find(f => f.k === 'kaynak') || null; }
 function wzValidate(){
   const T = VERI_TURLERI[WZ.tur]; const hata = [];
   T.alanlar.forEach(f => { if (f.zorunlu && !WZ.map[f.k] && !(f.zorunluAlt && [].concat(f.zorunluAlt).some(k => WZ.map[k])) && !(f.k === 'kod' && WZ.tur === 'ind' && WZ.sabitInd)) hata.push(f.ad + (f.zorunluAlt ? ' (veya ' + zorunluAltAd(T, f) + ')' : '')); });
   const tf = T.alanlar.find(f => f.tarih);
-  if (WZ.ayMod === 'sutun' && tf && !WZ.map[tf.k] && !(WZ.tur === 'acil' && WZ.map.giris)) hata.push(tf.ad + ' (veya sabit ay seçin)');
-  if (WZ.ayMod === 'sabit' && !/^\d{4}-\d{2}$/.test(WZ.sabitAy || '')) hata.push('Sabit ay');
+  if (WZ.ayMod === 'sutun' && tf && !WZ.map[tf.k] && !(WZ.tur === 'acil' && WZ.map.giris)) hata.push(tf.ad + ' sütunu (veya ayı elle seçin)');
+  if (WZ.ayMod === 'sabit' && !/^\d{4}-\d{2}$/.test(WZ.sabitAy || '')) hata.push('Ay (elle seçin)');
+  if (wzKaynakAlan()) {
+    if (WZ.kaynakMod === 'sabit' && !ELLE_KAYNAK.some(x => x[0] === WZ.sabitKaynak)) hata.push('İstem yeri (elle seçin)');
+    if (WZ.kaynakMod === 'sutun' && !WZ.map.kaynak) hata.push('İstem Yeri sütunu (veya istem yerini elle seçin)');
+  }
   if (WZ.tur === 'acil') {
     const m = WZ.map;
     if (!(m.triaj || m.kalisSure || (m.giris && m.cikis) || m.konsSure || (m.konsIstem && m.konsYanit))) hata.push('Triaj, kalış süresi veya konsültasyon süresinden en az biri');
@@ -1586,8 +1589,8 @@ function importRows(tur, dosya, sayfa, headers, dataRows, map, ayMod, sabitAy, e
   const colIdx = {}; T.alanlar.forEach(f => { colIdx[f.k] = map[f.k] ? headers.indexOf(map[f.k]) : -1; });
   const get = (r, k) => { const i = colIdx[k]; return i >= 0 ? r[i] : ''; };
   const rows = dataRows.filter(r => r.some(c => c !== '' && c !== null && c !== undefined));
-  const B = {id: uid('b'), dosya, sayfa, tur, tarih: new Date().toISOString(), toplam: rows.length, kabul: 0, haric: {}, olcum: {}, ornek: [], ayMod, sabitAy: ayMod === 'sabit' ? sabitAy : null, std: e.std || turStd(tur)};
-  const opt = {ayMod, sabitAy, colIdx, colKeys: T.alanlar.map(f => f.k).filter(k => colIdx[k] >= 0), std: e.std || null, sabitInd: e.sabitInd || ''};
+  const B = {id: uid('b'), dosya, sayfa, tur, tarih: new Date().toISOString(), toplam: rows.length, kabul: 0, haric: {}, olcum: {}, ornek: [], ayMod, sabitAy: ayMod === 'sabit' ? sabitAy : null, sabitKaynak: e.sabitKaynak || null, std: e.std || turStd(tur)};
+  const opt = {ayMod, sabitAy, colIdx, colKeys: T.alanlar.map(f => f.k).filter(k => colIdx[k] >= 0), std: e.std || null, sabitInd: e.sabitInd || '', sabitKaynak: e.sabitKaynak || ''};
   const out = CLEAN[tur](rows, get, B, opt);
   B.kabul = out.length;
   if (tur === 'ind') {
@@ -1605,7 +1608,7 @@ function wzImport(){
   const hata = wzValidate();
   if (hata.length) { toast('Eksik eşleştirme: ' + hata.join(', '), 'warn', 7000); return; }
   const sh = WZ.sheets[WZ.si];
-  const B = importRows(WZ.tur, WZ.file, sh.name, wzHeaders(), sh.rows.slice(WZ.headerRow + 1), WZ.map, WZ.ayMod, WZ.sabitAy, {std: WZ.std, sabitInd: WZ.tur === 'ind' ? WZ.sabitInd : ''});
+  const B = importRows(WZ.tur, WZ.file, sh.name, wzHeaders(), sh.rows.slice(WZ.headerRow + 1), WZ.map, WZ.ayMod, WZ.sabitAy, {std: WZ.std, sabitInd: WZ.tur === 'ind' ? WZ.sabitInd : '', sabitKaynak: wzKaynakAlan() && WZ.kaynakMod === 'sabit' ? WZ.sabitKaynak : ''});
   WZ.sonuc = B; WZ.adim = 4;
   toast(B.kabul.toLocaleString('tr-TR') + ' kayıt içe aktarıldı; ' + (B.toplam - B.kabul).toLocaleString('tr-TR') + ' satır hesaplama dışı bırakıldı.' + (B.s01Dis ? ' ' + B.s01Dis.toLocaleString('tr-TR') + ' kayıt (' + haricBransMetin() + ') yalnızca S01 hesaplamasında dışarıda tutulur.' : ''), 'ok', B.s01Dis ? 6500 : 4000);
   renderYukleme(); updateNavBadges();
@@ -1725,26 +1728,62 @@ function fmtCell(v){ if (v === null || v === undefined) return ''; if (typeof v 
 function wzStep3(){
   const T = VERI_TURLERI[WZ.tur]; const hs = wzHeaders(); const sh = WZ.sheets[WZ.si];
   const sampleOf = col => { const i = hs.indexOf(col); if (i < 0) return ''; return sh.rows.slice(WZ.headerRow + 1, WZ.headerRow + 4).map(r => fmtCell(r[i])).filter(x => x !== '').join(' · '); };
-  let h = '<div class="alert info">' + ic('info') + '<div><b>' + esc(T.ad) + '</b> için alanlar otomatik tahmin edildi. Farklı HBYS şablonları için açılır listelerden elle düzeltebilirsiniz. Eşleştirme bu veri türü için kaydedilir ve sonraki yüklemelerde otomatik uygulanır.</div></div>';
+  const tf = T.alanlar.find(f => f.tarih); const kf = wzKaynakAlan();
+  let h = '<div class="alert info">' + ic('info') + '<div><b>' + esc(T.ad) + '</b> için sütunlar otomatik tahmin edildi; açılır listelerden elle düzeltebilirsiniz. <b>' + esc(tf ? tf.ad : 'Ay') + '</b>' + (kf ? ' ve <b>istem yeri</b>' : '') + ' aşağıda elle seçilir. Sütun eşleştirmesi bu veri türü için kaydedilir ve sonraki yüklemelerde otomatik uygulanır.</div></div>';
+  h += wzElleHtml();
   h += '<div class="map-row" style="font-weight:650;color:var(--ink-2);font-size:12px"><div>HKPAS alanı</div><div>Dosyadaki sütun</div><div>Örnek değerler</div></div>';
   T.alanlar.forEach(f => {
     const cur = WZ.map[f.k] || ''; const src = WZ.mapKaynak && WZ.mapKaynak[f.k];
+    if (f.k === 'kaynak' && WZ.kaynakMod === 'sabit') {
+      const kd = ELLE_KAYNAK.find(x => x[0] === WZ.sabitKaynak);
+      h += '<div class="map-row"><div><b>' + esc(f.ad) + '</b> <span class="tag">elle</span></div><div class="small">' + (kd ? 'Tüm satırlar: <b>' + esc(kd[1]) + '</b>' : '<span class="muted">Yukarıdan seçin</span>') + '</div><div class="sample">Dosyadaki sütun kullanılmıyor</div></div>';
+      return;
+    }
     h += '<div class="map-row"><div><b>' + esc(f.ad) + '</b> ' + (f.k === 'kod' && WZ.tur === 'ind' && WZ.sabitInd ? '<span class="xs muted">(tek gösterge seçildi)</span>' : f.zorunlu ? '<span class="req" title="Zorunlu">*</span>' + (f.zorunluAlt ? ' <span class="xs muted">(veya ' + esc(zorunluAltAd(T, f)) + ')</span>' : '') : '<span class="xs muted">(opsiyonel)</span>') + (cur && src ? ' <span class="tag">' + (src === 'kayitli' ? 'kayıtlı' : 'otomatik') + '</span>' : '') + '</div>';
     h += '<div><select class="sel sm" data-chg="wzMap" data-arg="' + f.k + '"><option value="">— Eşleştirme yok —</option>' + hs.map(x => '<option' + (x === cur ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></div>';
-    h += '<div class="sample">' + esc(cur ? sampleOf(cur) : '') + '</div></div>';
+    h += '<div class="sample">' + esc(cur ? sampleOf(cur) : '') + (f.tarih && WZ.ayMod === 'sabit' ? (cur ? ' — ' : '') + 'Ay elle seçildi' + (WZ.tur === 'gor' || WZ.tur === 'lab' || WZ.tur === 'acil' ? '; sütun yalnızca tarih/saat ve süre hesapları için okunur' : '; sütun kullanılmıyor') : '') + '</div></div>';
   });
   if (WZ.tur === 'ind') h += wzIndOnizleme();
-  const tf = T.alanlar.find(f => f.tarih);
-  h += '<div class="card mt" style="background:var(--navy-50)"><div class="card-b"><div class="lbl">Ay ataması</div><div class="row">';
-  h += '<label class="row small"><input type="radio" name="ayMod" value="sutun" data-chg="wzAyMod"' + (WZ.ayMod === 'sutun' ? ' checked' : '') + '> Ayı dosyadaki "' + esc(tf ? tf.ad : 'Tarih') + '" sütunundan oku</label>';
-  h += '<label class="row small"><input type="radio" name="ayMod" value="sabit" data-chg="wzAyMod"' + (WZ.ayMod === 'sabit' ? ' checked' : '') + '> Tüm satırları seçilen aya ata:</label>';
-  const opts = Array.from(new Set(donem().concat([WZ.sabitAy || donem()[0]]))).sort();
-  h += '<select class="sel sm" style="width:auto" data-chg="wzSabitAy">' + opts.map(m => '<option value="' + m + '"' + (m === WZ.sabitAy ? ' selected' : '') + '>' + monthLabel(m) + (donem().includes(m) ? ' (dönem ' + (donem().indexOf(m) + 1) + '. ay)' : '') + '</option>').join('') + '</select>';
-  h += '</div><div class="xs muted" style="margin-top:4px">3 farklı aya ait dosyaları ayrı ayrı yükleyerek birleştirebilirsiniz; sistem aylık değişimleri otomatik kıyaslar.</div></div></div>';
   const hata = wzValidate();
-  if (hata.length) h += '<div class="alert warn mt">' + ic('triangle-alert') + '<div>Eksik zorunlu eşleştirme: <b>' + esc(hata.join(', ')) + '</b></div></div>';
+  if (hata.length) h += '<div class="alert warn mt">' + ic('triangle-alert') + '<div>Eksik zorunlu alan: <b>' + esc(hata.join(', ')) + '</b></div></div>';
   h += '<div class="row mt" style="justify-content:space-between"><button class="btn" type="button" data-act="wzAdim" data-arg="2">' + ic('arrow-left') + 'Geri</button><button class="btn primary" type="button" data-act="wzImport"' + (hata.length ? ' disabled' : '') + '>' + ic('shield-check') + 'Doğrula, Temizle ve İçe Aktar</button></div>';
   return h;
+}
+/* Elle doldurulan alanlar: ay (tüm veri türleri) ve istem yeri (görüntüleme, laboratuvar) */
+function wzElleHtml(){
+  const T = VERI_TURLERI[WZ.tur]; const tf = T.alanlar.find(f => f.tarih); const kf = wzKaynakAlan();
+  const hs = wzHeaders(); const sh = WZ.sheets[WZ.si]; const satir = sh ? sh.rows.slice(WZ.headerRow + 1) : [];
+  const kolon = k => { const i = WZ.map[k] ? hs.indexOf(WZ.map[k]) : -1; return i < 0 ? null : satir.map(r => r[i]); };
+  const p = donem(); const L = []; for (let i = -12; i <= 5; i++) L.push(monthAdd(p[0], i));
+  if (WZ.sabitAy && !L.includes(WZ.sabitAy)) L.push(WZ.sabitAy); L.sort();
+  let h = '<div class="card mt" style="background:var(--navy-50)"><div class="card-b"><div class="lbl">' + ic('pencil') + ' Elle doldurulan alanlar</div>';
+  h += '<div class="grid g2">';
+  h += '<div><div class="small"><b>' + esc(tf ? tf.ad : 'Ay') + '</b> <span class="req" title="Zorunlu">*</span></div>';
+  h += '<label class="row small" style="margin-top:4px"><input type="radio" name="ayMod" value="sabit" data-chg="wzAyMod"' + (WZ.ayMod === 'sabit' ? ' checked' : '') + '> Tüm satırlar için ay:</label>';
+  h += '<select class="sel sm" style="width:auto;margin-top:4px" data-chg="wzSabitAy"' + (WZ.ayMod === 'sabit' ? '' : ' disabled') + '><option value="">— Ay seçin —</option>' + L.map(m => '<option value="' + m + '"' + (m === WZ.sabitAy ? ' selected' : '') + '>' + monthLabel(m) + (p.includes(m) ? ' (dönem ' + (p.indexOf(m) + 1) + '. ay)' : '') + '</option>').join('') + '</select>';
+  h += '<label class="row small" style="margin-top:6px"><input type="radio" name="ayMod" value="sutun" data-chg="wzAyMod"' + (WZ.ayMod === 'sutun' ? ' checked' : '') + '> Ayı dosyadaki "' + esc(tf ? tf.ad : 'Tarih') + '" sütunundan oku</label>';
+  const ayDosya = parseMonth(WZ.file);
+  if (WZ.ayMod === 'sabit' && ayDosya && ayDosya !== WZ.sabitAy) h += '<div class="xs muted" style="margin-top:4px">Dosya adında ' + esc(monthLabel(ayDosya)) + ' geçiyor; doğruysa listeden seçin.</div>';
+  h += '</div>';
+  if (kf) {
+    h += '<div><div class="small"><b>İstem yeri</b> <span class="req" title="Zorunlu">*</span></div>';
+    h += '<label class="row small" style="margin-top:4px"><input type="radio" name="kaynakMod" value="sabit" data-chg="wzKaynakMod"' + (WZ.kaynakMod === 'sabit' ? ' checked' : '') + '> Tüm satırlar için istem yeri:</label>';
+    h += '<select class="sel sm" style="width:auto;margin-top:4px" data-chg="wzSabitKaynak"' + (WZ.kaynakMod === 'sabit' ? '' : ' disabled') + '><option value="">— İstem yeri seçin —</option>' + ELLE_KAYNAK.map(x => '<option value="' + x[0] + '"' + (x[0] === WZ.sabitKaynak ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select>';
+    h += '<label class="row small" style="margin-top:6px"><input type="radio" name="kaynakMod" value="sutun" data-chg="wzKaynakMod"' + (WZ.kaynakMod === 'sutun' ? ' checked' : '') + '> İstem yerini dosyadaki "' + esc(kf.ad) + '" sütunundan oku</label></div>';
+  }
+  h += '</div><div class="xs muted" style="margin-top:6px">Her ayın' + (kf ? ' ve her istem yerinin (poliklinik, acil, klinik)' : '') + ' dosyasını ayrı ayrı yükleyerek birleştirebilirsiniz; sistem aylık değişimleri otomatik kıyaslar.</div>';
+  /* Elle seçim, dosyada birden çok ay veya istem yeri varsa tümünü tek değere atar: uyar */
+  const uy = [];
+  if (WZ.ayMod === 'sabit') {
+    const c = kolon(tf ? tf.k : 'ay') || (WZ.tur === 'acil' ? kolon('giris') : null);
+    if (c) { const A = new Set(); c.forEach(v => { const m = parseMonth(v) || ((parseDT(v) || {}).gun || '').slice(0, 7); if (/^\d{4}-\d{2}$/.test(m)) A.add(m); }); if (A.size > 1) uy.push('Dosyadaki "' + WZ.map[tf ? tf.k : 'giris'] + '" sütununda ' + A.size + ' farklı ay var (' + Array.from(A).sort().slice(0, 6).map(m => monthLabel(m)).join(', ') + '). Elle seçilen ay tüm satırlara atanır; aylara ayırmak için "sütundan oku"yu seçin.'); }
+  }
+  if (kf && WZ.kaynakMod === 'sabit') {
+    const c = kolon('kaynak');
+    if (c) { const K = new Set(); c.forEach(v => { const k = gorKaynakKod(v); if (k) K.add(k); }); if (K.size > 1) uy.push('Dosyadaki "' + WZ.map.kaynak + '" sütununda ' + K.size + ' farklı istem yeri var (' + Array.from(K).map(k => GOR_KAYNAK[k]).join(', ') + '). Elle seçilen istem yeri tüm satırlara atanır; ayırmak için "sütundan oku"yu seçin.'); }
+  }
+  if (uy.length) h += '<div class="alert warn" style="margin:8px 0 0">' + ic('triangle-alert') + '<div>' + uy.map(esc).join('<br>') + '</div></div>';
+  return h + '</div></div>';
 }
 function wzIndOnizleme(){
   const st = WZ.std ? SDS_MAP[WZ.std] : null;
@@ -1775,7 +1814,7 @@ function wzStep4(){
   h += '<div class="card mini kpi ' + (har ? 'warn' : 'ok') + '"><div class="kpi-label">Hesaplama dışı satır</div><div class="kpi-value">' + fmtInt(har) + '</div></div>';
   h += '<div class="card mini kpi ' + (sumBy(Object.values(B.olcum)) ? 'warn' : 'ok') + '"><div class="kpi-label">Ayıklanan süre ölçümü</div><div class="kpi-value">' + fmtInt(sumBy(Object.values(B.olcum))) + '</div></div></div>';
   h += '<div class="mt">' + batchNedenTablo(B) + '</div>';
-  h += '<div class="small muted mt">' + (B.std ? 'Standart: <b>' + SDS_MAP[B.std].kod + ' – ' + esc(SDS_MAP[B.std].ad) + '</b> · ' : '') + 'Kapsanan aylar: ' + (B.aylar && B.aylar.length ? B.aylar.map(m => monthLabel(m)).join(', ') : '–') + '</div>';
+  h += '<div class="small muted mt">' + (B.std ? 'Standart: <b>' + SDS_MAP[B.std].kod + ' – ' + esc(SDS_MAP[B.std].ad) + '</b> · ' : '') + 'Kapsanan aylar: ' + (B.aylar && B.aylar.length ? B.aylar.map(m => monthLabel(m)).join(', ') : '–') + (B.ayMod === 'sabit' ? ' (elle seçildi)' : '') + (B.sabitKaynak ? ' · İstem yeri: <b>' + esc(GOR_KAYNAK[B.sabitKaynak] || B.sabitKaynak) + '</b> (elle seçildi)' : '') + '</div>';
   if (B.gosterge && B.gosterge.length) h += '<div class="small muted">Güncellenen göstergeler: ' + B.gosterge.map(id => '<span class="tag" title="' + esc(IND_MAP[id].ad) + '">' + id + '</span>').join(' ') + '</div>';
   const hedef = B.tur === 'or' || B.std === 5 ? 'ameliyathane' : B.tur === 'poli' ? 'dashboard' : B.std ? 'standart/' + B.std : 'dashboard';
   h += '<div class="row mt" style="justify-content:space-between"><button class="btn" type="button" data-act="wzReset">' + ic('upload') + 'Yeni Dosya Yükle</button><div class="row"><button class="btn" type="button" data-act="go" data-arg="' + hedef + '">Analizi Görüntüle' + ic('arrow-right') + '</button></div></div>';
@@ -1811,7 +1850,7 @@ function renderKaliteRaporu(){
   h += '<div class="lbl mt">Yükleme geçmişi</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Dosya / Sayfa</th><th>Standart / veri türü</th><th>Aylar</th><th class="n">Satır</th><th class="n">Kabul</th><th class="n">Dışı</th><th>Ayıklama dökümü</th><th></th></tr></thead><tbody>';
   B.slice().reverse().forEach(b => {
     const dok = Object.keys(HARIC_NEDEN).filter(k => (b.haric || {})[k] || (b.olcum || {})[k]).map(k => '<span class="tag" title="' + esc(HARIC_NEDEN[k]) + '">' + esc(HARIC_NEDEN[k].split(' (')[0]) + ': ' + ((b.haric || {})[k] || 0) + ((b.olcum || {})[k] ? '+' + b.olcum[k] + 'ö' : '') + '</span>').join(' ');
-    h += '<tr><td><b>' + esc(b.dosya) + '</b><div class="xs muted">' + esc(b.sayfa || '') + ' · ' + fmtDate((b.tarih || '').slice(0, 10)) + '</div></td><td>' + (b.std && SDS_MAP[b.std] ? '<span class="tag" title="' + esc(SDS_MAP[b.std].ad) + '">' + SDS_MAP[b.std].kod + '</span> ' : '') + esc(b.turAd || (VERI_TURLERI[b.tur] || {}).ad || b.tur) + '</td><td class="small">' + esc((b.aylar || []).map(m => monthLabel(m, true)).join(', ') || '–') + '</td><td class="n">' + fmtInt(b.toplam) + '</td><td class="n">' + fmtInt(b.kabul) + '</td><td class="n">' + fmtInt(b.toplam - b.kabul) + '</td><td>' + (dok || '<span class="xs muted">—</span>') + '</td><td><button class="btn xs danger" type="button" data-act="delBatch" data-arg="' + b.id + '" title="Yüklemeyi sil">' + ic('trash-2') + '</button></td></tr>';
+    h += '<tr><td><b>' + esc(b.dosya) + '</b><div class="xs muted">' + esc(b.sayfa || '') + ' · ' + fmtDate((b.tarih || '').slice(0, 10)) + '</div></td><td>' + (b.std && SDS_MAP[b.std] ? '<span class="tag" title="' + esc(SDS_MAP[b.std].ad) + '">' + SDS_MAP[b.std].kod + '</span> ' : '') + esc(b.turAd || (VERI_TURLERI[b.tur] || {}).ad || b.tur) + '</td><td class="small">' + esc((b.aylar || []).map(m => monthLabel(m, true)).join(', ') || '–') + (b.sabitKaynak ? '<div class="xs muted">' + esc(GOR_KAYNAK[b.sabitKaynak] || '') + '</div>' : '') + '</td><td class="n">' + fmtInt(b.toplam) + '</td><td class="n">' + fmtInt(b.kabul) + '</td><td class="n">' + fmtInt(b.toplam - b.kabul) + '</td><td>' + (dok || '<span class="xs muted">—</span>') + '</td><td><button class="btn xs danger" type="button" data-act="delBatch" data-arg="' + b.id + '" title="Yüklemeyi sil">' + ic('trash-2') + '</button></td></tr>';
   });
   h += '</tbody></table></div>';
   const ornek = B.slice().reverse().flatMap(b => (b.ornek || []).map(o => Object.assign({dosya: b.dosya}, o))).slice(0, 40);
@@ -1854,7 +1893,9 @@ Object.assign(CHG, {
     renderYukleme();
   },
   wzSabitInd: el => { WZ.sabitInd = IND_MAP[el.value] ? el.value : ''; renderYukleme(); },
-  wzSabitAy: el => { WZ.sabitAy = el.value; renderYukleme(); },
+  wzSabitAy: el => { WZ.sabitAy = /^\d{4}-\d{2}$/.test(el.value) ? el.value : ''; renderYukleme(); },
+  wzKaynakMod: el => { WZ.kaynakMod = el.value === 'sutun' ? 'sutun' : 'sabit'; renderYukleme(); },
+  wzSabitKaynak: el => { WZ.sabitKaynak = ELLE_KAYNAK.some(x => x[0] === el.value) ? el.value : ''; renderYukleme(); },
   donemAy: el => { const i = +el.dataset.arg; if (!/^\d{4}-\d{2}$/.test(el.value)) return; const p = donem().slice(); p[i] = el.value; p.sort(); S.settings.donem = p; UI.algDonem = null; touch(); updateHeader(); toast('Analiz dönemi güncellendi: ' + donemMetin(), 'ok'); renderYukleme(); }
 });
 
@@ -2812,7 +2853,7 @@ function parseDocText(text){
   const lines = String(text || '').split(/\r?\n/).map(l => l.replace(/[\t ]+/g, ' ').trim()).filter(Boolean);
   let docAy = null;
   for (const l of lines.slice(0, 15)) { const m = parseMonth(l.replace(/^.*?(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)/i, '$1')); if (m) { docAy = m; break; } }
-  DX.defAy = DX.defAy || (docAy && p.includes(docAy) ? docAy : p[p.length - 1]);
+  DX.oneriAy = docAy && p.includes(docAy) ? docAy : null;
   const rows = [], metr = [];
   lines.forEach(line => {
     const n = norm(line);
@@ -2909,7 +2950,7 @@ function docExtractCard(){
   h += '<div class="row"><button class="btn primary sm" type="button" data-act="docSec">' + ic('file-up') + 'Belge Seç (PDF / Word / Metin)</button><button class="btn sm" type="button" data-act="docOrnek">' + ic('file-text') + 'Örnek metinle dene</button><span class="small muted">veya rapor metnini aşağıya yapıştırın</span></div>';
   if (DX.uyari) h += '<div class="alert warn mt">' + ic('triangle-alert') + '<div>' + esc(DX.uyari) + '</div></div>';
   h += '<div class="grid g2 mt"><div><label class="lbl" for="docMetin">Belge metni' + (DX.dosya ? ' – ' + esc(DX.dosya) : '') + '</label><textarea class="ta" id="docMetin" style="min-height:190px;font-family:ui-monospace,Consolas,monospace;font-size:12px" placeholder="Örn: Genel Cerrahi 125 &#10;Op. Dr. Ad Soyad (Üroloji) 40 42 45">' + esc(DX.metin) + '</textarea><div class="row mt"><button class="btn sm" type="button" data-act="docAyikla">' + ic('scan-text') + 'Metni Ayıkla</button><span class="xs muted">3 sayı içeren satırlar dönemin 3 ayına, tek sayılı satırlar seçili aya atanır.</span></div></div>';
-  h += '<div><div class="row" style="justify-content:space-between"><span class="lbl" style="margin:0">Ayıklanan satırlar (' + DX.satirlar.length + ')</span><span class="row"><span class="xs muted">Tek sayılı satırlar için ay:</span><select class="sel sm" style="width:auto" data-chg="docDefAy">' + p.map(a => '<option value="' + a + '"' + (a === DX.defAy ? ' selected' : '') + '>' + monthLabel(a) + '</option>').join('') + '</select></span></div>';
+  h += '<div><div class="row" style="justify-content:space-between"><span class="lbl" style="margin:0">Ayıklanan satırlar (' + DX.satirlar.length + ')</span><span class="row"><span class="xs muted">Tek sayılı satırlar için ay (elle):</span><select class="sel sm" style="width:auto" data-chg="docDefAy"><option value="">— Ay seçin —</option>' + p.map(a => '<option value="' + a + '"' + (a === DX.defAy ? ' selected' : '') + '>' + monthLabel(a) + '</option>').join('') + '</select></span></div>' + (!DX.defAy && DX.oneriAy ? '<div class="xs muted">Belgede ' + esc(monthLabel(DX.oneriAy)) + ' geçiyor; doğruysa listeden seçin.</div>' : '');
   if (DX.satirlar.length) {
     h += '<div class="tbl-wrap mt scroll-y" style="max-height:260px"><table class="tbl"><thead><tr><th class="c">Aktar</th><th>Tür</th><th>Branş</th><th>Hekim</th><th>Ay</th><th class="n">Sayı</th></tr></thead><tbody>';
     DX.satirlar.forEach((r, i) => {
@@ -2928,6 +2969,7 @@ function maskOnizle(raw){ const k = maskKey(raw); return MASK.byKey[k] || 'Hekim
 function docAktar(sessiz){
   const sec = DX.satirlar.filter(r => r.sec && isNum(r.n) && r.n >= 0 && (r.br || r.hkRaw));
   if (!sec.length) { if (!sessiz) toast('Aktarılacak satır seçilmedi.', 'warn'); return null; }
+  if (!DX.defAy && sec.some(r => !r.ay)) { if (!sessiz) toast('Tek sayılı satırlar için ayı elle seçin (Ayıklanan satırlar › ay).', 'warn', 6000); return null; }
   const B = {id: uid('b'), dosya: DX.dosya || 'Yapıştırılan metin', sayfa: 'Belge ayıklama', tur: 'doc', turAd: 'Belge ayıklama (PDF/Word/metin)', tarih: new Date().toISOString(), toplam: DX.satirlar.length, kabul: 0, haric: {}, olcum: {}, ornek: []};
   const aylar = new Set();
   sec.forEach(r => {
@@ -2955,7 +2997,7 @@ Object.assign(CHG, {
   orSalon: el => { UI.orSalon = el.value; renderOR(); },
   orBrans: el => { UI.orBrans = el.value; renderOR(); },
   orKaynak: el => { UI.orKaynak = el.value; CACHE.clear(); renderOR(); },
-  docDefAy: el => { DX.defAy = el.value; renderOR(); },
+  docDefAy: el => { DX.defAy = /^\d{4}-\d{2}$/.test(el.value) ? el.value : null; renderOR(); },
   docSec: el => { const r = DX.satirlar[+el.dataset.arg]; if (r) r.sec = el.checked; },
   docBr: el => { const r = DX.satirlar[+el.dataset.arg]; if (r) r.br = el.value.trim(); },
   docN: el => { const r = DX.satirlar[+el.dataset.arg]; const v = parseNum(el.value); if (r && isNum(v) && v >= 0) { r.n = v; el.classList.remove('invalid'); } else el.classList.add('invalid'); }
@@ -4216,7 +4258,7 @@ function demoYukle(){
     importRows('gor', 'Goruntuleme_Tetkik_Listesi_3Ay.xlsx', 'Tetkikler', D.gorH, D.gor, map, 'sutun', null);
     m = autoMap('lab', D.labH); map = {}; Object.keys(m).forEach(k => map[k] = m[k].col);
     importRows('lab', 'Laboratuvar_Tetkik_Listesi_3Ay.xlsx', 'Tetkikler', D.labH, D.lab, map, 'sutun', null);
-    DX.metin = ornekBelgeMetni(); DX.dosya = 'Gunubirlik_Cerrahi_Faaliyet_Raporu.pdf'; DX.defAy = null; DX.uyari = ''; parseDocText(DX.metin);
+    DX.metin = ornekBelgeMetni(); DX.dosya = 'Gunubirlik_Cerrahi_Faaliyet_Raporu.pdf'; DX.defAy = null; DX.uyari = ''; parseDocText(DX.metin); DX.defAy = DX.oneriAy || donem()[2];
     docAktar(true);
     demoGosterge();
     S.tutanak = defaultTutanak();
@@ -4641,7 +4683,7 @@ function gorCleanFn(rows, get, B, opt){
     if (!isNum(n)) n = 1;
     if (n < 0) return excRow(B, 'bozuk', oz + ' (negatif tetkik sayısı)');
     if (n === 0) return excRow(B, 'mantiksiz', oz + ' (tetkik sayısı sıfır)');
-    const k = has('kaynak') ? gorKaynakKod(get(r, 'kaynak')) : '';
+    const k = opt.sabitKaynak || (has('kaynak') ? gorKaynakKod(get(r, 'kaynak')) : '');
     let rtGun = null;
     if (has('randevuTarihi')) { const rt = parseDT(get(r, 'randevuTarihi'), td ? td.gun : null); if (rt) rtGun = rt.gun; }
     let rg = null, rgOk = false;
@@ -5611,7 +5653,7 @@ function labCleanFn(rows, get, B, opt){
     if (!isNum(n)) n = 1;
     if (n < 0) return excRow(B, 'bozuk', oz + ' (negatif tetkik sayısı)');
     if (n === 0) return excRow(B, 'mantiksiz', oz + ' (tetkik sayısı sıfır)');
-    const rec = {ay, k: has('kaynak') ? gorKaynakKod(get(r, 'kaynak')) : '', br, hk, g, t, n, b: B.id};
+    const rec = {ay, k: opt.sabitKaynak || (has('kaynak') ? gorKaynakKod(get(r, 'kaynak')) : ''), br, hk, g, t, n, b: B.id};
     const bos = v => v === '' || v === null || v === undefined;
     const zaman = (alan, base) => { if (!has(alan)) return null; const v = get(r, alan); return bos(v) ? null : parseDT(v, base); };
     const nRaw = has('numune') ? get(r, 'numune') : '';
@@ -6413,7 +6455,6 @@ function init(){
   loadState();
   if (!S.tutanak) S.tutanak = defaultTutanak();
   if (SDS_GOC || ALG_GOC) { saveNow(); toast(sdsGocMetin() + ' İsterseniz Raporlama › JSON Yedek ile yedek alın.', 'ok', 12000); SDS_GOC = null; ALG_GOC = false; }
-  WZ.sabitAy = donem()[0];
   setChartDefaults();
   bindGlobal();
   updateHeader(); icons();
