@@ -1131,6 +1131,9 @@ function fnv(s){ let h = 0x811c9dc5; const str = String(s); for (let i = 0; i < 
 const BAGLAC = new Set(['ve', 'ile', 'veya', 'de', 'da']);
 function brAd(s){ return String(s || '').trim().replace(/\s+/g, ' ').split(' ').map((w, i) => (w.length <= 3 && w === w.toLocaleUpperCase('tr-TR') && /[A-ZÇĞİÖŞÜ]/.test(w) && !BAGLAC.has(w.toLocaleLowerCase('tr-TR'))) ? w : (i > 0 && BAGLAC.has(w.toLocaleLowerCase('tr-TR'))) ? w.toLocaleLowerCase('tr-TR') : (w ? w.charAt(0).toLocaleUpperCase('tr-TR') + w.slice(1).toLocaleLowerCase('tr-TR') : w)).join(' '); }
 function isHaricBrans(br){ const n = normTight(br); return (S.settings.haricBrans || []).some(h => { const k = normTight(h); return k && n.includes(k); }); }
+/* Hesaplama dışı branşlar (Acil, Anestezi, İş Yeri Hekimliği, Nefroloji) yalnızca Poliklinik Hizmetleri (S01) hesaplamalarına uygulanır; kayıtlar veriden çıkarılmaz */
+function haricBransMetin(){ return (S.settings.haricBrans || []).join(', ') || '–'; }
+function s01DisSayi(){ return memo('s01Dis', () => { const c = new Map(); return S.data.poli.filter(r => { if (!c.has(r.br)) c.set(r.br, isHaricBrans(r.br)); return c.get(r.br); }).length; }); }
 
 /* ===================== 4. EŞİK DEĞERLERİ VE DURUM DEĞERLENDİRME ===================== */
 function getThr(ind){
@@ -1215,7 +1218,7 @@ const VERI_TURLERI = {
 };
 const HARIC_NEDEN = {
   iptalRed: 'İptal edilen / reddedilen / gerçekleşmeyen istem (ayrı izlenir)',
-  haricBrans: 'Hesaplama dışı branş (Acil, Anestezi, İş Yeri Hekimliği, Nefroloji)',
+  haricBrans: 'Hesaplama dışı branş – önceki sürümde poliklinik dosyasından silindi (kural yalnızca S01 için geçerlidir; bu kayıtları diğer standartlarda kullanmak için dosyayı yeniden yükleyin)',
   negatifSure: 'Negatif süre',
   mukerrer: 'Mükerrer kayıt',
   eksik: 'Eksik zorunlu alan',
@@ -1339,7 +1342,6 @@ const CLEAN = {
       const oz = (ay ? monthLabel(ay, true) : '?') + ' · ' + (brans || '?') + ' · ' + (hk || '?');
       if (!brans || !hekimRaw) return excRow(B, 'eksik', oz);
       if (!ay) return excRow(B, 'aySiz', oz);
-      if (isHaricBrans(brans)) return excRow(B, 'haricBrans', oz);
       const v = {rnd: parseNum(get(r, 'randevu')), gel: parseNum(get(r, 'gelen')), top: parseNum(get(r, 'toplam')), mdis: parseNum(get(r, 'mhrsDisi'))};
       if (Object.values(v).some(x => !isNum(x))) return excRow(B, 'bozuk', oz);
       if (Object.values(v).some(x => x < 0)) return excRow(B, 'bozuk', oz + ' (negatif sayı)');
@@ -1351,6 +1353,7 @@ const CLEAN = {
       if (seen.has(sig)) return excRow(B, 'mukerrer', oz);
       seen.add(sig);
       out.push({ay, br, hk, rnd: v.rnd, gel: v.gel, top: v.top, mdis: v.mdis, b: B.id});
+      if (isHaricBrans(br)) B.s01Dis = (B.s01Dis || 0) + 1;
     });
     return out;
   },
@@ -1565,7 +1568,7 @@ function wzImport(){
   const sh = WZ.sheets[WZ.si];
   const B = importRows(WZ.tur, WZ.file, sh.name, wzHeaders(), sh.rows.slice(WZ.headerRow + 1), WZ.map, WZ.ayMod, WZ.sabitAy, {std: WZ.std, sabitInd: WZ.tur === 'ind' ? WZ.sabitInd : ''});
   WZ.sonuc = B; WZ.adim = 4;
-  toast(B.kabul.toLocaleString('tr-TR') + ' kayıt içe aktarıldı; ' + (B.toplam - B.kabul).toLocaleString('tr-TR') + ' satır hesaplama dışı bırakıldı.', 'ok');
+  toast(B.kabul.toLocaleString('tr-TR') + ' kayıt içe aktarıldı; ' + (B.toplam - B.kabul).toLocaleString('tr-TR') + ' satır hesaplama dışı bırakıldı.' + (B.s01Dis ? ' ' + B.s01Dis.toLocaleString('tr-TR') + ' kayıt (' + haricBransMetin() + ') yalnızca S01 hesaplamasında dışarıda tutulur.' : ''), 'ok', B.s01Dis ? 6500 : 4000);
   renderYukleme(); updateNavBadges();
 }
 function deleteBatch(id){
@@ -1647,7 +1650,7 @@ function wzStep1(){
     '<div class="small muted">Excel (.xlsx, .xls), CSV · PDF, Word (.docx/.doc), metin (.txt) — veriler bu bilgisayardan dışarı gönderilmez</div></div>' +
     '<input type="file" id="fileInp" class="hidden" accept=".xlsx,.xls,.xlsm,.csv,.pdf,.docx,.doc,.txt">' +
     '<div class="alert info mt">' + ic('shield') + '<div><b>KVKK güvencesi:</b> Hekim adları okunduğu anda anonim kodlara (Hekim-001…) dönüştürülür; gerçek adlar yalnızca bu tarayıcının yerel belleğindeki eşleşme tablosunda tutulur. Hasta protokol numaraları yalnızca mükerrer kontrolü için tek yönlü özetlenir.</div></div>' +
-    '<div class="alert warn mt">' + ic('filter') + '<div><b>Otomatik temizleme kuralları:</b> MHRS/poliklinik analizlerinde Acil, Anestezi, İş Yeri Hekimliği ve Nefroloji branşları hesaplama dışıdır. Negatif süreler, mükerrer kayıtlar ve mantıksız değerler ayıklanır ve Veri Kalitesi Raporu\'nda gösterilir.</div></div>';
+    '<div class="alert warn mt">' + ic('filter') + '<div><b>Otomatik temizleme kuralları:</b> Acil, Anestezi, İş Yeri Hekimliği ve Nefroloji branşları yalnızca Poliklinik Hizmetleri (S01, MHRS) hesaplamalarında dışarıda tutulur; bu kayıtlar silinmez ve diğer standartlarda kullanılır. Negatif süreler, mükerrer kayıtlar ve mantıksız değerler ayıklanır ve Veri Kalitesi Raporu\'nda gösterilir.</div></div>';
 }
 function bindDrop(){
   const dz = $('#dropZone'), fi = $('#fileInp'); if (!dz || !fi) return;
@@ -1739,12 +1742,14 @@ function wzStep4(){
   h += '<div class="row mt" style="justify-content:space-between"><button class="btn" type="button" data-act="wzReset">' + ic('upload') + 'Yeni Dosya Yükle</button><div class="row"><button class="btn" type="button" data-act="go" data-arg="' + hedef + '">Analizi Görüntüle' + ic('arrow-right') + '</button></div></div>';
   return h;
 }
+function s01DisNot(n){ return '<div class="alert info mt">' + ic('info') + '<div><b>' + fmtInt(n) + '</b> kayıt hesaplama dışı branşlara (' + esc(haricBransMetin()) + ') ait. Bu kayıtlar <b>yalnızca Poliklinik Hizmetleri (S01)</b> hesaplamalarında dışarıda tutulur; veriden çıkarılmaz ve diğer standartlarda (ör. S02 görüntüleme istem yoğunluğunun muayene paydası) kullanılır.</div></div>'; }
 function batchNedenTablo(B){
   const keys = Object.keys(HARIC_NEDEN).filter(k => B.haric[k] || B.olcum[k]);
-  if (!keys.length) return '<div class="alert ok">' + ic('circle-check') + '<div>Bu yüklemede hesaplama dışı bırakılan kayıt yoktur.</div></div>';
+  const s01 = B.s01Dis ? s01DisNot(B.s01Dis) : '';
+  if (!keys.length) return '<div class="alert ok">' + ic('circle-check') + '<div>Bu yüklemede hesaplama dışı bırakılan kayıt yoktur.</div></div>' + s01;
   let h = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ayıklama nedeni</th><th class="n">Satır (kayıt) düzeyi</th><th class="n">Ölçüm düzeyi</th></tr></thead><tbody>';
   keys.forEach(k => { h += '<tr><td>' + esc(HARIC_NEDEN[k]) + '</td><td class="n">' + fmtInt(B.haric[k] || 0) + '</td><td class="n">' + fmtInt(B.olcum[k] || 0) + '</td></tr>'; });
-  return h + '</tbody></table></div><div class="xs muted" style="margin-top:4px">Ölçüm düzeyi: kayıt korunur, yalnızca hatalı süre ölçümü ortalamalardan çıkarılır.</div>';
+  return h + '</tbody></table></div><div class="xs muted" style="margin-top:4px">Ölçüm düzeyi: kayıt korunur, yalnızca hatalı süre ölçümü ortalamalardan çıkarılır.</div>' + s01;
 }
 function renderKaliteRaporu(){
   const B = S.batches;
@@ -1759,7 +1764,11 @@ function renderKaliteRaporu(){
   h += '<div class="card mini kpi warn"><div class="kpi-label">Ayıklanan süre ölçümü</div><div class="kpi-value">' + fmtInt(sumBy(Object.values(olc))) + '</div><div class="kpi-meta">Negatif / mantıksız süreler</div></div></div>';
   h += '<div class="grid g2 mt"><div><div class="lbl">Ayıklama nedenlerinin dağılımı</div><div class="chart-box h260"><canvas id="chKalite" aria-label="Ayıklama nedenleri grafiği" role="img"></canvas></div></div><div><div class="lbl">Neden bazında özet</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Neden</th><th class="n">Satır</th><th class="n">Ölçüm</th></tr></thead><tbody>';
   Object.keys(HARIC_NEDEN).forEach(k => { if (har[k] || olc[k]) h += '<tr><td>' + esc(HARIC_NEDEN[k]) + '</td><td class="n">' + fmtInt(har[k] || 0) + '</td><td class="n">' + fmtInt(olc[k] || 0) + '</td></tr>'; });
-  h += '</tbody></table></div></div></div>';
+  if (!Object.keys(HARIC_NEDEN).some(k => har[k] || olc[k])) h += '<tr><td colspan="3" class="small muted">Ayıklanan kayıt yok.</td></tr>';
+  h += '</tbody></table></div>';
+  const s01 = s01DisSayi();
+  if (s01) h += s01DisNot(s01).replace(' kayıt hesaplama dışı', ' poliklinik kaydı hesaplama dışı');
+  h += '</div></div>';
   h += '<div class="lbl mt">Yükleme geçmişi</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Dosya / Sayfa</th><th>Standart / veri türü</th><th>Aylar</th><th class="n">Satır</th><th class="n">Kabul</th><th class="n">Dışı</th><th>Ayıklama dökümü</th><th></th></tr></thead><tbody>';
   B.slice().reverse().forEach(b => {
     const dok = Object.keys(HARIC_NEDEN).filter(k => (b.haric || {})[k] || (b.olcum || {})[k]).map(k => '<span class="tag" title="' + esc(HARIC_NEDEN[k]) + '">' + esc(HARIC_NEDEN[k].split(' (')[0]) + ': ' + ((b.haric || {})[k] || 0) + ((b.olcum || {})[k] ? '+' + b.olcum[k] + 'ö' : '') + '</span>').join(' ');
@@ -1819,12 +1828,13 @@ function trendAylari(){
     return Array.from(s).filter(x => /^\d{4}-\d{2}$/.test(x)).sort().slice(-12);
   });
 }
-function poliAgg(by, months, filt){
+function poliAgg(by, months, filt, hepsi){
   const ms = months || donem();
-  return memo('poli|' + by + '|' + ms.join(',') + '|' + (filt || ''), () => {
-    const set = new Set(ms); const m = new Map();
+  return memo('poli|' + by + '|' + ms.join(',') + '|' + (filt || '') + (hepsi ? '|tum' : ''), () => {
+    const set = new Set(ms); const m = new Map(); const hb = new Map();
     S.data.poli.forEach(r => {
       if (!set.has(r.ay) || (filt && r.br !== filt)) return;
+      if (!hepsi) { if (!hb.has(r.br)) hb.set(r.br, isHaricBrans(r.br)); if (hb.get(r.br)) return; }
       const k = by === 'brans' ? r.br : by === 'hekim' ? r.hk : by === 'ay' ? r.ay : 'tum';
       let o = m.get(k);
       if (!o) { o = {key: k, br: r.br, hk: r.hk, rnd: 0, gel: 0, top: 0, mdis: 0, aylik: {}}; m.set(k, o); }
@@ -3813,7 +3823,7 @@ function tutanakModel(){
   const kar = (T.kararlar && T.kararlar.length ? T.kararlar : kararOneri());
   M.bolumler.push({baslik: '10. Toplantı Kararları', bloklar: [{tbl: {head: ['No', 'Karar', 'Sorumlu', 'Termin'], rows: kar.map((k, i) => [String(i + 1), exportMetin(k.karar), exportMetin(k.sorumlu || ''), fmtDate(k.termin)]), w: [6, 60, 20, 14]}}]});
   const vq = sumBy(S.batches, b => b.toplam), vk = sumBy(S.batches, b => b.kabul);
-  M.bolumler.push({baslik: '11. Veri Kalitesi Notu', bloklar: [{p: vq ? 'Analize ' + fmtInt(vq) + ' satırdan ' + fmtInt(vk) + '\'i alınmış; ' + fmtInt(vq - vk) + ' satır (Acil, Anestezi, İş Yeri Hekimliği, Nefroloji branşları; mükerrer, negatif süreli, eksik veya bozuk kayıtlar) hesaplama dışı bırakılmıştır. Ayrıntılı döküm HKPAS Veri Kalitesi ve Temizleme Raporu\'ndadır.' : 'Dosya yüklemesi yapılmamış; göstergeler elle girilen verilere dayanmaktadır.'}]});
+  M.bolumler.push({baslik: '11. Veri Kalitesi Notu', bloklar: [{p: vq ? 'Analize ' + fmtInt(vq) + ' satırdan ' + fmtInt(vk) + '\'i alınmış; ' + fmtInt(vq - vk) + ' satır (mükerrer, negatif süreli, eksik veya bozuk kayıtlar) hesaplama dışı bırakılmıştır.' + (s01DisSayi() ? ' Hesaplama dışı branşlara (' + haricBransMetin() + ') ait ' + fmtInt(s01DisSayi()) + ' poliklinik kaydı yalnızca Poliklinik Hizmetleri (S01) hesaplamalarında dışarıda tutulmuş, diğer standartlarda kullanılmıştır.' : '') + ' Ayrıntılı döküm HKPAS Veri Kalitesi ve Temizleme Raporu\'ndadır.' : 'Dosya yüklemesi yapılmamış; göstergeler elle girilen verilere dayanmaktadır.'}]});
   M.imza = kat.map(x => ({unvan: x[0], ad: x[1] || ''}));
   return M;
 }
@@ -4006,7 +4016,7 @@ function openSettings(){
   const thRow = (k, ad, birim, not) => '<tr><td><b>' + ad + '</b><div class="xs muted">' + not + '</div></td><td><input class="inp num" id="ay_' + k + '_h" value="' + fmtInp(th[k].hedef) + '"> ' + birim + '</td><td><input class="inp num" id="ay_' + k + '_t" value="' + fmtInp(th[k].tol) + '"> ' + birim + '</td><td class="small">' + (th[k].yon === 'up' ? 'Yüksek iyi (≥)' : 'Düşük iyi (≤)') + '</td></tr>';
   let b = '<div class="grid g2"><div class="field"><label class="lbl" for="ay_kurum">Kurum adı</label><input class="inp" id="ay_kurum" value="' + esc(st.kurum) + '"></div><div class="field"><label class="lbl" for="ay_deg">Analiz dönemi (3 aylık)</label><select class="sel" id="ay_deg" data-chg="ayDegSec" style="margin-bottom:6px">' + degDonemSecenekHtml(st.donem) + '</select><div class="row">' + st.donem.map((m, i) => '<input class="inp" style="width:auto" type="month" id="ay_d' + i + '" value="' + m + '" aria-label="' + (i + 1) + '. ay">').join('') + '</div></div></div>';
   b += '<div class="lbl mt">Eşik değerleri</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Gösterge</th><th>Hedef</th><th>Tolerans / izlem payı</th><th>Yön</th></tr></thead><tbody>' + thRow('sadakat', 'MHRS randevu sadakat oranı', '%', 'Varsayılan: hedef %85, standart sapma %5') + thRow('mhrsDisi', 'MHRS dışı muayene oranı', '%', 'Varsayılan: hedef %40, standart sapma %5') + thRow('konsultasyon', 'Acil konsültasyon süresi', 'dk', 'Varsayılan: hedef 40 dk, izlem sınırı 45 dk') + thRow('turnover', 'Ameliyathane vaka arası süre', 'dk', 'Varsayılan: hedef 17 dk') + '</tbody></table></div>';
-  b += '<div class="grid g2 mt"><div class="field"><label class="lbl" for="ay_haric">MHRS/poliklinik analizinde hesaplama dışı branşlar (virgülle)</label><input class="inp" id="ay_haric" value="' + esc(st.haricBrans.join(', ')) + '"><div class="xs muted">Yeni yüklemelere uygulanır. Varsayılan: Acil, Anestezi, İş Yeri Hekimliği, Nefroloji</div></div><div class="field"><label class="lbl" for="ay_min">İzlem listesi minimum hacim (randevu / muayene)</label><input class="inp" id="ay_min" type="number" min="0" value="' + (+st.minHacim || 0) + '"></div></div>';
+  b += '<div class="grid g2 mt"><div class="field"><label class="lbl" for="ay_haric">Poliklinik Hizmetleri (S01) hesaplamasında dışı tutulan branşlar (virgülle)</label><input class="inp" id="ay_haric" value="' + esc(st.haricBrans.join(', ')) + '"><div class="xs muted">Yalnızca S01 (MHRS randevu sadakati, MHRS dışı muayene) hesaplamalarına uygulanır; kayıtlar silinmez, diğer standartlarda kullanılır. Değişiklik yüklenmiş verilere de hemen uygulanır. Varsayılan: Acil, Anestezi, İş Yeri Hekimliği, Nefroloji</div></div><div class="field"><label class="lbl" for="ay_min">İzlem listesi minimum hacim (randevu / muayene)</label><input class="inp" id="ay_min" type="number" min="0" value="' + (+st.minHacim || 0) + '"></div></div>';
   b += '<div class="lbl mt">KVKK hekim maskeleme</div><div class="alert info">' + ic('shield') + '<div class="small">Eşleşme tablosunda <b>' + Object.keys(MASK.names).length + '</b> hekim kaydı var. Tablo yalnızca bu tarayıcının yerel belleğinde tutulur; dışa aktarılan analizlere ve yapay zekâya gerçek ad gönderilmez. <button class="btn xs" type="button" data-act="maskGoster">' + ic('eye') + 'Eşleşme tablosunu göster</button> <button class="btn xs danger" type="button" data-act="maskSil">' + ic('trash-2') + 'Tabloyu sil</button></div></div><div id="maskTablo"></div>';
   b += '<div class="lbl mt">Yapay zekâ entegrasyonu (opsiyonel)</div><div class="grid g2"><div class="field"><label class="lbl" for="ai_prov">Sağlayıcı</label><select class="sel" id="ai_prov"><option value="gemini"' + (AI.provider === 'gemini' ? ' selected' : '') + '>Google Gemini API</option><option value="openai"' + (AI.provider === 'openai' ? ' selected' : '') + '>OpenAI uyumlu uç nokta (chat/completions)</option></select></div><div class="field"><label class="lbl" for="ai_model">Model</label><input class="inp" id="ai_model" value="' + esc(AI.model) + '" placeholder="ör. gemini-2.5-flash"></div><div class="field"><label class="lbl" for="ai_end">Uç nokta (boş: varsayılan)</label><input class="inp" id="ai_end" value="' + esc(AI.endpoint) + '" placeholder="https://generativelanguage.googleapis.com/v1beta"></div><div class="field"><label class="lbl" for="ai_key">API anahtarı</label><input class="inp" id="ai_key" type="password" autocomplete="off" value="' + esc(AI.key) + '" placeholder="Girilmezse çevrimdışı motor kullanılır"></div></div><div class="xs muted">API anahtarı yalnızca bu tarayıcıda saklanır ve yedeklere dahil edilmez. Yapay zekâya yalnızca KVKK-maskeli özet veri gönderilir; hata veya anahtar yokluğunda sistem otomatik olarak çevrimdışı kural motoruna düşer.</div>';
   const foot = '<button class="btn" type="button" data-act="ayarVarsayilan" style="margin-right:auto">' + ic('rotate-ccw') + 'Eşikleri varsayılana döndür</button><button class="btn" type="button" data-act="aiTest">' + ic('plug') + 'AI bağlantısını test et</button><button class="btn" type="button" data-act="modalKapat">İptal</button><button class="btn primary" type="button" data-act="ayarKaydet">' + ic('save') + 'Kaydet</button>';
@@ -4627,8 +4637,8 @@ function gorAykiri(k, months){
     const onc = gorOncekiAylar(ms);
     const hek = Array.from(gorAgg('hekim', ms, {k}).values());
     const hekO = gorAgg('hekim', onc, {k});
-    const poliH = k === 'P' && S.data.poli.length ? poliAgg('hekim', ms) : null;
-    const poliO = poliH ? poliAgg('hekim', onc) : null;
+    const poliH = k === 'P' && S.data.poli.length ? poliAgg('hekim', ms, null, true) : null;
+    const poliO = poliH ? poliAgg('hekim', onc, null, true) : null;
     const out = [];
     groupBy(hek, h => h.br).forEach((L, br) => {
       const muay = poliH ? L.filter(h => { const p = poliH.get(h.key); return p && p.top > 0; }) : [];
@@ -4646,7 +4656,7 @@ function gorAykiri(k, months){
         const thr = {hedef: med * (1 + e) - 1e-9, tol: 1e9, yon: 'down'};
         out.push({hk: h.key, br, k, n: h.n, MR: h.MR, BT: h.BT, USG: h.USG, hasta: h.hasta, muay: oranli ? poliH.get(h.key).top : null, v, med, ort, onceki, fark, goreli, oranli, kat: med > 0 ? v / med : null, thr, tek, inceleme, aykiri: inceleme, st: inceleme ? 'warn' : 'ok',
           birim: oranli ? 'istem/100 muayene' : 'istem/ay',
-          aylik: ms.map(a => { const x = h.aylik[a]; if (!x) return null; if (!oranli) return x.n; const pm = poliAgg('hekim', [a]).get(h.key); return pm && pm.top ? x.n / pm.top * 100 : null; })});
+          aylik: ms.map(a => { const x = h.aylik[a]; if (!x) return null; if (!oranli) return x.n; const pm = poliAgg('hekim', [a], null, true).get(h.key); return pm && pm.top ? x.n / pm.top * 100 : null; })});
       });
     });
     return out.sort((a, b) => (isNum(b.goreli) ? b.goreli : -1e9) - (isNum(a.goreli) ? a.goreli : -1e9));
@@ -4854,7 +4864,7 @@ function gorBransHtml(k, p){
   const br = Array.from(gorAgg('brans', p, {k}).values()).sort((a, b) => b.n - a.n);
   if (!br.length) return '<div class="small muted">' + esc(GOR_KAYNAK[k]) + ' kaynaklı istem verisi yok.</div>';
   const onc = gorOncekiAylar(p); const brO = gorAgg('brans', onc, {k});
-  const poliB = k === 'P' && S.data.poli.length ? poliAgg('brans', p) : null; const poliO = poliB ? poliAgg('brans', onc) : null;
+  const poliB = k === 'P' && S.data.poli.length ? poliAgg('brans', p, null, true) : null; const poliO = poliB ? poliAgg('brans', onc, null, true) : null;
   const deger = (n, pm) => poliB ? (pm && pm.top ? n / pm.top * 100 : null) : n / p.length;
   const birim = poliB ? 'istem/100 muayene' : 'istem/ay';
   const esl = poliB ? br.filter(o => { const pm = poliB.get(o.key); return pm && pm.top; }) : br;
